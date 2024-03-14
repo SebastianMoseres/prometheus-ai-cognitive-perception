@@ -1,8 +1,16 @@
 # Prometheus
 
+This is the integrated REPO for the final Prometheus Simulator and AI.
 
+At present, it contains:
+* Base simulator code in src
+* Base Expert System Layer in src/ExpertSystem
+* Base common AI modules in src/BasicAI
+* Main.main() has the main program
+* TesterExpertSystem.main() has the tester for the expert system
+* WorldView.update() is the simulation loop
 
-## Getting started
+## How to use GitLab
 
 To make it easy for you to get started with GitLab, here's a list of recommended next steps.
 
