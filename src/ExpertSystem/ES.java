@@ -1,0 +1,190 @@
+package ExpertSystem;
+
+import BasicAI.AITuple;
+import BasicAI.AIProcedure;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
+
+// Joseph Vybihal (c) 2022
+//
+// This class stores all the knowledge-base rules and implements both the think() method and the loadRules() method from the
+// knowledge-base file.
+
+public class ES implements AIProcedure {
+    private String ruleBaseFilename;
+    private boolean validRuleBase;
+    private ArrayList<Rule> ruleBase;
+    private ArrayList<Clause> facts;
+    private ArrayList<Clause> newFacts;
+    private ArrayList<Clause> markedFacts; // facts with hashtag
+
+
+    public ES(String knowledgeBaseFilename) {
+        this.ruleBase    = new ArrayList<Rule>();
+        this.facts       = new ArrayList<Clause>();
+        this.newFacts    = new ArrayList<Clause>();
+        this.markedFacts = new ArrayList<Clause>();
+
+        this.validRuleBase    = false;
+        this.ruleBaseFilename = knowledgeBaseFilename;
+
+        try {
+            RuleParsing rp = new RuleParsing(this.ruleBaseFilename);
+            this.ruleBase = rp.getAllRules();
+        } catch(Exception e) {
+            System.out.println("Unable to load ES rule base.\n"+e.getMessage());
+        }
+    }
+
+    public void addFact(Clause aFact) {
+        this.facts.add(aFact);
+    }
+
+    public ArrayList<Clause> getFacts() {return this.facts;}
+
+    public ArrayList<Clause> getMarkedFacts() {return this.markedFacts;}
+
+    // ========================================================================
+    // ======================= think() Methods ================================
+    // ========================================================================
+
+    // This think() method assumes a persistent rule base preloaded by constructor.
+    // It only takes in new input facts as arguments and applies that to the
+    // existing rule base. To determine the resultant action.
+    public ArrayList<AITuple> think(int depth, ArrayList<AITuple> inputData) throws Exception {
+        ArrayList<AITuple> tuples = new ArrayList<>();
+        ArrayList<String> inputs = new ArrayList<>();
+        ArrayList<String> results = new ArrayList<>();
+
+        this.markedFacts.clear();
+        this.facts.clear();
+        this.newFacts.clear();
+
+        for(AITuple item : inputData) {
+            switch(item.type) {
+                case 'x':
+                    inputs.add(item.tag);
+                    break;
+                case 's':
+                   inputs.add(item.tag+"("+item.sValue+")");
+                    break;
+                case 'i':
+                    inputs.add(item.tag+"("+item.iValue+")");
+                    break;
+                case 'f':
+                    inputs.add(item.tag+"("+item.fValue+")");
+                    break;
+            }
+        }
+
+        // ********* Debugging output **********
+        //System.out.println("INPUTS:\n"+inputs.toString());
+        //System.out.println("FACTS:\n"+this.facts);
+        //System.out.println("RULES:\n"+this.ruleBase.toString());
+
+        results = think(inputs, null); // rule base already loaded
+
+        for(String s : results) {
+            tuples.add(new AITuple("Command",s));
+        }
+
+        return tuples;
+    }
+
+    // This think() method takes as arguments new facts and a new rule base. The new
+    // rule base overwrites any existing rule base.
+    public ArrayList<String> think(ArrayList<String> inputFacts, ArrayList<Rule> productions) throws Exception {
+        this.facts.clear();
+        this.newFacts.clear();
+
+        for (String fact: inputFacts){
+            Clause sensed = new Clause(fact);
+            facts.add(sensed);
+        }
+
+        // Debugging purposes
+        //System.out.println("FACTS:\n"+facts.toString());
+
+        if (productions != null) {
+            this.ruleBase.clear();
+            for (Rule rule : productions) {
+                ruleBase.add(rule);
+            }
+        } else {
+            for (Rule rule : this.ruleBase) {
+                rule.fired = false;
+            }
+        }
+
+        this.validRuleBase = true;
+
+        boolean quiescence = false;
+        boolean fired = false;
+        String temp;
+        boolean tempFound = false;
+
+        if (!this.validRuleBase || this.facts.isEmpty() || this.ruleBase.isEmpty()) return null;
+
+        // cascading processing
+        while (!quiescence) {
+            fired = false;
+
+            // Iterate through all the rules to see if they can be fired
+            for(Rule R: ruleBase) {
+                R.clearVars();
+
+                // Step 1: Test the rule's condition for a match
+                if (R.match(facts)) {
+
+                    // Step 2: If there is a match then fire the actions
+                    // (since we have variables first apply the values)
+                    // (and then fire)
+                    for(Clause A: R.getProcessedActions()) {
+                        if (A.getPredicate().charAt(0) == '$') {
+                            // TODO: Future - Add functions for ACTION part of rule, like $ASSERT
+                        } else {
+                            this.newFacts.add(A);
+                        }
+                    }
+
+                    // Step 3: record that at least one rule fired
+                    fired = true;
+                }
+            }
+
+            // Step 4: Check if we have quiescence
+            if (!fired) {quiescence = true;}
+
+            // Step 5: Append the new facts to facts
+            this.facts.addAll(this.newFacts);
+            newFacts.clear();
+        }
+
+
+        // Step 6: Extract marked (#) facts as our result
+        this.markedFacts.clear();
+        for (Clause fact : this.facts) {
+            if (fact.getPredicate().charAt(0)=='#') {
+                this.markedFacts.add(fact);
+            }
+        }
+
+        ArrayList<String> commands = new ArrayList<>();
+        for (Clause fact: this.markedFacts){
+            commands.add(fact.toString());
+        }
+
+        // Ensure recommendations only contain unique elements
+        Set<String> uniqueRecommendations = new HashSet<>(commands);
+        commands.clear();
+        commands.addAll(uniqueRecommendations);
+
+        return commands;
+    }
+
+    public String toString() {
+        return "\nRules:\n"+this.ruleBase.toString()+"\nFacts:\n"+this.facts.toString()+"\nMarked:\n"+this.markedFacts.toString();
+    }
+}
