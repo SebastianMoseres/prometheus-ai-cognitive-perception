@@ -1,0 +1,11 @@
+NOTE:
+  This is a test
+
+RULE: Test1 AA => BB :END
+RULE: Test1 BB => CC :END
+RULE: Test1 CC => #FORWARD :END
+
+:ENDNOTE
+
+RULE: Obstacle ULTRASOUND(<x>) $LESS(<x>,5) => #TURN(90) :END
+RULE: Obstacle ULTRASOUND(<x>) $GREATER(<x>,5) => #FORWARD(10) :END
