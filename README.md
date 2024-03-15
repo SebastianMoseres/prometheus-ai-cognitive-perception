@@ -56,6 +56,27 @@ At present the project contains:
   * A sample file can be found at <code>src/ExpertSystem/rulebase.txt</code> and <code>src/ExpertSystem/ruleBase2.txt</code>
   * We probably want a directory outside of the AI layers to store these knowledge bases.
 
+## Prometheus Simulator vr 0.1
+* Source Files:
+<table>
+  <tr><td>Main.java</td><td>Simulator setup and main loop</td></tr>
+  <tr><td>ConfigFileReader.java</td><td>Extracts world information from configuration file</td></tr>
+  <tr><td>WorldModel.java</td><td>Stores the world model</td></tr>
+  <tr><td>WorldView.java</td><td>Displays GUI to user from the WorldModel</td></tr>
+  <tr><td>WorldObject.java</td><td>An ArrayList of all the objects in the world</td></tr>
+</table>
+
+* Supporting Files:
+<table>
+  <tr><td>Config.txt</td><td>Sample configuration file (any filename can be used)</td></tr>
+</table>
+
+* Development Environment:
+  * Intelli J
+<br></br>
+* Auxiliary Modules:
+  * The Prometheus Full BasicAI.AI will be merged with the project
+
 ## How to use GitLab
 
 To make it easy for you to get started with GitLab, here's a list of recommended next steps.
