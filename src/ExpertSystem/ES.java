@@ -86,8 +86,10 @@ public class ES implements AIProcedure {
 
         results = think(inputs, null); // rule base already loaded
 
-        for(String s : results) {
-            tuples.add(new AITuple("Command",s));
+        if (results != null ) {
+            for(String s : results) {
+                tuples.add(new AITuple("Command",s));
+            }
         }
 
         return tuples;

@@ -17,8 +17,10 @@ public class Robot {
     int sEndX, sEndY, offsetX=0, offsetY=0;
 
     // Parameters for BasicAI.AI
+    Prometheus prometheus;
     AIProcedure ai;
     private String knowledgeBaseFilename;
+    public String aiType;
 
     // Methods
 
@@ -29,6 +31,7 @@ public class Robot {
         this.endX   = 0;
         this.endY   = 0;
         this.painted= false;
+        this.aiType = aiType;
 
         if (aiType.equals("sometimesRandom")) {
             this.ai = new AISometimesRandom(4,"#FORWARD", 10);
@@ -110,6 +113,8 @@ public class Robot {
         int distanceLimit = 50;
 
         distance = emitterProcedure(wm, wo, distanceLimit);
+
+        // TODO: Future - Incorrectly displaying sensor beam
 
         setSensorDisplay("ultrasound", wo.xCoord+offsetX, wo.yCoord+offsetY, sEndX, sEndY);
 

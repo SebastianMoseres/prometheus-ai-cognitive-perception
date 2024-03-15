@@ -72,21 +72,29 @@ public class WorldView {
 
                 // Step 1: Get them to think
 
-                // *** Step 1.1: Get sensor data
+                // *** Step 1.1: Optional Step for testing: Get sensor data
+                // sometimesRandom  does not need sensor input
+                // prometheus       gets sensor input on it's own
+                // es               needs sensor input
                 // TODO: Future - Show the sensor lines on the screen
                 //  (currently works only on command mode, not during sensor mode)
 
-                result = wm.ultrasound(o);
-                inputFacts.add(new AITuple("sensor","ULTRASOUND",result));
+                if (o.robot.aiType.equals("es")) {
+                    result = wm.ultrasound(o);
+                    inputFacts.add(new AITuple("sensor", "ULTRASOUND", result));
 
-                result = wm.infrared(o);
-                inputFacts.add(new AITuple("sensor","infrared",result));
+                    result = wm.infrared(o);
+                    inputFacts.add(new AITuple("sensor", "infrared", result));
 
-                result = wm.touch(o);
-                inputFacts.add(new AITuple("sensor","touch",result));
+                    result = wm.touch(o);
+                    inputFacts.add(new AITuple("sensor", "touch", result));
+                }
 
                 // *** Step 1.2: Consider next step based on sensor data
-                tuples = o.robot.ai.think(0,inputFacts);
+                if (o.robot.aiType.equals("prometheus"))
+                    tuples = o.robot.prometheus.think(0, wm, o);
+                else
+                    tuples = o.robot.ai.think(0,inputFacts);
 
                 // Step 2: Change robot state in the world based on their thinking
 
