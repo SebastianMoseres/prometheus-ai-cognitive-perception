@@ -2,13 +2,44 @@
 
 This is the integrated REPO for the final Prometheus Simulator and AI.
 
-At present, it contains:
-* Base simulator code in src
-* Base Expert System Layer in src/ExpertSystem
-* Base common AI modules in src/BasicAI
-* Main.main() has the main program
-* TesterExpertSystem.main() has the tester for the expert system
-* WorldView.update() is the simulation loop
+At present the project contains:
+* AI Portions
+  * Packages for NN, KNN, ES, and META
+  * NN & KNN & META only have code stubs
+  * Base Expert System Layer in <code>src/ExpertSystem</code>
+  * Base common AI modules in <code>src/BasicAI</code>
+* Simulator Portion
+  * Base simulator code in src
+  * <code>Main.main()</code> has the main program
+  * <code>WorldView.update()</code> is the simulation loop
+* Testers
+  * <code>TesterExpertSystem.main()</code> has the tester for the expert system
+
+## Development Goals
+
+* Goal 1: Build well engineered software
+  * Track development through commenting
+    * <code>// TODO:</code> to indicate the code you are developing now. Please this comment at the location you are working.
+    * <code>// TODO: Future - </code> to indicate the code you want to do in the future. Please this comment at the location you think the code should go.
+    * The TODO comments generate warnings in IntelliJ when commit and push, but these can be ignored as just IDE notifications to you. It does not cause problems to ignore.
+    * Make sure to write helpful comments for each function.
+  * Modularize things through functions and classes, but don't overdo this to complication.
+  * Use design-patterns when you can.
+* Goal 2: Software development
+  * Phase 1 - Assembling the parts
+    * Stub NN connected to sensors
+    * Base KNN implemented
+    * Base ES fully implemented
+    * Create <code>Prometheus.think()</code> to house the full AI model.
+    * Add additional sensor/motor functions in simulator
+  * Phase 2 - Foundation testing
+    * Test Phase 1 to our satisfaction
+    * Fix what needs to be fixed
+  * Phase 3 - META
+    * Base META implemented
+    * Test META to our satisfaction
+    * Fix what needs to be fixed
+  * Phase 4 - Decide on next steps.
 
 ## How to use GitLab
 
