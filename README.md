@@ -41,6 +41,21 @@ At present the project contains:
     * Fix what needs to be fixed
   * Phase 4 - Decide on next steps.
 
+## How to run Prometheus
+
+* Step 1: Edit or create the simulator's configuration file.
+  * <code>src/config.txt</code> is the base experimental configuration file.
+* Step 2: Run <code>Main.main()</code>
+  * It will prompt you for the configuration file.
+  * Enter <code>src/config.txt</code>
+* Step 3: If the configuration file loads correctly, you will see:
+  * A graphic of the world with objects and robots
+  * A display of information in the console
+* Notes:
+  * Each AI layer will have its own knowledge base file. At present only the ES file is implemented. 
+  * A sample file can be found at <code>src/ExpertSystem/rulebase.txt</code> and <code>src/ExpertSystem/ruleBase2.txt</code>
+  * We probably want a directory outside of the AI layers to store these knowledge bases.
+
 ## How to use GitLab
 
 To make it easy for you to get started with GitLab, here's a list of recommended next steps.
