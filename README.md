@@ -15,6 +15,24 @@ At present the project contains:
 * Testers
   * <code>TesterExpertSystem.main()</code> has the tester for the expert system
 
+## Responsibilities
+
+The parts of the project assigned to you are your total responsibility. Of course the professor is still available to help in your parts.
+
+Make sure to manage the repo correctly by Pulling before you do work and then pushing after you finish work.
+
+* Joseph
+  * Simulator
+  * Expert System
+  * Neural Network
+* Shared
+  * Class Prometheus
+  * Repo structure and directory structure
+  * Experiments
+* Selina
+  * Knowledge nodes
+  * Meta modeller
+
 ## Development Goals
 
 * Goal 1: Build well engineered software
