@@ -14,6 +14,7 @@ At present the project contains:
   * <code>WorldView.update()</code> is the simulation loop
 * Testers
   * <code>TesterExpertSystem.main()</code> has the tester for the expert system
+  * Make similar testers for other packages.
 
 ## Responsibilities
 
@@ -35,7 +36,10 @@ Make sure to manage the repo correctly by Pulling before you do work and then pu
 
 ## Development Goals
 
-* Goal 1: Build well engineered software
+The development phase we are currently in is marked as (CURRENT).
+The development phases that have completed are marked as (COMPLETED).
+
+* Goal 1: Building well engineered software
   * Track development through commenting
     * <code>// TODO:</code> to indicate the code you are developing now. Please this comment at the location you are working.
     * <code>// TODO: Future - </code> to indicate the code you want to do in the future. Please this comment at the location you think the code should go.
@@ -43,21 +47,23 @@ Make sure to manage the repo correctly by Pulling before you do work and then pu
     * Make sure to write helpful comments for each function.
   * Modularize things through functions and classes, but don't overdo this to complication.
   * Use design-patterns when you can.
-* Goal 2: Software development
-  * Phase 1 - Assembling the parts
+* Goal 2: Software development phases
+  * Phase 0 (COMPLETED) - Base code
+    * The initial code added to this repo.
+  * Phase 1 (CURRENT) - Assembling the parts
     * Stub NN connected to sensors
     * Base KNN implemented
     * Base ES fully implemented
     * Create <code>Prometheus.think()</code> to house the full AI model.
     * Add additional sensor/motor functions in simulator
-  * Phase 2 - Foundation testing
-    * Test Phase 1 to our satisfaction
-    * Fix what needs to be fixed
-  * Phase 3 - META
-    * Base META implemented
-    * Test META to our satisfaction
-    * Fix what needs to be fixed
-  * Phase 4 - Decide on next steps.
+    * Phase 2 - Foundation testing
+      * Test Phase 1 to our satisfaction
+      * Fix what needs to be fixed
+    * Phase 3 - META
+      * Base META implemented
+      * Test META to our satisfaction
+      * Fix what needs to be fixed
+    * Phase 4 - Decide on next steps.
 
 ## How to run Prometheus
 
@@ -75,6 +81,7 @@ Make sure to manage the repo correctly by Pulling before you do work and then pu
   * We probably want a directory outside of the AI layers to store these knowledge bases.
 
 ## Prometheus Simulator vr 0.1
+
 * Source Files:
 <table>
   <tr><td>Main.java</td><td>Simulator setup and main loop</td></tr>
