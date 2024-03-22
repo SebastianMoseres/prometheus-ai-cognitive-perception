@@ -6,6 +6,8 @@ import BasicAI.AITuple;
 import java.util.ArrayList;
 
 public class KNN implements AIProcedure {
+    ArrayList<KnowledgeNode> network;
+
     public ArrayList<AITuple> think(int depth, ArrayList<AITuple> inputData) throws Exception {
         ArrayList<AITuple> result = new ArrayList<>();
 
