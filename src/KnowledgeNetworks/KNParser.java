@@ -3,6 +3,7 @@ package KnowledgeNetworks;
 // This will process the text file knn.txt creating the ArrayList of knowledge nodes.
 
 import ExpertSystem.Rule;
+import ExpertSystem.RuleParsing;
 
 import java.io.FileNotFoundException;
 import java.io.FileReader;
@@ -37,6 +38,7 @@ public class KNParser {
 
         String tag="Not Assigned", temp;
         int activation=0, threshold=0;
+        Rule arule;
         ArrayList<String> tags = new ArrayList<String>();
         ArrayList<Rule> rules = new ArrayList<>();
 
@@ -54,8 +56,6 @@ public class KNParser {
                     } while(!word.equals(":ENDNOTE"));
                     word = ptr.next().toUpperCase();
                     continue;
-                } else {
-                    throw new Exception("Unexpected node-base token: "+word);
                 }
             }
 
@@ -73,9 +73,11 @@ public class KNParser {
                         temp = ptr.next().toUpperCase();
                     }
                 } else if (word.equals("RULE:")) {
-                    temp = ptr.nextLine();
-                    // TODO: need to finish rule importing
-                } else throw new Exception("Unexpected node-base token: "+word);
+                    temp = ptr.nextLine(); // temp contains an entire rule (as string)
+                    RuleParsing rp = new RuleParsing("string-source", temp);
+                    arule = rp.getRule();
+                    rules.add(arule);
+                }
 
                 word = ptr.next().toUpperCase();
             }

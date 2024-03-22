@@ -26,4 +26,9 @@ public class KnowledgeNode {
         this.tags       = tags;
         this.rules      = rules;
     }
+
+    public String toString() {
+        return "Tag: "+this.tag+" Activation: "+this.activation+" Threshold: "+
+                this.threshold+" Tags: "+this.tags+" Rules: "+this.rules;
+    }
 }

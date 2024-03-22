@@ -15,9 +15,14 @@ public class RuleParsing {
     Scanner ptr;
 
 
-    RuleParsing(String filename) throws FileNotFoundException{
+    RuleParsing(String filename) throws FileNotFoundException {
         this.filename = filename;
-        ptr = new Scanner(new FileReader(filename));
+        this.ptr = new Scanner(new FileReader(filename));
+    }
+
+    public RuleParsing(String filename, String line) throws FileNotFoundException {
+        this.filename = filename;
+        this.ptr      = new Scanner(line);
     }
 
     ArrayList<Rule> getAllRules() {
@@ -29,7 +34,7 @@ public class RuleParsing {
         }
         return rules;
     }
-    Rule getRule() {
+    public Rule getRule() {
         String word = "START";
         int rulePart = -1; // -1 indicates not a rule
 
@@ -54,12 +59,6 @@ public class RuleParsing {
                 } else {
                     throw new Exception("Unexpected rule base token: "+word);
                 }
-
-                //word = ptr.next().toUpperCase();
-                //while(!word.equals(":ENDNOTE")) {
-                //    word = ptr.next().toUpperCase();
-                //}
-                //word = ptr.next().toUpperCase();
             }
 
             rulePart = 0;
