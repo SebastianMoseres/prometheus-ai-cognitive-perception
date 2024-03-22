@@ -73,7 +73,7 @@ public class KNParser {
                         temp = ptr.next().toUpperCase();
                     }
                 } else if (word.equals("RULE:")) {
-                    temp = ptr.nextLine(); // temp contains an entire rule (as string)
+                    temp = word+" "+ptr.nextLine(); // temp contains an entire rule (as string)
                     RuleParsing rp = new RuleParsing("string-source", temp);
                     arule = rp.getRule();
                     rules.add(arule);

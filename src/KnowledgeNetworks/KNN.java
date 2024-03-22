@@ -17,4 +17,8 @@ public class KNN implements AIProcedure {
 
         return result;
     }
+
+    public String toString() {
+        return this.network.toString();
+    }
 }
