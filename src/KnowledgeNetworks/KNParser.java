@@ -7,7 +7,6 @@ import ExpertSystem.RuleParsing;
 
 import java.io.FileNotFoundException;
 import java.io.FileReader;
-import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Scanner;
 
@@ -39,7 +38,7 @@ public class KNParser {
         String tag="Not Assigned", temp;
         int activation=0, threshold=0;
         Rule arule;
-        ArrayList<String> tags = new ArrayList<String>();
+        ArrayList<String> tags = new ArrayList<>();
         ArrayList<Rule> rules = new ArrayList<>();
 
         try {
@@ -48,35 +47,34 @@ public class KNParser {
 
                 if (word.equals("START")) {
                     word = ptr.next().toUpperCase();
-                    continue;
 
                 } else if (word.equals("NOTE:")) {
                     do {
                         word = ptr.next().toUpperCase();
                     } while(!word.equals(":ENDNOTE"));
                     word = ptr.next().toUpperCase();
-                    continue;
                 }
             }
 
             while(!word.equals(":ENDKN")) {
-                if (word.equals("TAG:")) {
-                    tag = ptr.next().toUpperCase();
-                } else if (word.equals("ACT:")) {
-                    activation = ptr.nextInt();
-                } else if (word.equals("THR:")) {
-                    threshold = ptr.nextInt();
-                } else if (word.equals("TAGS:")) {
-                    temp = ptr.next().toUpperCase();
-                    while(!temp.equals(":END")) {
-                        tags.add(temp);
+                switch (word) {
+                    case "TAG:" -> tag = ptr.next().toUpperCase();
+                    case "ACT:" -> activation = ptr.nextInt();
+                    case "THR:" -> threshold = ptr.nextInt();
+                    case "TAGS:" -> {
                         temp = ptr.next().toUpperCase();
+                        while (!temp.equals(":END")) {
+                            tags.add(temp);
+                            temp = ptr.next().toUpperCase();
+                        }
                     }
-                } else if (word.equals("RULE:")) {
-                    temp = word+" "+ptr.nextLine(); // temp contains an entire rule (as string)
-                    RuleParsing rp = new RuleParsing("string-source", temp);
-                    arule = rp.getRule();
-                    rules.add(arule);
+                    case "RULE:" -> {
+                        temp = word + " " + ptr.nextLine(); // temp contains an entire rule (as string)
+
+                        RuleParsing rp = new RuleParsing("string-source", temp);
+                        arule = rp.getRule();
+                        rules.add(arule);
+                    }
                 }
 
                 word = ptr.next().toUpperCase();
