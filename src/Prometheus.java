@@ -1,5 +1,6 @@
 import BasicAI.AITuple;
 import ExpertSystem.ES;
+import ExpertSystem.Rule;
 import MetaModeller.META;
 import NeuralNetworks.NN;
 import KnowledgeNetworks.KNN;
@@ -20,6 +21,7 @@ public class Prometheus {
     // The think() method - the main prometheus pipeline
     public ArrayList<AITuple> think(int depth, WorldModel worldModel, WorldObject worldObject) throws Exception {
         ArrayList<AITuple> tuples = new ArrayList<>();
+        ArrayList<Rule> rules;
         int result;
 
         this.wm = worldModel;
@@ -42,7 +44,7 @@ public class Prometheus {
         tuples = this.nn.think(depth, tuples);
 
         // Step 3: Call the knowledge nodes
-        tuples = this.knn.think(depth, tuples);
+        rules = this.knn.think(depth, tuples);
 
         // Step 4: Call the expert system
         tuples = this.es.think(depth, tuples);
