@@ -70,14 +70,12 @@ public class WorldView {
 
             if (o.shape.equals("robot=")) {
 
-                // Step 1: Get them to think
+                // Step 1: Get avatars to think
 
-                // *** Step 1.1: Optional Step for testing: Get sensor data
+                // *** Step 1.1: Get sensor data for specific entities
                 // sometimesRandom  does not need sensor input
-                // prometheus       gets sensor input on it's own
+                // prometheus       gets sensor input on its own
                 // es               needs sensor input
-                // TODO: Future - Show the sensor lines on the screen
-                //  (currently works only on command mode, not during sensor mode)
 
                 if (o.robot.aiType.equals("es")) {
                     result = wm.ultrasound(o);
@@ -110,6 +108,9 @@ public class WorldView {
                         else tuple.iValue = 10;
                         tuple.tag = token;
                     }
+
+                    // TODO: Future - Show the sensor lines on the screen
+                    //  (currently works only on command mode, not during sensor mode)
 
                     if (tuple.tag.equals("#FORWARD"))         wm.forward(o, tuple.iValue);
                     else if (tuple.tag.equals("#REVERSE"))    wm.reverse(o, tuple.iValue);

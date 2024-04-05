@@ -22,6 +22,8 @@ public class Prometheus {
     public ArrayList<AITuple> think(int depth, WorldModel worldModel, WorldObject worldObject) throws Exception {
         ArrayList<AITuple> tuples = new ArrayList<>();
         ArrayList<Rule> rules;
+        ArrayList<String> facts;
+        ArrayList<String> recommendations;
         int result;
 
         this.wm = worldModel;
@@ -47,10 +49,11 @@ public class Prometheus {
         rules = this.knn.think(depth, tuples);
 
         // Step 4: Call the expert system
-        tuples = this.es.think(depth, tuples);
+        facts = this.es.parseAITuple(tuples);
+        recommendations = this.es.think(facts, rules);
 
         // Step 5: Call the meta modeller
-        tuples = this.meta.think(depth, tuples);
+        tuples = this.meta.think(depth, tuples, facts, recommendations);
 
         // Step 6: Return the result to be executed by the motors
         return tuples;

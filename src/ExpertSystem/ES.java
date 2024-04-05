@@ -50,6 +50,29 @@ public class ES implements AIProcedure {
     // ======================= think() Methods ================================
     // ========================================================================
 
+    public ArrayList<String> parseAITuple(ArrayList<AITuple> tuples) {
+        ArrayList<String> result = new ArrayList<>();
+
+        for(AITuple item : tuples) {
+            switch(item.type) {
+                case 'x':
+                    result.add(item.tag);
+                    break;
+                case 's':
+                    result.add(item.tag+"("+item.sValue+")");
+                    break;
+                case 'i':
+                    result.add(item.tag+"("+item.iValue+")");
+                    break;
+                case 'f':
+                    result.add(item.tag+"("+item.fValue+")");
+                    break;
+            }
+        }
+
+        return result;
+    }
+
     // This think() method assumes a persistent rule base preloaded by constructor.
     // It only takes in new input facts as arguments and applies that to the
     // existing rule base. To determine the resultant action.
@@ -62,7 +85,9 @@ public class ES implements AIProcedure {
         this.facts.clear();
         this.newFacts.clear();
 
-        for(AITuple item : inputData) {
+        inputs = this.parseAITuple(inputData);
+
+/*        for(AITuple item : inputData) {
             switch(item.type) {
                 case 'x':
                     inputs.add(item.tag);
@@ -77,7 +102,7 @@ public class ES implements AIProcedure {
                     inputs.add(item.tag+"("+item.fValue+")");
                     break;
             }
-        }
+        } */
 
         // ********* Debugging output **********
         //System.out.println("INPUTS:\n"+inputs.toString());
