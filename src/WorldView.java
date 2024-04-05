@@ -73,8 +73,8 @@ public class WorldView {
                 // Step 1: Get avatars to think
 
                 // *** Step 1.1: Get sensor data for specific entities
-                // sometimesRandom  does not need sensor input
-                // prometheus       gets sensor input on its own
+                // sometimesRandom  does not need sensor input (skip this step)
+                // prometheus       gets sensor input on its own (skip this step)
                 // es               needs sensor input
 
                 if (o.robot.aiType.equals("es")) {
@@ -92,7 +92,7 @@ public class WorldView {
                 if (o.robot.aiType.equals("prometheus"))
                     tuples = o.robot.prometheus.think(0, wm, o);
                 else
-                    tuples = o.robot.ai.think(0,inputFacts);
+                    tuples = o.robot.ai.think(0, inputFacts);
 
                 // Step 2: Change robot state in the world based on their thinking
 

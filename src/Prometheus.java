@@ -29,6 +29,9 @@ public class Prometheus {
         this.wm = worldModel;
         this.o  = worldObject;
 
+        // TODO: Future - The following pipeine calls to think might need to change
+        //  this is only stub code to help direct future development
+
         // Step 1: Invoke sensors
         result = this.wm.ultrasound(this.o);
         tuples.add(new AITuple("sensor","ULTRASOUND",result));
@@ -39,20 +42,20 @@ public class Prometheus {
         result = this.wm.touch(this.o);
         tuples.add(new AITuple("sensor","touch",result));
 
-        // TODO: Future - The following pipeine calls to think might need to change
-        //  this is only stub code to help direct future development
-
-        // Step 2: Call the neural networks
+        // Step 2: Call the neural networks to classify the sensor data
+        // (the initial interpretation)
         tuples = this.nn.think(depth, tuples);
 
-        // Step 3: Call the knowledge nodes
+        // Step 3: Call the knowledge nodes to activate related information
+        // (given the initial interpretation, select appropriate learned behaviors)
         rules = this.knn.think(depth, tuples);
 
-        // Step 4: Call the expert system
+        // Step 4: Call the expert system to produce a recommendation list of moves
         facts = this.es.parseAITuple(tuples);
         recommendations = this.es.think(facts, rules);
 
-        // Step 5: Call the meta modeller
+        // Step 5: Call the meta modeller for the final move
+        // (models the recommendations and selects the best move)
         tuples = this.meta.think(depth, tuples, facts, recommendations);
 
         // Step 6: Return the result to be executed by the motors
