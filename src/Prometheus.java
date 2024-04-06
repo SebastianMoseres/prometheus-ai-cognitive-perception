@@ -18,6 +18,14 @@ public class Prometheus {
     WorldModel wm;
     WorldObject o;
 
+    // TODO: Next steps for Prometheus
+    //    1. Need to make AI config file
+    //    2. Need to create code to process AI config file
+    //    3. Build avatar and attach AI from config
+    //    4. Test that it works by having avatar move around
+    //    5. Next step: avatar configuration file
+    //    6. Directory structure for testing config files & experiments
+
     // The think() method - the main prometheus pipeline
     public ArrayList<AITuple> think(int depth, WorldModel worldModel, WorldObject worldObject) throws Exception {
         ArrayList<AITuple> tuples = new ArrayList<>();
@@ -28,9 +36,6 @@ public class Prometheus {
 
         this.wm = worldModel;
         this.o  = worldObject;
-
-        // TODO: Future - The following pipeine calls to think might need to change
-        //  this is only stub code to help direct future development
 
         // Step 1: Invoke sensors
         result = this.wm.ultrasound(this.o);
