@@ -87,23 +87,6 @@ public class ES implements AIProcedure {
 
         inputs = this.parseAITuple(inputData);
 
-/*        for(AITuple item : inputData) {
-            switch(item.type) {
-                case 'x':
-                    inputs.add(item.tag);
-                    break;
-                case 's':
-                   inputs.add(item.tag+"("+item.sValue+")");
-                    break;
-                case 'i':
-                    inputs.add(item.tag+"("+item.iValue+")");
-                    break;
-                case 'f':
-                    inputs.add(item.tag+"("+item.fValue+")");
-                    break;
-            }
-        } */
-
         // ********* Debugging output **********
         //System.out.println("INPUTS:\n"+inputs.toString());
         //System.out.println("FACTS:\n"+this.facts);
