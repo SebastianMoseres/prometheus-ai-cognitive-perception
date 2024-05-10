@@ -10,7 +10,7 @@ public class Clause {
     private String predicate;
     private ArrayList<String> terms;
 
-    Clause(String token) throws Exception {
+    public Clause(String token) throws Exception {
         this.predicate = "";
         this.terms     = new ArrayList<String>();
 

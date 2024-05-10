@@ -13,7 +13,7 @@ public class Goal {
     private ArrayList<String> best_cmds; //list of the best commands that work at a given iteration
     private int treshhold;
 
-    Goal(String name, String ruleFormula, String correspondingScorename) {
+    public Goal(String name, String ruleFormula, String correspondingScorename) {
         this.name = name;
         this.ruleFormula = ruleFormula;
         this.correspondingScoreName=correspondingScorename;

@@ -14,7 +14,7 @@ public class Score {
     public ArrayList<String> add_terms;
     private Map localmap;
 
-    Score(String name, String correspondingFormula) throws Exception {
+    public Score(String name, String correspondingFormula) throws Exception {
         this.allGoals = new ArrayList<>();
         this.allScores = new ArrayList<>();
         this.correspondingFormula = correspondingFormula;
