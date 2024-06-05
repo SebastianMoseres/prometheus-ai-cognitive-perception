@@ -205,8 +205,6 @@ public class META {
             this.recommendations.add("#STEP_LEFT []");
             this.recommendations.add("#TURN_90_RIGHT []");
             this.recommendations.add("#TURN_90_LEFT []");
-            this.recommendations.add("#SPIN_RIGHT []");
-            this.recommendations.add("#SPIN_LEFT []");
             this.recommendations.add("#TURN_180 []");
             this.recommendations.add("#WAIT []");
             this.recommendations.add("#STEP []");
