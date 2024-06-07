@@ -15,7 +15,7 @@ public class RuleParsing {
     Scanner ptr;
 
 
-    RuleParsing(String filename) throws FileNotFoundException {
+    public RuleParsing(String filename) throws FileNotFoundException {
         this.filename = filename;
         this.ptr = new Scanner(new FileReader(filename));
     }
