@@ -19,6 +19,7 @@ NOTE:
       RULE: EXAMPLE AAA(ZZ,<x>) BBB => CCC(<x>) :END
       RULE: EXAMPLE AAA $GREATER(50,<x>) => CCC(<x>) :END
       RULE: EXAMPLE AAA LLL => MMM $ASSERT(NNN) :END
+      RULE_FILE: A_FILE_OF_RULES.txt :END
    :ENDKN
 
    If TAG is found in the FACTS-LIST, then ACTIVATION++.
@@ -46,3 +47,5 @@ KN:
   RULE: EXAMPLE AAA $GREATER(50,<x>) => CCC(<x>) :END
   RULE: EXAMPLE AAA LLL => MMM $ASSERT(NNN) :END
 :ENDKN
+
+

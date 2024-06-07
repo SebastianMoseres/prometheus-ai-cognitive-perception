@@ -5,6 +5,7 @@ package KnowledgeNetworks;
 import ExpertSystem.Rule;
 import ExpertSystem.RuleParsing;
 
+import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.util.ArrayList;
@@ -74,6 +75,23 @@ public class KNParser {
                         RuleParsing rp = new RuleParsing("string-source", temp);
                         arule = rp.getRule();
                         rules.add(arule);
+                    }
+                    case "RULE_FILE:" -> {
+                        String fileName = ptr.next();
+                        try {
+                            Scanner fileScanner = new Scanner(new File(fileName));
+                            while (fileScanner.hasNextLine()) {
+                                String line = fileScanner.nextLine().trim();
+                                if (!line.isEmpty() && !line.startsWith("//")) { // Skip empty lines and comments
+                                    RuleParsing rp = new RuleParsing("string-source", "RULE: " + line);
+                                    Rule rule = rp.getRule();
+                                    rules.add(rule);
+                                }
+                            }
+                            fileScanner.close();
+                        } catch (FileNotFoundException e) {
+                            System.out.println("File not found: " + fileName);
+                        }
                     }
                 }
 
