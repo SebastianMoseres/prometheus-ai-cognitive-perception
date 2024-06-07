@@ -138,6 +138,13 @@ public class KNN {
         }
     }
 
+    // For first call to think, returns goals and their score functions
+    ArrayList<Goal> think(String starting){
+        if (!starting.equals("$NIL")) return null;
+        else { return this.goal_nodes;}
+    }
+
+    // Fires tags based on thresholds, activation, depth, and sensor input
     public ArrayList<Rule> think(int depth, ArrayList<AITuple> inputData) throws Exception {
         ArrayList<Rule> result = new ArrayList<>();
         if (!this.facts.isEmpty()) this.facts.clear();
