@@ -25,7 +25,7 @@ public class RuleParsing {
         this.ptr      = new Scanner(line);
     }
 
-    ArrayList<Rule> getAllRules() {
+    public ArrayList<Rule> getAllRules() {
         ArrayList<Rule> rules = new ArrayList<>();
         Rule rule = getRule();
         while (rule != null) {
