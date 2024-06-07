@@ -1,20 +1,141 @@
 package KnowledgeNetworks;
 
-import BasicAI.AIProcedure;
 import BasicAI.AITuple;
 import ExpertSystem.Rule;
+import ExpertSystem.Clause;
+import ObjectsAI.Goal;
+import ObjectsAI.Score;
 
+import java.io.FileNotFoundException;
+import java.io.FileReader;
 import java.util.ArrayList;
+import java.util.Scanner;
+
 
 public class KNN {
     ArrayList<KnowledgeNode> network;
     ArrayList<KnowledgeNode> fired;
     ArrayList<String> facts;
 
-    KNN (ArrayList<KnowledgeNode> network) {
+    ArrayList<Goal> goal_nodes;
+    ArrayList<Score> score_nodes;
+    Scanner ptr2; Scanner ptr3;
+    KnowledgeNode no_name; //used to indicate the absence of a KN (kind of the KN equivalent of null)
+    String knn_Filename;
+
+    KNN (ArrayList<KnowledgeNode> network) throws Exception{
+        this.knn_Filename = "./knn.txt";
         this.network = network;
         this.fired   = new ArrayList<>();
         this.facts   = new ArrayList<>();
+        no_name = new KnowledgeNode("NONAME", 0, new ArrayList<>(), new ArrayList<>());
+        goal_nodes = new ArrayList<>();
+        score_nodes = new ArrayList<>();
+        load_KNN();
+    }
+
+    int get_goals_scores() throws Exception {
+        String word = "START";
+        String tag = "";
+        int activation = 0;
+        int threshold = 0;
+        ArrayList<String> tags = new ArrayList<>();
+        String goal_name = "";
+        String goal_correspondingScore = "";
+        String goal_ruleFormula = "";
+        String score_name = "";
+        String score_correspondingFormula = "";
+        boolean isGoal = false;
+        boolean isScore = false;
+
+        try {
+            while (!word.equals("KN:")) {
+                word = ptr3.next().toUpperCase();
+            }
+
+            while (!word.equals(":ENDKN")) {
+                word = ptr3.next().toUpperCase();
+                switch (word) {
+                    case "TAG:":
+                        tag = ptr3.next().toUpperCase();
+                        if (tag.startsWith("#GOAL")) {
+                            goal_name = tag;
+                            isGoal = true;
+                        } else if (tag.startsWith("#SCORE")) {
+                            score_name = tag;
+                            isScore = true;
+                        }
+                        break;
+                    case "ACT:":
+                        activation = ptr3.nextInt();
+                        break;
+                    case "THR:":
+                        threshold = ptr3.nextInt();
+                        break;
+                    case "TAGS:":
+                        String tempTag = ptr3.next().toUpperCase();
+                        while (!tempTag.equals(":END")) {
+                            tags.add(tempTag);
+                            tempTag = ptr3.next().toUpperCase();
+                        }
+                        break;
+                }
+            }
+
+            if (isGoal) {
+                // Create the Clause for goal and extract necessary information
+                Clause goalClause = new Clause(goal_name);
+                goal_ruleFormula = goalClause.getPredicate();
+                goal_correspondingScore = String.join(",", goalClause.getTerms());
+                Goal current_goal = new Goal(goal_name, goal_ruleFormula, goal_correspondingScore);
+                this.goal_nodes.add(current_goal);
+                return 1;
+            } else if (isScore) {
+                // Create the Clause for score and extract necessary information
+                Clause scoreClause = new Clause(score_name);
+                score_correspondingFormula = scoreClause.getPredicate() + "(" + String.join(",", scoreClause.getTerms()) + ")";
+                Score current_score = new Score(score_name, score_correspondingFormula);
+                this.score_nodes.add(current_score);
+                return 1;
+            } else {
+                return 0;
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return 0;
+        }
+    }
+
+
+    void load_KNN() throws Exception {
+        int returned_integer;
+        KnowledgeNode node;
+        try {
+            ptr3 = new Scanner(new FileReader(this.knn_Filename));
+            returned_integer=get_goals_scores();
+            while (returned_integer!=0){
+                returned_integer=get_goals_scores();
+            }
+            ptr3.close();
+            for (Goal goal: this.goal_nodes){
+                goal.set_allScores(this.score_nodes);
+            }
+            for (Score score: this.score_nodes){
+                score.allScores=this.score_nodes;
+                score.allGoals=this.goal_nodes;
+            }
+            KNParser kp = new KNParser(this.knn_Filename);
+            node = kp.getNode();
+            while (node != null) {
+                this.network.add(node); // changed this.nodes from the original file to be this.network
+                node = kp.getNode();
+            }
+
+        } catch (FileNotFoundException e) {
+            System.out.println("Can't open knn.txt");
+
+        }
     }
 
     public ArrayList<Rule> think(int depth, ArrayList<AITuple> inputData) throws Exception {
