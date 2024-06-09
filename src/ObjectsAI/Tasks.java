@@ -304,7 +304,6 @@ public class Tasks {
         return done;
     }
 
-
     public void print() {
         System.out.println("Iteration: " + this.iteration);
         System.out.println("Emergency Deliveries: " + this.emergency);
