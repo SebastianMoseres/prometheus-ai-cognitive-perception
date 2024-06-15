@@ -23,7 +23,7 @@ public class Classification {
     private int starting; //after the first functions() call, becomes 1.
 
     /*fields taken from deliveries getters and concerning the state of the tasks queues and current deliveries*/
-    private TASKS deliveries;
+    private Tasks deliveries;
     private MARKERS markers;
     private LinkedList<Character> emergency_queue; //queue of tasks that the robot has to accomplish that are urgent
     private LinkedList<Character> priority_regular_queue; //queue of tasks that the robot has to accomplish; not urgent
@@ -35,7 +35,7 @@ public class Classification {
     private int nurse_x; // x-coordinate of the nursing station
     private int nurse_y; // y-coordinate of the nursing station
 
-    Classification(MARKERS markers, TASKS deliveries){
+    Classification(MARKERS markers, Tasks deliveries){
         this.north_cols = new ArrayList<>();
         this.north_rows = new ArrayList<>();
         this.north_classified = new ArrayList<>();
@@ -329,7 +329,7 @@ public class Classification {
         this.emergency_queue=this.deliveries.getEmergencyQueue();
         this.priority_regular_queue=this.deliveries.getPriorityRegularQueue();
         this.current_emergency=this.deliveries.isCurrentEmergency();
-        this.delivery_room=this.deliveries.getDeliveryRoom();
+        this.delivery_room=""+this.deliveries.getDeliveryRoom();
 
         ArrayList<String> state_classifications = new ArrayList<>();
         state_classifications.add("$!DELIVERING(C)");
@@ -378,7 +378,6 @@ public class Classification {
         }
         if (turned_on!=true || this.battery==0){
             state_classifications.add("$TURNING_OFF");
-            this.deliveries.turning_off();
         }
         if (!this.emergency_queue.isEmpty()) {
             state_classifications.add("$QUEUE(EMERGENCY)");
