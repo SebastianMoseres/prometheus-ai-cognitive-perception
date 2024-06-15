@@ -89,7 +89,7 @@ public class Classification {
         }
 
         for (String s: this.classifications){
-            results.add(new AITuple("Fact", "s", s));
+            results.add(new AITuple("Fact", s));
         }
         return results;
     }
