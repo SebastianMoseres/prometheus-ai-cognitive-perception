@@ -87,6 +87,7 @@ public class Classification {
             this.starting=1;
             this.classifications.add("$WAITING");
         }
+
         for (String s: this.classifications){
             results.add(new AITuple("Fact", "s", s));
         }
