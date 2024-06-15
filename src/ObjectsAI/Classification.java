@@ -58,8 +58,9 @@ public class Classification {
     }
 
 
-    public ArrayList<String> functions(ArrayList<AITuple> simulator_output) throws IOException {
+    public ArrayList<AITuple> functions(ArrayList<AITuple> simulator_output) throws IOException {
         ArrayList<String> classifications=new ArrayList<>();
+        ArrayList<AITuple> results = new ArrayList<>();
         getInfo(simulator_output);
 
         ArrayList<String> touch_classifications=touching();
@@ -86,8 +87,11 @@ public class Classification {
             this.starting=1;
             this.classifications.add("$WAITING");
         }
+        for (String s: this.classifications){
+            results.add(new AITuple("Fact", "s", s));
+        }
 
-        return classifications;
+        return results;
     }
 
 
