@@ -68,7 +68,7 @@ public class META {
         if (this.turned_on) {
             evaluator();
         }
-        AITuple result = new AITuple("command", "s", planner());
+        AITuple result = new AITuple("command", planner());
 
 
         return result;
@@ -203,9 +203,9 @@ public class META {
             this.recommendations = new ArrayList<>();
             this.recommendations.add("#STEP_RIGHT []");
             this.recommendations.add("#STEP_LEFT []");
-            this.recommendations.add("#TURN_90_RIGHT []");
-            this.recommendations.add("#TURN_90_LEFT []");
-            this.recommendations.add("#TURN_180 []");
+            this.recommendations.add("#TURN(90)"); //turn right
+            this.recommendations.add("#TURN(270)"); //turn left
+            this.recommendations.add("#TURN(180)"); //turn back
             this.recommendations.add("#WAIT []");
             this.recommendations.add("#STEP []");
 
@@ -303,9 +303,9 @@ public class META {
                             return "#STEP_RIGHT []";
                         }
                     }
-                } else if  (this.recommendations.contains("#TURN_90_RIGHT []") && this.recommendations.contains("#TURN_90_LEFT []")) {
-                    double score_right = this.current_scores.get(this.recommendations.indexOf("#TURN_90_RIGHT []"));
-                    double  score_left = this.current_scores.get(this.recommendations.indexOf("#TURN_90_LEFT []"));
+                } else if  (this.recommendations.contains("#TURN(90)") && this.recommendations.contains("#TURN(270)")) {
+                    double score_right = this.current_scores.get(this.recommendations.indexOf("#TURN(90)"));
+                    double  score_left = this.current_scores.get(this.recommendations.indexOf("#TURN(270)"));
                     if (this.active_goal.getRuleFormula().equals("MIN")) {
                         if (!this.active_goal.getname().equals("#GOAL(BE_SAFE)")) {
                             this.active_goal.set_state(1);
@@ -316,9 +316,9 @@ public class META {
                             }
                         }
                         if (score_left < score_right) {
-                            return "#TURN_90_LEFT []";
+                            return "#TURN(270)";
                         } else {
-                            return "#TURN_90_RIGHT []";
+                            return "#TURN(90)";
                         }
                     } else {
                         if (!this.active_goal.getname().equals("#GOAL(BE_SAFE)")) {
@@ -330,9 +330,9 @@ public class META {
                             }
                         }
                         if (score_left > score_right) {
-                            return "#TURN_90_LEFT []";
+                            return "#TURN(270)";
                         } else {
-                            return "#TURN_90_RIGHT []";
+                            return "#TURN(90)";
                         }
                     }
                 }
@@ -352,11 +352,11 @@ public class META {
                 if (this.recommendations.contains("#STEP_LEFT []")) {
                     return "#STEP_LEFT []";
                 }
-                if (this.recommendations.contains("#TURN_90_LEFT []")) {
-                    return "#TURN_90_LEFT []";
+                if (this.recommendations.contains("#TURN(270)")) {
+                    return "#TURN(270)";
                 }
-                if (this.recommendations.contains("#TURN_90_RIGHT []")) {
-                    return "#TURN_90_RIGHT []";
+                if (this.recommendations.contains("#TURN(90)")) {
+                    return "#TURN(90)";
                 }
             }
 
@@ -626,4 +626,3 @@ public class META {
 
 
 }
-
