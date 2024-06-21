@@ -38,6 +38,14 @@ public class ES implements AIProcedure {
         }
     }
 
+    public ES(ArrayList<Rule> rules) {
+        this.facts       = new ArrayList<Clause>();
+        this.newFacts    = new ArrayList<Clause>();
+        this.markedFacts = new ArrayList<Clause>();
+
+        this.validRuleBase    = false;
+        this.ruleBase         = rules;
+    }
     public void addFact(Clause aFact) {
         this.facts.add(aFact);
     }
