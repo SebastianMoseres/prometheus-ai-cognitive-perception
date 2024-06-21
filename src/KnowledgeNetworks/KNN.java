@@ -23,9 +23,9 @@ public class KNN {
     KnowledgeNode no_name; //used to indicate the absence of a KN (kind of the KN equivalent of null)
     String knn_Filename;
 
-    KNN (ArrayList<KnowledgeNode> network) throws Exception{
-        this.knn_Filename = "./knn.txt";
-        this.network = network;
+    KNN (String filename) throws Exception{
+        this.knn_Filename = filename;
+        this.network = new ArrayList<>();
         this.fired   = new ArrayList<>();
         this.facts   = new ArrayList<>();
         no_name = new KnowledgeNode("NONAME", 0, new ArrayList<>(), new ArrayList<>());
@@ -145,12 +145,12 @@ public class KNN {
     }
 
     // Fires tags based on thresholds, activation, depth, and sensor input
-    public ArrayList<Rule> think(int depth, ArrayList<AITuple> inputData) throws Exception {
+    public ArrayList<Rule> think(int depth, ArrayList<AITuple> inputFacts) throws Exception {
         ArrayList<Rule> result = new ArrayList<>();
         if (!this.facts.isEmpty()) this.facts.clear();
 
         // Step 1: Extract facts from inputData
-        for (AITuple aiT: inputData) {
+        for (AITuple aiT: inputFacts) {
             switch(aiT.type) {
                 case 'x':
                     this.facts.add(aiT.tag);
