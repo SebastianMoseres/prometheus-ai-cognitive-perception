@@ -44,6 +44,10 @@ public class KNParser {
 
         try {
 
+            if (!ptr.hasNext()) {
+                return null;
+            }
+
             while (!word.equals("KN:")) {
 
                 if (word.equals("START")) {
