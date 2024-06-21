@@ -43,4 +43,15 @@ public class AITuple {
         this.sValue   = null;
         this.iValue   = 0;
     }
+
+    @Override
+    public String toString() {
+        return switch (type) {
+            case 's' -> category + " : " + tag + " : " + sValue;
+            case 'i' -> category + " : " + tag + " : " + iValue;
+            case 'f' -> category + " : " + tag + " : " + fValue;
+            case 'x' -> category + " : " + tag;
+            default -> throw new IllegalStateException("Unexpected value: " + type);
+        };
+    }
 }
