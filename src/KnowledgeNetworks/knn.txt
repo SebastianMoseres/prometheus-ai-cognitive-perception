@@ -115,7 +115,7 @@ KN:
   ACT: 0
   THR: 1
   TAGS: RIGHT_WAY BLOCKED_WAY WRONG_WAY SAVE_STATE DELIVERING :END
-  RULE_FILE: waiting.txt :END
+  RULE_FILE: src/KnowledgeNetworks/waiting.txt :END
 :ENDKN
 
 KN:
@@ -123,7 +123,7 @@ KN:
   ACT: 0
   THR: 1
   TAGS: WRONG_WAY BLOCKED_WAY CHARGING DELIVERING WAITING SAVE_STATE :END
-  RULE_FILE: right_way.txt :END
+  RULE_FILE: src/KnowledgeNetworks/right_way.txt :END
 :ENDKN
 
 KN:
@@ -131,7 +131,7 @@ KN:
   ACT: 0
   THR: 2
   TAGS: RIGHT_WAY BLOCKED_WAY SAVE_STATE :END
-  RULE_FILE: wrong_way.txt :END
+  RULE_FILE: src/KnowledgeNetworks/wrong_way.txt :END
 :ENDKN
 
 KN:
@@ -139,7 +139,7 @@ KN:
   ACT: 0
   THR: 1
   TAGS: RIGHT_WAY SAVE_STATE :END
-  RULE_FILE: blocked_way.txt :END
+  RULE_FILE: src/KnowledgeNetworks/blocked_way.txt :END
 :ENDKN
 
 KN:
@@ -147,7 +147,7 @@ KN:
   ACT: 0
   THR: 20
   TAGS: RIGHT_WAY WRONG_WAY SAVE_STATE :END
-  RULE_FILE: charging.txt :END
+  RULE_FILE: src/KnowledgeNetworks/charging.txt :END
 :ENDKN
 
 KN:
@@ -155,8 +155,6 @@ KN:
   ACT: 0
   THR: 1
   TAGS: RIGHT_WAY WRONG_WAY BLOCKED_WAY SAVE_STATE :END
-  RULE_FILE: save_state.txt :END
+  RULE_FILE: src/KnowledgeNetworks/save_state.txt :END
 :ENDKN
-
-
 
