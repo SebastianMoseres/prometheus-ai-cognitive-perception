@@ -82,17 +82,19 @@ public class WorldView {
                     inputFacts.add(new AITuple("sensor", "ULTRASOUND", result));
 
                     result = wm.infrared(o);
-                    inputFacts.add(new AITuple("sensor", "infrared", result));
+                    inputFacts.add(new AITuple("sensor", "INFRARED", result));
 
                     result = wm.touch(o);
-                    inputFacts.add(new AITuple("sensor", "touch", result));
+                    inputFacts.add(new AITuple("sensor", "TOUCH", result));
                 }
 
                 // *** Step 1.2: Consider next step based on sensor data
-                if (o.robot.aiType.equals("prometheus"))
+                if (o.robot.aiType.equals("prometheus")) {
                     tuples = o.robot.prometheus.think(0, wm, o);
-                else
+                }
+                else {
                     tuples = o.robot.ai.think(0, inputFacts);
+                }
 
                 // Step 2: Change robot state in the world based on their thinking
 
