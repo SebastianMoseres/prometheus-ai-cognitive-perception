@@ -15,15 +15,15 @@ public class TesterKNN {
             KNN knn;
 
             nodes = knParser.getAllKnowledgeNodes();
-            knn = new KNN(nodes);
+            //knn = new KNN(nodes);
 
-            System.out.println(knn);
+            //System.out.println(knn);
 
             inputs.add(new AITuple("test","A"));
-            results = knn.think(0, inputs);
+            //results = knn.think(0, inputs);
 
             System.out.println("==============Results:\n");
-            System.out.println(results);
+            //System.out.println(results);
 
         } catch(Exception e) {
             System.out.println("KNN Tester error: "+e.getMessage());

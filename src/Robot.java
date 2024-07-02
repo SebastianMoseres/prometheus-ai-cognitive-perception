@@ -125,7 +125,7 @@ public class Robot {
     public int touchSensor(WorldModel wm, WorldObject wo) {
         int touched = 0; // 0 indicates FALSE (not touching)
         int distance = -1; // -1 indicates error
-        int distanceLimit = 2;
+        int distanceLimit = 5;
 
         distance = emitterProcedure(wm, wo, distanceLimit);
 

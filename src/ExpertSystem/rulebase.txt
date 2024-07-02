@@ -7,5 +7,5 @@ RULE: Test1 CC => #FORWARD :END
 
 :ENDNOTE
 
-RULE: Obstacle ULTRASOUND(<x>) $LESS(<x>,5) => #TURN(90) :END
+RULE: Obstacle TOUCH(<x>) $EQUAL(<x>,1) => #TURN(90) :END
 RULE: Obstacle ULTRASOUND(<x>) $GREATER(<x>,5) => #FORWARD(10) :END

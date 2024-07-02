@@ -61,7 +61,7 @@ public class Prometheus {
 
         // Step 5: Call the meta modeller for the final move
         // (models the recommendations and selects the best move)
-        tuples = this.meta.think(depth, tuples, facts, recommendations);
+        //tuples = this.meta.think(depth, tuples, facts, recommendations);
 
         // Step 6: Return the result to be executed by the motors
         return tuples;
