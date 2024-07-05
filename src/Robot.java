@@ -126,7 +126,7 @@ public class Robot {
         int touched = 0; // 0 indicates FALSE (not touching)
         int distance = -1; // -1 indicates error
         int distanceLimit = 5;
-        //TODO: Bug: distabceLimit needs to be 5 since the simulator does not permit the robot to get closer to a wall.
+        //TODO: Bug: "distacceLimit" needs to be 5 since the simulator does not permit the robot to get closer to a wall.
 
         distance = emitterProcedure(wm, wo, distanceLimit);
 

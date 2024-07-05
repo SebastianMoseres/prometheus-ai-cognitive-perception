@@ -111,9 +111,6 @@ public class WorldView {
                         tuple.tag = token;
                     }
 
-                    // TODO: Future - Show the sensor lines on the screen
-                    //  (currently works only on command mode, not during sensor mode)
-
                     if (tuple.tag.equals("#FORWARD"))         wm.forward(o, tuple.iValue);
                     else if (tuple.tag.equals("#REVERSE"))    wm.reverse(o, tuple.iValue);
                     else if (tuple.tag.equals("#TURN"))       wm.turn(o, tuple.iValue);
