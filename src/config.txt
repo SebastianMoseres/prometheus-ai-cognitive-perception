@@ -22,6 +22,7 @@ robot= name1 70 70 10 10 south es src/ExpertSystem/rulebase.txt
 # ********************* Objects *****************************************
 # object= circle x y x_width y_width
 # object= rect x y x_end y_end
+# room = room_name x y
 # ***********************************************************************
 
 # Boundary walls
@@ -36,3 +37,8 @@ object= rect 0 275 150 20
 object= rect 150 75 20 80
 object= rect 150 200 20 150
 
+# Coordinate
+room= nursing_station 140 40
+room= charging_station 250 25
+# room= room1
+# room= room2
