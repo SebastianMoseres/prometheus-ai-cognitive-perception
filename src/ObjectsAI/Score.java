@@ -30,12 +30,13 @@ public class Score {
 
 
     //computes the score of a string command given as input, given a certain room_number char and location char.
-    public double compute(ArrayList<String> all_commands, String command, char room_number, char location) throws IOException {
+    public double compute(ArrayList<String> all_commands, String command, int xCoord, int yCoord, char location) throws IOException {
         //can't perform any scoring if no local map
         if (this.localmap==null) return -1;
         //case where need to check the distance to a given room_number
-        if (this.main_operation.equals("DIST") && room_number != '-' && this.correspondingFormula.equals("DIST(<ROOM>)")) {
-            return localmap.distance(command, room_number);
+        if (this.main_operation.equals("DIST") && xCoord != -1 && yCoord != -1 && this.correspondingFormula.equals("DIST(<ROOM>)")) {
+            this.localmap.setDestination(xCoord, yCoord);
+            return localmap.distance(command, 'D');
             //case where need to check the distance to an object (find the minimal since this is the worst case safety wise)
         } else if (this.main_operation.equals("DIST")  && this.correspondingFormula.equals("DIST(<OBJECT>")){
             double distance_1 = localmap.distance(command, 'O');

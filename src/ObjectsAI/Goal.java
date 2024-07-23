@@ -36,14 +36,14 @@ public class Goal {
     //field if they absolutely need to get executed, or to cmds if they dont cause an error and would be okay to execute
     //it then returns the corresponding scores in the same index order as the cmds so that the cmds and score lists can
     //directly get mapped by using the same index
-    public ArrayList<Double> goal_scoring(ArrayList<String> commands, char room_number, char location) throws IOException {
+    public ArrayList<Double> goal_scoring(ArrayList<String> commands, int xCoord, int yCoord, char location) throws IOException {
         this.cmds= new ArrayList<>();
         this.best_cmds= new ArrayList<>();
         ArrayList<Double> scores= new ArrayList<>();
         ArrayList<Double> best_scores= new ArrayList<>();
 
         for (String command:commands){
-            Double current_score = this.correspondingScore.compute(commands,command,room_number,location);
+            Double current_score = this.correspondingScore.compute(commands,command,xCoord, yCoord,location);
             if (current_score!=9999){ //9999 is when it causes an error, so reject it.
                 //0.001: means it needs to get executed right now (ex: charging, plugging,unplugging,delivering)
                 if (current_score==0.0001){

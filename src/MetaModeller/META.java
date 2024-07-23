@@ -22,32 +22,30 @@ public class META {
     private double battery;
     private boolean plugged; //true if robot plugged, false otherwise
     private char delivery; //object to deliver (either 'O' or '-' if no object to deliver)
-    private char delivery_room; //room to deliver to
+    private int destination_x; //place to deliver to
+    private int destination_y;
     private boolean turned_on; //false if robot turning off
     private boolean task_to_do; // true if the robot is currently engaged in a task
     private Goal active_goal; //goal the robot is currently pursuing
     private ArrayList<Double> current_scores; //scores for current cmnds based on the active goal.(same index mapping as command)
-    private boolean current_emergency; //true if the current delivery is an emergency
     private char current_room; //room where the robot is
-    private boolean emergency_queue_empty; //true if the emergency queue is empty
-    private boolean regular_queue_empty; //true if the regular queue and priority queue are empty
 
-    META(ArrayList<Goal> goals, Map initMap, MARKERS marks) {
+    //private boolean current_emergency; //true if the current delivery is an emergency
+    //private boolean emergency_queue_empty; //true if the emergency queue is empty
+    //private boolean regular_queue_empty; //true if the regular queue and priority queue are empty
+
+    META(ArrayList<Goal> goals, Map initMap) {
         this.facts = new ArrayList<String>();
         this.recommendations = new ArrayList<String>();
         this.goals = goals;
         this.localMap = initMap;
         this.active_goal = null;
-
-        this.localMap.setMarkers(marks); // Set the markers on local map
     }
     public AITuple think(int depth, ArrayList<AITuple> inputData, ArrayList<String> facts, ArrayList<String> recommendations) throws Exception {
         this.facts.clear();
         this.recommendations.clear();
         this.facts                  = facts;
         this.recommendations        = recommendations;
-
-        // TODO: Placeholder code for META.think()
         modeler(facts);
 
         //updating the local Map in every goal for accurate scoring
@@ -106,7 +104,7 @@ public class META {
         this.localMap.setRobot(this.robot_row, this.robot_col, this.dir);
 
         //updating the state related fields based on the classification
-        if (facts.contains("$EMPTY_BATTERY")) {this.battery=20;} /////////// why???
+        if (facts.contains("$EMPTY_BATTERY")) {this.battery=20;} ///////////
         if (facts.contains("$HALF_BATTERY")) {this.battery=51;}
         if (facts.contains("$FULL_BATTERY")) {this.battery=100;}
 
@@ -116,15 +114,18 @@ public class META {
         if (facts.contains("$DELIVERY")) {this.delivery='O';}
         if (facts.contains("$!DELIVERY")) {this.delivery='-';}
 
-        this.delivery_room='-';
-        this.current_room='-';   ///////// could also be N and C
+        this.destination_x=-1;
+        this.destination_y=-1;
+        this.current_room='-';   ///////// could be N, C, or D which stands for destination
+
         for (String classification : facts) {
             if (classification.startsWith("$DELIVERING(")) {
                 try {
                     int index = classification.indexOf('(')+1;
-                    this.delivery_room = classification.charAt(index);
+                    this.destination_x = classification.charAt(index);
+                    this.destination_y = classification.charAt(index+2);
                 } catch (IndexOutOfBoundsException e) {
-                    System.out.println("META error: Index out of bound when extracting delivery room.");
+                    System.out.println("META error: Index out of bound when extracting destination.");
                 }
             }
             if (classification.startsWith("$AT(")){
@@ -137,9 +138,10 @@ public class META {
             }
         }
 
-        this.emergency_queue_empty= !facts.contains("$QUEUE(EMERGENCY)");
-        this.current_emergency= facts.contains("$EMERGENCY");
-        this.regular_queue_empty= !facts.contains("$QUEUE(TASK)");
+        //this.emergency_queue_empty= !facts.contains("$QUEUE(EMERGENCY)");
+        //this.current_emergency= facts.contains("$EMERGENCY");
+        //this.regular_queue_empty= !facts.contains("$QUEUE(TASK)");
+
         this.turned_on= !facts.contains("$TURNING_OFF");
         this.task_to_do= !facts.contains("$WAITING");
     }
@@ -183,12 +185,15 @@ public class META {
             if (this.facts.contains("$AT(C)")) {
                 location = 'C';
             }
+            if (this.facts.contains("$AT(D)")) {
+                location = 'D';
+            }
         }
 
         if (this.recommendations != null) {
             //a command in the recommendations field and a score in the current_scores field belong to the same command
             //if they have the same index
-            this.current_scores = this.active_goal.goal_scoring(this.recommendations, this.delivery_room, location);///////////
+            this.current_scores = this.active_goal.goal_scoring(this.recommendations, this.destination_x, this.destination_y, location);///////////
             this.recommendations = this.active_goal.commands_scored();
         }
     }
@@ -217,7 +222,7 @@ public class META {
             if (this.facts.contains("$AT(N)")) {
                 this.recommendations.add("#TAKE_DELIVERY []");
             }
-            if (this.delivery_room == this.current_room && this.delivery_room != '-') {
+            if (this.facts.contains("$AT(D)")) {
                 this.recommendations.add("#DELIVER []");
             }
             String cmd = get_best_command();
@@ -262,6 +267,7 @@ public class META {
             //calling evaluator to evaluate the new goal following the end of the interrupt
             evaluator();
         }
+
         //interruption due to having to charge or object collision risk
         //stay put can never be interrupted since not waisting battery and not moving (ie no collision risk)
         if (!this.active_goal.getname().equals("#GOAL(STAY_PUT)")) {
@@ -377,7 +383,7 @@ public class META {
 
         if (this.active_goal.getname().equals("#GOAL(DELIVER)")){
             //if already got to delivery room, deliver and then change goal to getting to nurse
-            if (this.current_room== this.delivery_room && this.delivery=='O'){
+            if (this.current_room == 'D' && this.delivery=='O'){
                 if (this.recommendations.contains("#DELIVER []")) {
                     for (Goal goal: this.goals){
                         if (goal.getname().equals("#GOAL(GET_TO_NURSE)")){
@@ -388,7 +394,7 @@ public class META {
                 }
             }
             //if already got to delivery room and done delivering, then change goal to getting to nurse
-            if (this.current_room== this.delivery_room && this.delivery=='-'){
+            if (this.current_room== 'D' && this.delivery=='-'){
                 //should get to nurse. (either to wait or to get a new delivery object)
                 for (Goal goal: this.goals){
                     if (goal.getname().equals("#GOAL(GET_TO_NURSE)")){
@@ -402,7 +408,7 @@ public class META {
 
         if (this.active_goal.getname().equals("#GOAL(GET_TO_NURSE)")){
             //if getting to nurse to pick a delivery, pick it
-            if (this.facts.contains("$AT(N)") && this.delivery=='-' && this.delivery_room!='-'){
+            if (this.facts.contains("$AT(N)") && this.delivery=='-' && this.destination_x != -1 && this.destination_y != -1){
                 if (this.recommendations.contains("#TAKE_DELIVERY []")) {
                     for (Goal goal: this.goals){
                         if (goal.getname().equals("#GOAL(DELIVER)")) {this.active_goal=goal;}
@@ -411,7 +417,7 @@ public class META {
                 }
             }
             //if already picked the delivery up, then start delivering
-            if (this.facts.contains("$AT(N)") && this.delivery=='O' && this.delivery_room!='-'){
+            if (this.facts.contains("$AT(N)") && this.delivery=='O' && this.destination_x != -1 && this.destination_y != -1){
                 this.active_goal=null; //should now get to deliver
                 for (Goal goal: this.goals){
                     if (goal.getname().equals("#GOAL(DELIVER)")) {this.active_goal=goal;}
@@ -419,8 +425,8 @@ public class META {
                 return get_best_command();
             }
 
-            //no delivery to conduct, queue is empty, only have to wait at nurse for one.
-            if (this.facts.contains("$AT(N)") && this.delivery=='-' && this.delivery_room=='-' && this.battery>21 && this.emergency_queue_empty && this.regular_queue_empty){
+            //no delivery to conduct, only have to wait at nurse for one.
+            if (this.facts.contains("$AT(N)") && this.delivery=='-' && this.destination_x == -1 && this.destination_y == -1 && this.battery>21){
                 //should start waiting
                 this.active_goal=null;
                 for (Goal goal: this.goals){
@@ -438,6 +444,7 @@ public class META {
                 if (this.recommendations.contains("#PLUG []")) return "#PLUG []";
             }
 
+            /*
             //charging (interrupted only if emergency queue not empty or current emergency and is at least 50 battery)
             if (this.facts.contains("$AT(C)") && this.battery < 100 && this.plugged == true && this.emergency_queue_empty == true && this.current_emergency == false) {
                 if (this.recommendations.contains("#CHARGE []")) return "#CHARGE []";
@@ -450,18 +457,28 @@ public class META {
             if (this.facts.contains("$AT(C)") && this.battery < 50 && this.plugged == true && this.current_emergency == true) {
                 if (this.recommendations.contains("#CHARGE []")) return "#CHARGE []";
             }
+            */
+
+            if (this.facts.contains("$AT(C)") && this.battery < 100 && this.plugged == true) {
+                if (this.recommendations.contains("#CHARGE []")) return "#CHARGE []";
+            }
+
             //unplugging
+            /*
             if (this.facts.contains("$AT(C)") && this.battery > 49 && this.plugged == true && this.emergency_queue_empty == false && this.current_emergency == false) {
                 if (this.recommendations.contains("#UNPLUG []")) return "#UNPLUG []";
             }
             if (this.facts.contains("$AT(C)") && this.battery > 49 && this.plugged == true && this.current_emergency == true) {
                 if (this.recommendations.contains("#UNPLUG []")) return "#UNPLUG []";
             }
+            */
             if (this.facts.contains("$AT(C)") && this.battery == 100 && this.plugged == true) {
                 if (this.recommendations.contains("#UNPLUG []")) return "#UNPLUG []";
             }
 
             //done charging (either bc of emergency[in queue or an interrupted one] or bc at 100 battery)
+
+            /*
             //case 1: an emergency was interrupted to charge. in this case, if a goal was interrupted get back to it.
             //if no goal was interrupted, then go to nurse to pick delivery or deliver if already in possession of delivery
             if (this.facts.contains("$AT(C)") && this.battery > 49 && this.plugged == false && this.current_emergency == true) {
@@ -504,10 +521,11 @@ public class META {
                 }
                 return get_best_command();
             }
+            */
 
             //case 3: no emergency in queue, check if something was interrupted to get back to it.
             // else, get to nurse (either to wait or to pick a delivery up that isnt an emergency)
-            if (this.facts.contains("$AT(C)") && this.battery>=99 && this.plugged == false && this.emergency_queue_empty == true && this.current_emergency == false) {
+            if (this.facts.contains("$AT(C)") && this.battery>=99 && this.plugged == false) {
                 this.active_goal = null;
                 for (Goal goal : this.goals) {
                     if (goal.get_state() == 1) {
@@ -542,7 +560,7 @@ public class META {
 
             //Case 2: waiting for delivery
             if (this.facts.contains("$AT(N)") && this.battery > 20) {
-                if (this.delivery == '-' && this.delivery_room == '-' && this.regular_queue_empty == true && this.emergency_queue_empty == true) {
+                if (this.delivery == '-' && this.destination_x == -1 && this.destination_y == -1) {
                     if (this.recommendations.contains("#WAIT []")) {
                         return "#WAIT []";
                     }

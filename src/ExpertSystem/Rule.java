@@ -40,7 +40,7 @@ public class Rule {
     // --- Action Side of Rule ---
     // n/a
 
-    Rule(String groupName, ArrayList<String> cond, ArrayList<String> act) {
+    public Rule(String groupName, ArrayList<String> cond, ArrayList<String> act) {
         Clause temp;
 
         this.fired      = false;

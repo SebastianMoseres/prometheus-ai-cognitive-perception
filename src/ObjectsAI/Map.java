@@ -4,6 +4,8 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.TreeMap;
 
 public class Map {
     private String initMap;
@@ -15,16 +17,50 @@ public class Map {
     private int prev_robot_row, prev_robot_col; //used for scoring (to do/undo moves when computing distances)
     private double prev_robot_dir; //used for scoring (to do/undo moves when computing distances)
     private char room_number; //room number of the room the robot R is currently in
+    private ArrayList<Integer> charging_station;
+    private ArrayList<Integer> nursing_station;
 
 
 
-    public Map(String MapFile) throws IOException {
-        loadFromFile(MapFile);
-        this.initMap = MapFile;
+    public Map(String Map) throws IOException {
+        sortInitMap(Map);
+        this.initMap = Map;
         this.prev_robot_dir=-1;
         this.prev_robot_col=-1;
         this.prev_robot_row=-1;
         this.room_number = '-'; /////
+        this.charging_station = new ArrayList<>();
+        this.nursing_station = new ArrayList<>();
+    }
+
+    /*
+     * To load the map from memory into a matrix
+     */
+    public char[][] sortInitMap(String Map) {
+        int row = 0;
+        for (char c: Map.toCharArray()) {
+            if (c == ',') break;
+            row++;
+        }
+        String newMap = Map.replace(",", "");
+        int col = newMap.length()/row;
+
+        this.map = new char[row][col];
+
+        int rowIndex = 0;
+        int colIndex = 0;
+        int mapIndex = 0;
+
+        while (rowIndex < row) {
+            colIndex = 0;
+            while (colIndex < col) {
+                this.map[rowIndex][colIndex] = newMap.charAt(mapIndex);
+                mapIndex++;
+                colIndex++;
+            }
+            rowIndex++;
+        }
+        return this.map;
     }
 
     /*
@@ -104,14 +140,31 @@ public class Map {
             System.out.println("Local Map Update Error.");
             System.out.println("Invalid Robot coordinates: robot row = " + robot_row + ", robot col = " + robot_col);
         } else {
-            //case where the robot was previously inside a room
-            if (this.room_number != '-') {
-                this.map[this.robot_row][this.robot_col] = room_number;
+            //case where the robot was previously inside the nursing, charging or destination room
+            if (this.room_number != '-' && this.map[(int)robot_row][(int)robot_col] != 'C'
+                    && this.map[(int)robot_row][(int)robot_col] != 'N' && this.map[(int)robot_row][(int)robot_col] != 'D') {
+                //this.map[this.robot_row][this.robot_col] = room_number; //assign room number on the map
                 this.room_number = '-';
             }
-            //case where the robot is set to be in a room
-            if (Character.isDigit(this.map[(int)robot_row][(int)robot_col])) {
+            //case where the robot is set to be in the destination room
+            if (this.map[(int)robot_row][(int)robot_col] == 'D') {
                 this.room_number = this.map[(int)robot_row][(int)robot_col];
+            }
+            //case where the robot is at the nursing station
+            if (this.map[(int)robot_row][(int)robot_col] == 'N') {
+                this.room_number = 'N';
+                if (this.nursing_station.isEmpty()) {
+                    this.nursing_station.add((int)robot_row);
+                    this.nursing_station.add((int)robot_col);
+                }
+            }
+            //case where the robot is at the charging station
+            if (this.map[(int)robot_row][(int)robot_col] == 'C') {
+                this.room_number = 'C';
+                if (this.charging_station.isEmpty()) {
+                    this.charging_station.add((int)robot_row);
+                    this.charging_station.add((int)robot_col);
+                }
             }
             this.robot_row = (int)robot_row;
             this.robot_col = (int)robot_col;
@@ -120,7 +173,19 @@ public class Map {
 
         }
     }
+    public void setDestination(int xCoord, int yCoord){
+        //make sure no other destination
+        for (int i = 0; i < this.map.length; i++){
+            for (int j = 0; j < this.map[i].length; j++){
+                if (this.map[i][j] == 'D') {
+                    this.map[i][j] = '-';
 
+                }
+            }
+        }
+        //set destination on map
+        this.map[xCoord][yCoord] = 'D';
+    }
     public double distance(String command, char object) throws IOException {
         int error_num = execute_command(command);
         ///0.001: means it needs to get executed
@@ -136,10 +201,10 @@ public class Map {
 
         double dist = -1;
         //case 1: checking distance to N or C or room
-        if (object == 'C' || object == 'N' || Character.isDigit(object)) {
-            if (Character.isDigit(object) && this.room_number!='-'){
+        if (object == 'C' || object == 'N' || object == 'D') {
+            if (object == 'D' && this.room_number!='-'){
                 if (this.room_number!=object){ //case where trying to enter the wrong room
-                    if (command.equals("#TURN_180 []") || command.equals("#SPIN_RIGHT []") || command.equals("#SPIN_LEFT []")){
+                    if (command.equals("#TURN(180)")){
                     } else{
                         undoLastMove();
                         return 9999;
@@ -217,19 +282,7 @@ public class Map {
             if (this.robot_dir == 1) {int err_code = move(1,this.robot_row-1,this.robot_col); return err_code;}
             if (this.robot_dir == 2) {int err_code = move(2,this.robot_row,this.robot_col-1); return err_code;}
             if (this.robot_dir == 3) {int err_code = move(3,this.robot_row+1,this.robot_col); return err_code;}
-        } if (cmd.equals("#SPIN_LEFT []")){
-            //this.battery-=1;
-            if (this.robot_dir == 0) {int err_code = move(1,this.robot_row,this.robot_col); return err_code;}
-            if (this.robot_dir == 1) {int err_code = move(2,this.robot_row,this.robot_col); return err_code;}
-            if (this.robot_dir == 2) {int err_code = move(3,this.robot_row,this.robot_col); return err_code;}
-            if (this.robot_dir == 3) {int err_code = move(0,this.robot_row,this.robot_col); return err_code;}
-        } if (cmd.equals("#SPIN_RIGHT []")){
-            //this.battery-=1;
-            if (this.robot_dir == 0) {int err_code = move(3,this.robot_row,this.robot_col); return err_code;}
-            if (this.robot_dir == 1) {int err_code = move(0,this.robot_row,this.robot_col); return err_code;}
-            if (this.robot_dir == 2) {int err_code = move(1,this.robot_row,this.robot_col); return err_code;}
-            if (this.robot_dir == 3) {int err_code = move(2,this.robot_row,this.robot_col); return err_code;}
-        }if (cmd.equals("#STEP_RIGHT []")) { //north east step.
+        } if (cmd.equals("#STEP_RIGHT []")) { //north east step.
             //this.battery-=1;
             if (this.robot_dir == 0) {int err_code = move(0,this.robot_row+1,this.robot_col+1); return err_code;}
             if (this.robot_dir == 1) {int err_code = move(1,this.robot_row-1,this.robot_col+1); return err_code;}
@@ -242,7 +295,7 @@ public class Map {
             if (this.robot_dir == 2) {int err_code = move(2,this.robot_row+1,this.robot_col-1); return err_code;}
             if (this.robot_dir == 3) {int err_code = move(3,this.robot_row+1,this.robot_col+1); return err_code;}
             //This turn_90 turns left
-        } if (cmd.equals("#TURN_90_LEFT []")) {
+        } if (cmd.equals("#TURN(270)")) {
             //this.battery-=1;
             if (this.robot_dir==0) {
                 int err_code = move(1,this.robot_row-1,this.robot_col);
@@ -265,7 +318,7 @@ public class Map {
                 return err_code;
             }
 
-        } if (cmd.equals("#TURN_90_RIGHT []")){
+        } if (cmd.equals("#TURN(90)")){
             if (this.robot_dir == 0) {
                 int err_code = move(3, this.robot_row + 1, this.robot_col);
                 //updateMarkers();
@@ -284,7 +337,7 @@ public class Map {
                 return err_code;
             }
         }
-        if (cmd.equals("#TURN_180 []")) {
+        if (cmd.equals("#TURN(180)")) {
             //this.battery-=1;
 
             if (this.robot_dir==0){
