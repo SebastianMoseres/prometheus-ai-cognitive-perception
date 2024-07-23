@@ -9,6 +9,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Scanner;
 
 public class KNParser {
@@ -41,7 +42,6 @@ public class KNParser {
         Rule arule;
         ArrayList<String> tags = new ArrayList<>();
         ArrayList<Rule> rules = new ArrayList<>();
-
         try {
 
             if (!ptr.hasNext()) {
@@ -84,6 +84,68 @@ public class KNParser {
                         String fileName = ptr.next();
                         try {
                             Scanner fileScanner = new Scanner(new File(fileName));
+
+                            //case for initial map
+                            if (fileScanner.toString().startsWith("#InitialMap")){
+                                char[][] map = new char[400][400];
+                                for (int i = 0; i < map.length; i++){
+                                    Arrays.fill(map[i], '-');
+                                }
+                                while (fileScanner.hasNextLine()){
+                                    String line = fileScanner.nextLine().trim();
+                                    if (line.startsWith("# ")){
+                                        continue;
+                                    }
+                                    else if (line.startsWith("object=")){
+                                        String objectInfo = line.substring("object=".length()).trim();
+                                        String[] parts = objectInfo.split(" ");
+                                        String shape = parts[0];
+                                        int x = Integer.parseInt(parts[1]);
+                                        int y = Integer.parseInt(parts[2]);
+                                        int width = Integer.parseInt(parts[3]);
+                                        int height = Integer.parseInt(parts[4]);
+                                        for (int i = x; i < x + width; i++){
+                                            for (int j = y; j < y + height; j++){
+                                                map[i][j] = 'X';
+                                            }
+                                        }
+                                    }
+                                    else if (line.startsWith("room=")) {
+                                        String objectInfo = line.substring("room=".length()).trim();
+                                        String[] parts = objectInfo.split(" ");
+                                        String shape = parts[0];
+                                        int x = Integer.parseInt(parts[1]);
+                                        int y = Integer.parseInt(parts[2]);
+                                        if (shape.equals("nursing_station")){
+                                            map[x][y] = 'N';
+                                        }
+                                        else if (shape.equals("charging_station")){
+                                            map[x][y] = 'C';
+                                        } else if (shape.startsWith("room")){
+                                            map[x][y] = shape.charAt(4);
+                                        }
+                                    }
+                                }
+                                //turn the matrix into comma-separated string
+                                StringBuilder stringMap = new StringBuilder();
+                                for (int i = 0; i < map.length; i++){
+                                    for (int j = 0; j < map[i].length; j++){
+                                        stringMap.append(map[i][j]);
+                                    }
+                                    if (i < map.length - 1){
+                                        stringMap.append(',');
+                                    }
+                                }
+                                String knn_map = stringMap.toString();
+                                ArrayList<String> cond = new ArrayList<>();
+                                ArrayList<String> act = new ArrayList<>();
+                                cond.add("NULL");
+                                act.add(knn_map);
+
+                                Rule rule = new Rule("Map", cond, act);
+                                rules.add(rule);
+                            }
+                            //case for other rule file
                             while (fileScanner.hasNextLine()) {
                                 String line = fileScanner.nextLine().trim();
                                 if (!line.isEmpty() && !line.startsWith("//")) { // Skip empty lines and comments

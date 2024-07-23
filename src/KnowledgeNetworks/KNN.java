@@ -4,6 +4,7 @@ import BasicAI.AITuple;
 import ExpertSystem.Rule;
 import ExpertSystem.Clause;
 import ObjectsAI.Goal;
+import ObjectsAI.Map;
 import ObjectsAI.Score;
 
 import java.io.FileNotFoundException;
@@ -22,6 +23,7 @@ public class KNN {
     Scanner ptr2; Scanner ptr3;
     KnowledgeNode no_name; //used to indicate the absence of a KN (kind of the KN equivalent of null)
     String knn_Filename;
+    Map knn_map; // RULE: Map NULL => MAP :END
 
     KNN (String filename) throws Exception{
         this.knn_Filename = filename;
@@ -129,6 +131,10 @@ public class KNN {
             node = kp.getNode();
             while (node != null) {
                 this.network.add(node); // changed this.nodes from the original file to be this.network
+                if (node.tag.equals("Map")) {
+                    String stringMap = node.rules.get(0).getActions().get(0).toString();
+                    this.knn_map = new Map(stringMap);
+                }
                 node = kp.getNode();
             }
 
@@ -212,6 +218,9 @@ public class KNN {
         }
 
         return results;
+    }
+    public Map getKnn_map() {
+        return this.knn_map;
     }
 
     public String toString() {

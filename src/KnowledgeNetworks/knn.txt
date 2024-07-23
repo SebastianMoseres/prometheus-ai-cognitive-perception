@@ -158,3 +158,10 @@ KN:
   RULE_FILE: src/KnowledgeNetworks/save_state.txt :END
 :ENDKN
 
+KN:
+    TAG: MAP
+    ACT: 0
+    THR: 1
+    TAGS: :END
+    RULE_FILE: src/KnowledgeNetworks/initialMap.txt :END
+:ENDKN
