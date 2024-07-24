@@ -23,19 +23,21 @@ public class Classification {
     private int starting; //after the first functions() call, becomes 1.
 
     /*fields taken from deliveries getters and concerning the state of the tasks queues and current deliveries*/
-    private Tasks deliveries;
+    //private Tasks deliveries;
     private MARKERS markers;
+    /*
     private LinkedList<Character> emergency_queue; //queue of tasks that the robot has to accomplish that are urgent
     private LinkedList<Character> priority_regular_queue; //queue of tasks that the robot has to accomplish; not urgent
     private boolean current_emergency; //true if the current task to accomplish is an emergency
-    private String delivery_room; // number of the room if currently delivering or '-' otherwise
+    */
+    private String destination; // position of the destination if currently delivering or "-" otherwise
 
     private int charge_x; // x-coordinate of the charging station
     private int charge_y; // y-coordinate of the charging station
     private int nurse_x; // x-coordinate of the nursing station
     private int nurse_y; // y-coordinate of the nursing station
 
-    Classification(MARKERS markers, Tasks deliveries){
+    Classification(MARKERS markers){
         this.north_cols = new ArrayList<>();
         this.north_rows = new ArrayList<>();
         this.north_classified = new ArrayList<>();
@@ -43,8 +45,8 @@ public class Classification {
         this.direction = -1; // or 0?
         this.robot_col = -1;
         this.robot_row = -1;
-        this.deliveries = deliveries;
-        this.delivery_room = "-";
+        //this.deliveries = deliveries; // old implementation of tasks : load a list of tasks from file
+        this.destination = "-";
         this.delivery = "-";
         this.turned_on = true;
         this.starting = 0;
@@ -176,6 +178,16 @@ public class Classification {
                         System.out.println("Unknown tag: " + t.tag);
                         break;
                 }
+            } else if ("TaskDetect".equals(t.category)){
+                switch (t.tag) {
+                    case "Destination":
+                        if (t.type == 's' && t.sValue != null) { // this string has syntax: "x,y" where x and y are integers representing position
+                            this.destination = t.sValue;
+                        }
+                    default:
+                        System.out.println("Unknown tag: " + t.tag);
+                        break;
+                }
             }
         }
     }
@@ -216,7 +228,16 @@ public class Classification {
         if (!IR_classifications.contains("$TOUCHING(H)")){ IR_classifications.add("$!TOUCHING(H)"); }
         if (!IR_classifications.contains("$TOUCHING(O)")){ IR_classifications.add("$!TOUCHING(O)"); }
 
-        // At rooms
+        // At Destination
+        if (this.destination != "-"){
+            if (this.robot_row == this.destination.charAt(0) && this.robot_col == this.destination.charAt(2)){
+                IR_classifications.add("$AT(D)");
+            }
+        }
+        if (!IR_classifications.contains("$AT(D)")) {IR_classifications.add("!$AT(D)");}
+
+        // At rooms (may need to delete this part after not using markers)
+        /*
         ArrayList<Integer> room_rows = this.markers.getRooms_row();
         ArrayList<Integer> room_cols = this.markers.getRooms_col();
 
@@ -235,6 +256,7 @@ public class Classification {
                 IR_classifications.add("$!AT(" + i + ")");
             }
         }
+        */
         return IR_classifications;
     }
 
@@ -329,11 +351,12 @@ public class Classification {
      * Returns the classifications related to the state
      */
     private ArrayList<String> state_fn() throws IOException {
-
+        /*
         this.emergency_queue=this.deliveries.getEmergencyQueue();
         this.priority_regular_queue=this.deliveries.getPriorityRegularQueue();
         this.current_emergency=this.deliveries.isCurrentEmergency();
-        this.delivery_room=""+this.deliveries.getDeliveryRoom();
+        */
+        //this.delivery_room=""+this.deliveries.getDeliveryRoom();
 
         ArrayList<String> state_classifications = new ArrayList<>();
         state_classifications.add("$!DELIVERING(C)");
@@ -365,17 +388,17 @@ public class Classification {
         } else {
             state_classifications.add("$!DELIVERY");
         }
-        if (this.delivery_room != "-"){
-            state_classifications.add("$DELIVERING("+this.delivery_room+")");
+        if (this.destination != "-"){
+            state_classifications.add("$DELIVERING("+this.destination+")");
         } else {
             state_classifications.add("$!DELIVERING");
         }
-        if (this.delivery_room=="-" && this.battery>21 && this.delivery=="-"){
+        if (this.destination=="-" && this.battery>21 && this.delivery=="-"){
             state_classifications.add("$WAITING");
         } else {
             state_classifications.add("$!WAITING");
         }
-        if (this.delivery_room!="-" && this.delivery!="O") {
+        if (this.destination!="-" && this.delivery!="O") {
             state_classifications.add("$PICKING(N)");
         } else {
             state_classifications.add("$!PICKING(N)");
@@ -383,6 +406,7 @@ public class Classification {
         if (turned_on!=true || this.battery==0){
             state_classifications.add("$TURNING_OFF");
         }
+        /*
         if (!this.emergency_queue.isEmpty()) {
             state_classifications.add("$QUEUE(EMERGENCY)");
         } else {
@@ -398,6 +422,7 @@ public class Classification {
         } else {
             state_classifications.add("$!QUEUE(TASK)");
         }
+        */
         return state_classifications;
     }
 
