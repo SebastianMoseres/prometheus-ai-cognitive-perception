@@ -86,6 +86,10 @@ public class WorldView {
 
                     result = wm.touch(o);
                     inputFacts.add(new AITuple("sensor", "TOUCH", result));
+
+                    result = wm.chargeStation(o);
+                    inputFacts.add(new AITuple("sensor", "CHARGESTATION", result));
+
                 }
 
                 // *** Step 1.2: Consider next step based on sensor data
@@ -165,11 +169,32 @@ public class WorldView {
                     g.fillRect(wo.xCoord, wo.yCoord, wo.xEnd, wo.yEnd);
                     wm.fillRect(Color.black, wo.xCoord, wo.yCoord, wo.xEnd, wo.yEnd);
 
+
+                } else if (wo.shape.equals("chargeStation")) {
+                    g.setColor(Color.yellow);
+
+                    // Colour in top of charging Station
+                    // This is almost identical to WorldModel's function "fillChargeStation"
+                    // Top Rect
+                    int bottomHeight = (int)(wo.yEnd * 0.7); // 70% of the total height
+                    g.fillRect(wo.xCoord, wo.yCoord, wo.xEnd, bottomHeight);
+
+                    //Bottom Rect
+                    int topHeight = wo.yEnd - bottomHeight; // Remaining 30% of the total height
+                    int topWidth = (int)(wo.xEnd * 0.6); // 60% of the width of the bottom rectangle
+                    int topXCoord = wo.xCoord + (wo.xEnd - topWidth) / 2; // Center the top rectangle
+                    int topYCoord = wo.yCoord + bottomHeight; // Place on top of the bottom rectangle
+                    g.fillRect(topXCoord, topYCoord, topWidth, topHeight);
+
+                    wm.fillChargeStation(Color.yellow, wo.xCoord, wo.yCoord, wo.xEnd, wo.yEnd);
+
+
+
                 } else if (wo.shape.equals("robot=")) {
                     // Body shape & color
                     g.setColor(Color.blue);
-                    g.drawRect(wo.xCoord, wo.yCoord, 10, 10);
-                    wm.fillRect(Color.blue, wo.xCoord, wo.yCoord, 10, 10);
+                    g.drawRect(wo.xCoord, wo.yCoord, wo.xEnd, wo.yEnd);
+                    wm.fillRect(Color.blue, wo.xCoord, wo.yCoord, wo.xEnd, wo.yEnd);
 
                     // Front indicator
                     if (wo.direction.equals("north")) {
@@ -184,12 +209,18 @@ public class WorldView {
 
                     // Sensing emitter pulse
                     if (wo.robot != null) {
+
+//                        if (wo.robot.displayType.equals("infrared") && !wo.robot.testAndSetSensorDisplayFlag()) {
+//                            g.setColor(Color.pink);
+//                            g.drawLine(wo.robot.startX, wo.robot.startY, wo.robot.endX, wo.robot.endY);
+//                        }
                         if (wo.robot.displayType.equals("infrared") && !wo.robot.testAndSetSensorDisplayFlag()) {
                             g.setColor(Color.pink);
                             g.drawLine(wo.robot.startX, wo.robot.startY, wo.robot.endX, wo.robot.endY);
                         }
 
                         if (wo.robot.displayType.equals("ultrasound") && !wo.robot.testAndSetSensorDisplayFlag()) {
+                        //if (!wo.robot.testAndSetSensorDisplayFlag()){
                             g.setColor(Color.green);
                             g.drawLine(wo.robot.startX, wo.robot.startY, wo.robot.endX, wo.robot.endY);
                         }
@@ -198,6 +229,12 @@ public class WorldView {
                             g.setColor(Color.black);
                             g.drawLine(wo.robot.startX, wo.robot.startY, wo.robot.endX, wo.robot.endY);
                         }
+
+                        if (wo.robot.displayType.equals("chargeSensor") && !wo.robot.testAndSetSensorDisplayFlag()) {
+                            g.setColor(Color.yellow);
+                            g.drawLine(wo.robot.startX, wo.robot.startY, wo.robot.endX, wo.robot.endY);
+                        }
+
                     }
 
                 } else {

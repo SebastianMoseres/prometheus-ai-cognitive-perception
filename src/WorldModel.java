@@ -115,6 +115,19 @@ public class WorldModel {
         }
     }
 
+    public void fillChargeStation(Color aColor, int xCoord, int yCoord,int width, int height) {
+        // Draw the bottom rectangle
+        int bottomHeight = (int)(height * 0.7); // 70% of the total height
+        fillRect(aColor, xCoord, yCoord, width, bottomHeight);
+
+        // Draw the top rectangle
+        int topHeight = height - bottomHeight; // Remaining 30% of the total height
+        int topWidth = (int)(width * 0.6); // 60% of the width of the bottom rectangle
+        int topXCoord = xCoord + (width - topWidth) / 2; // Center the top rectangle
+        int topYCoord = yCoord + bottomHeight; // Place on top of the bottom rectangle
+        fillRect(aColor, topXCoord, topYCoord, topWidth, topHeight);
+    }
+
     //
     // Actuator methods ****************************************************
     //
@@ -269,4 +282,6 @@ public class WorldModel {
     public int touch(WorldObject o) {
         return o.robot.touchSensor(this, o);
     }
+
+    public int chargeStation(WorldObject o){ return o.robot.chargeStationSensor(this,o);}
 }
