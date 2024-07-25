@@ -25,7 +25,7 @@ public class KNN {
     String knn_Filename;
     Map knn_map; // RULE: Map NULL => MAP :END
 
-    KNN (String filename) throws Exception{
+    public KNN(String filename) throws Exception{
         this.knn_Filename = filename;
         this.network = new ArrayList<>();
         this.fired   = new ArrayList<>();
