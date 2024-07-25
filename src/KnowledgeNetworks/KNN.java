@@ -145,7 +145,7 @@ public class KNN {
     }
 
     // For first call to think, returns goals and their score functions
-    ArrayList<Goal> think(String starting){
+    public ArrayList<Goal> think(String starting){
         if (!starting.equals("$NIL")) return null;
         else { return this.goal_nodes;}
     }
