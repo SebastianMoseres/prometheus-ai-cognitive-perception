@@ -128,6 +128,7 @@ public class ES implements AIProcedure {
         if (productions != null) {
             this.ruleBase.clear();
             for (Rule rule : productions) {
+                System.out.println("Rule: "+rule.toString());
                 ruleBase.add(rule);
             }
         } else {

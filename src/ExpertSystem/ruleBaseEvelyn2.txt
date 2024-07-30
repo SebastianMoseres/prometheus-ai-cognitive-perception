@@ -55,8 +55,9 @@ RULE: Obstacle ultrasound(<x>) $GREATER(<x>,5) => #REVERSE(10) :END
 - Issues noted:
 ++ It seems that if there are two robots, one will just follow the path of the other
 
+RULE: Obstacle touch(<x>) $EQUAL(<x>,1) => #TURN(180) :END
 :ENDNOTE
 
 
 RULE: Obstacle ultrasound(<x>) $GREATER(<x>,5) => #FORWARD(10) :END
-RULE: Obstacle touch(<x>) $EQUAL(<x>,1) => #TURN(180) :END
+

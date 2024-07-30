@@ -26,7 +26,8 @@ public class Main {
         System.out.println("Prometheus BasicAI.AI Simulator vr 0.1");
         System.out.println("Simulation configuration filename: ");
         // simConfigFilename = userInput.nextLine();
-        simConfigFilename = "src\\configEve.txt";
+        simConfigFilename = "src\\config2.txt";
+
 
         try {
             // Extract configuration file

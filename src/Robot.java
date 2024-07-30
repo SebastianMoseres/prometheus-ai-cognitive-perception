@@ -178,9 +178,7 @@ public class Robot {
         } else if (wo.direction.equals("east")) {
             quadrant = (quadrant + 3) % 4;
         }
-        System.out.println("\ndirection:" +wo.direction);
-        System.out.println("angle: " + angle);
-        System.out.println("quadrant: " + quadrant);
+
         return quadrant + 1;
     }
 
@@ -227,7 +225,8 @@ public class Robot {
 
         detected = objectInRadius(wm, wo, wo.xCoord, wo.yCoord, radius, Color.yellow);
 
-        setSensorDisplay("chargeStation", wo.xCoord + offsetX, wo.yCoord + offsetY, sEndX, sEndY);
+        // I pass radius here because chareStation's beam will be a circle
+        setSensorDisplay("chargeStation", wo.xCoord, wo.yCoord, radius, radius);
 
         return detected;
     }

@@ -87,11 +87,11 @@ RULE: Obstacle_touch touch(<x>) $EQUAL(<x>,1) => #TURN(90) :END
 
 :ENDNOTE
 
+RULE: ChargeStationTouched chargeStation(<x>) $EQUAL(<x>,0) => #TURN(360) :END
 RULE: ChargeStationRight chargeStation(<x>) $EQUAL(<x>,1) => #TURN(90) #FORWARD(5) :END
 RULE: ChargeStationForward chargeStation(<x>) $EQUAL(<x>,2) => #TURN(180) #FORWARD(5) :END
 RULE: ChargeStationLeft chargeStation(<x>) $EQUAL(<x>,3) => #TURN(270) #FORWARD(5) :END
 RULE: ChargeStationBackwards chargeStation(<x>) $EQUAL(<x>,4) => #FORWARD(5) :END
-RULE: ChargeStationTouched chargeStation(<x>) $EQUAL(<x>,0) => #TURN(360) :END
 
 
 RULE: Obstacle_touch touch(<x>) $EQUAL(<x>,1) => #TURN(90) :END

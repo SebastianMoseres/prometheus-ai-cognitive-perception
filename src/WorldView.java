@@ -78,17 +78,18 @@ public class WorldView {
                 // es               needs sensor input
 
                 if (o.robot.aiType.equals("es")) {
+
                     result = wm.ultrasound(o);
                     inputFacts.add(new AITuple("sensor", "ULTRASOUND", result));
 
-                    result = wm.infrared(o);
-                    inputFacts.add(new AITuple("sensor", "INFRARED", result));
+                    result = wm.chargeStation(o);
+                    inputFacts.add(new AITuple("sensor", "CHARGESTATION", result));
 
                     result = wm.touch(o);
                     inputFacts.add(new AITuple("sensor", "TOUCH", result));
 
-                    result = wm.chargeStation(o);
-                    inputFacts.add(new AITuple("sensor", "CHARGESTATION", result));
+                    result = wm.infrared(o);
+                    inputFacts.add(new AITuple("sensor", "INFRARED", result));
 
                 }
 
@@ -210,17 +211,14 @@ public class WorldView {
                     // Sensing emitter pulse
                     if (wo.robot != null) {
 
-//                        if (wo.robot.displayType.equals("infrared") && !wo.robot.testAndSetSensorDisplayFlag()) {
-//                            g.setColor(Color.pink);
-//                            g.drawLine(wo.robot.startX, wo.robot.startY, wo.robot.endX, wo.robot.endY);
-//                        }
+                        System.out.println(wo.robot.displayType);
+
                         if (wo.robot.displayType.equals("infrared") && !wo.robot.testAndSetSensorDisplayFlag()) {
                             g.setColor(Color.pink);
                             g.drawLine(wo.robot.startX, wo.robot.startY, wo.robot.endX, wo.robot.endY);
                         }
 
                         if (wo.robot.displayType.equals("ultrasound") && !wo.robot.testAndSetSensorDisplayFlag()) {
-                        //if (!wo.robot.testAndSetSensorDisplayFlag()){
                             g.setColor(Color.green);
                             g.drawLine(wo.robot.startX, wo.robot.startY, wo.robot.endX, wo.robot.endY);
                         }
@@ -230,9 +228,10 @@ public class WorldView {
                             g.drawLine(wo.robot.startX, wo.robot.startY, wo.robot.endX, wo.robot.endY);
                         }
 
-                        if (wo.robot.displayType.equals("chargeSensor") && !wo.robot.testAndSetSensorDisplayFlag()) {
+                        if (wo.robot.displayType.equals("chargeStation") && !wo.robot.testAndSetSensorDisplayFlag()) {
                             g.setColor(Color.yellow);
-                            g.drawLine(wo.robot.startX, wo.robot.startY, wo.robot.endX, wo.robot.endY);
+                            int radius = wo.robot.endX;
+                            g.drawOval(wo.robot.startX-radius, wo.robot.startY-radius, radius*2, radius*2);
                         }
 
                     }
