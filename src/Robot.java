@@ -202,7 +202,7 @@ public class Robot {
                 if (background.equals(targetColor)){
                     int distanceToObject = emitterProcedure(wm, wo, 10);
                     if (distanceToObject <= touchedDistance) {
-                        return 0;
+                        return 5;
                     }
 
                     return angleToQuadrant(angle, wo);
@@ -214,12 +214,12 @@ public class Robot {
                 }
             }
         }
-        return -1;
+        return 0; //indicates object NOT detected
     }
 
     // Charge Station Sensor
     public int chargeStationSensor(WorldModel wm, WorldObject wo) {
-        int detected = -1; // -1 indicates FALSE (not detected). -1 is used rather than 0 because the angle could be 0
+        int detected = 0; // 0 indicates not detected
         int radius = 50;// Radius around the robot that will be checked for chargeStation object
 
 
@@ -227,7 +227,6 @@ public class Robot {
 
         // I pass radius here because chareStation's beam will be a circle
         setSensorDisplay("chargeStation", wo.xCoord, wo.yCoord, radius, radius);
-
         return detected;
     }
 
