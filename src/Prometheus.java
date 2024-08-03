@@ -47,7 +47,7 @@ public class Prometheus {
         result = this.wm.touch(this.o);
         tuples.add(new AITuple("sensor","touch",result));
 
-        result = this.wm.touch(this.o);
+        result = this.wm.chargeStation(this.o);
         tuples.add(new AITuple("sensor","chargeStation",result));
 
 
