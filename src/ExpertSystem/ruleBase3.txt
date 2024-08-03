@@ -85,16 +85,20 @@ RULE: ChargeStationWest chargeStation(<x>) $EQUAL(<x>,2) => #TURN(270) #FORWARD(
 RULE: ChargeStationNorth chargeStation(<x>) $EQUAL(<x>,3) => #FORWARD(5) :END
 RULE: Obstacle_touch touch(<x>) $EQUAL(<x>,1) => #TURN(90) :END
 
-:ENDNOTE
+RULE: Obstacle_far ULTRASOUND(<x>) $GREATER(<x>,10) => #FORWARD(10) :END
 
-RULE: ChargeStationTouched chargeStation(<x>) $EQUAL(<x>,0) => #TURN(360) :END
 RULE: ChargeStationRight chargeStation(<x>) $EQUAL(<x>,1) => #TURN(90) #FORWARD(5) :END
 RULE: ChargeStationForward chargeStation(<x>) $EQUAL(<x>,2) => #TURN(180) #FORWARD(5) :END
 RULE: ChargeStationLeft chargeStation(<x>) $EQUAL(<x>,3) => #TURN(270) #FORWARD(5) :END
 RULE: ChargeStationBackwards chargeStation(<x>) $EQUAL(<x>,4) => #FORWARD(5) :END
+RULE: ChargeStationTouched chargeStation(<x>) $EQUAL(<x>,5) => #TURN(360) :END
+:ENDNOTE
 
 
-RULE: Obstacle_touch touch(<x>) $EQUAL(<x>,1) => #TURN(90) :END
+RULE: Obstacle touch(<x>) $EQUAL(<x>,1) => #TURN(270) :END
+RULE: Obstacle_far ULTRASOUND(<x>) $GREATER(<x>,3) => #FORWARD(15) :END
+
+
 
 
 
