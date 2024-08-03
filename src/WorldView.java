@@ -79,17 +79,17 @@ public class WorldView {
 
                 if (o.robot.aiType.equals("es")) {
 
+                    result = wm.infrared(o);
+                    inputFacts.add(new AITuple("sensor", "INFRARED", result));
+
                     result = wm.ultrasound(o);
                     inputFacts.add(new AITuple("sensor", "ULTRASOUND", result));
-
-                    result = wm.chargeStation(o);
-                    inputFacts.add(new AITuple("sensor", "CHARGESTATION", result));
 
                     result = wm.touch(o);
                     inputFacts.add(new AITuple("sensor", "TOUCH", result));
 
-                    result = wm.infrared(o);
-                    inputFacts.add(new AITuple("sensor", "INFRARED", result));
+                    result = wm.chargeStation(o);
+                    inputFacts.add(new AITuple("sensor", "CHARGESTATION", result));
 
                 }
 
@@ -160,6 +160,7 @@ public class WorldView {
         public void paint(Graphics g) {
             setBackground(this.aColor);
             for (WorldObject wo : wm.objects) {
+
                 if (wo.shape.equals("circle")) {
                     g.setColor(Color.red);
                     g.fillOval(wo.xCoord, wo.yCoord, wo.xEnd, wo.yEnd);
@@ -210,8 +211,6 @@ public class WorldView {
 
                     // Sensing emitter pulse
                     if (wo.robot != null) {
-
-                        System.out.println(wo.robot.displayType);
 
                         if (wo.robot.displayType.equals("infrared") && !wo.robot.testAndSetSensorDisplayFlag()) {
                             g.setColor(Color.pink);
