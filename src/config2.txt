@@ -25,10 +25,8 @@ robot= robot2 200 150 10 10 north es src/ExpertSystem/ruleBase3.txt
 # robot= name x_start y_start x_length y_length direction AI_type rulebase_path
 
 # ********************* Objects *****************************************
-# object= chargeStation 90 40 10 5
-object= circlepurple 30 120 10 5
+object= chargeStation 90 40 10 5
 # object= rect 21 70 10 5
-
 # object= type x_start y_start x_length y_length
 # ***********************************************************************
 
