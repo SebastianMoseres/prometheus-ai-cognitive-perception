@@ -1,103 +1,16 @@
 NOTE:
 
-This is the test rule base of Evelyn Tromp (Summer 2024)
+This rulebase contains basic ruleBase for chargeStationSensor
 
+:ENDNOTE
 
-from robot POV:
-
--90     +90
-    eyes
-Personal notes:
-- #RULE: [NAME] [SENSOR] [CONDITION] => ACTION :END
-- Cannot turn degress that are not whole units of 90 (eg no TURN(45))
-- Options for conditional statements:
-    $GREATER
-    $LESS
-    $EQUAL
-    $NOT
-
-- Options for sensors:
-    ULTRASOUND
-    infrared
-    touch
-
-- Commands:
-    #FORWARD
-    #REVERSE
-    #TURN
-    Sensor methods that have NOT been implimented yet (so code using them doesn't work)
-    #INFRARED ?
-    #ULTRASOUND ?
-    #TOUCH ?
-
-    No stepping yet, I think
-
-- Buggy commads/command combos:
-    [[ RULE: Obstacle_near ULTRASOUND(<x>) $LESS(<x>,10) => #TURN(90) :END
-       RULE: Obstacle_far ULTRASOUND(<x>) $GREATER(<x>,10) => #FORWARD(10) :END ]]
-
-For some reason these caused the robot to not move at all:
-**I think "#" doesn't work down there! Verify this!
-# RULE: Obstacle_touching touch(<x>)  => #STEP_RIGHT [] :END
-# RULE: Obstacle_touch touch(<x>) $EQUAL(<x>,1) => #REVERSE(10) :END
-RULE: Obstacle_within_radius withinRadius(<x>) $EQUAL(<x>, 1) => #TURN(90) :END
-
-#RULE: Obstacle_near ULTRASOUND(<x>) $LESS(<x>,5) => #TURN(90) :END
-
-RULE: Obstacle_touch TOUCHING(<x>) $EQUAL(<x>,1) => #TURN(90) :END
-RULE: Obstacle_touch touch(<x>) $EQUAL(<x>,1) => #TURN(90) :END
-
-RULE: Obstacle_far ultrasound(<x>) $GREATER(<x>,5) => #FORWARD(20) :END
-
-RULE: Obstacle_touch touch(<x>) $EQUAL(<x>,0) => #FORWARD(20) :END
-
-RULE: Obstacle_touch touch(<x>) $EQUAL(<x>,1) => #TURN(90) :END
-
-
-# RULE: Obstacle infrared(<x>) $LESS(<x>,5) => #TURN(90) :END
-RULE: Obstacle ultrasound(<x>) $GREATER(<x>,5) => #REVERSE(10) :END
-
-- Issues noted:
-++ It seems that if there are two robots, one will just follow the path of the other
-# RULE: Obstacle touch(<x>) $EQUAL(<x>,1) => #TURN(90) :END
-
-RULE: ChargeStation chargeStation(<x>) $GREATER(<x>,314) $LESS(<x>,46) => #TURN(90) #FORWARD(10) :END
-
-RULE: Obstacle touch(<x>) $EQUAL(<x>,1) => #TURN(90) #REVERSE(5) :END
-RULE: ChargeStation chargeStation(<x>) $EQUAL(<x>,45) => #TURN(-90) #FORWARD(7) #TURN(-90) #FORWARD(7) :END
-
-RULE: Obstacle touch(<x>) $EQUAL(<x>, 1) => #TURN(90) :END
-
-RULE: ChargeStation chargeStation(<x>) $EQUAL(<x>,45) => #TURN(-90) #FORWARD(7) #TURN(-90) #FORWARD(7) :END
-
-RULE: Obstacle touch(<x>) $EQUAL(<x>,1) => #TURN(90) :END
-
-RULE: ChargeStationEast chargeStation(<x>) $EQUAL(<x>,0) => #TURN(90) #FORWARD(5)
-RULE: ChargeStationSouth chargeStation(<x>) $EQUAL(<x>,1) => #REVERSE(5)
-RULE: ChargeStationWest chargeStation(<x>) $EQUAL(<x>,2) => #TURN(-90) #FORWARD(5)
-RULE: ChargeStationNorth chargeStation(<x>) $EQUAL(<x>,3) => #FORWARD(5)
-
-
-
-RULE: ChargeStationEast chargeStation(<x>) $EQUAL(<x>,0) => #TURN(90) #FORWARD(5) :END
-RULE: ChargeStationSouth chargeStation(<x>) $EQUAL(<x>,1) => #REVERSE(10) :END
-RULE: ChargeStationWest chargeStation(<x>) $EQUAL(<x>,2) => #TURN(270) #FORWARD(5) :END
-RULE: ChargeStationNorth chargeStation(<x>) $EQUAL(<x>,3) => #FORWARD(5) :END
-RULE: Obstacle_touch touch(<x>) $EQUAL(<x>,1) => #TURN(90) :END
-
-RULE: Obstacle_far ULTRASOUND(<x>) $GREATER(<x>,10) => #FORWARD(10) :END
+RULE: Obstacle_far ULTRASOUND(<x>) $GREATER(<x>,3) => #FORWARD(15) :END
 
 RULE: ChargeStationRight chargeStation(<x>) $EQUAL(<x>,1) => #TURN(90) #FORWARD(5) :END
 RULE: ChargeStationForward chargeStation(<x>) $EQUAL(<x>,2) => #TURN(180) #FORWARD(5) :END
 RULE: ChargeStationLeft chargeStation(<x>) $EQUAL(<x>,3) => #TURN(270) #FORWARD(5) :END
 RULE: ChargeStationBackwards chargeStation(<x>) $EQUAL(<x>,4) => #FORWARD(5) :END
 RULE: ChargeStationTouched chargeStation(<x>) $EQUAL(<x>,5) => #TURN(360) :END
-:ENDNOTE
-
-
-RULE: Obstacle touch(<x>) $EQUAL(<x>,1) => #TURN(270) :END
-RULE: Obstacle_far ULTRASOUND(<x>) $GREATER(<x>,3) => #FORWARD(15) :END
-
 
 
 
