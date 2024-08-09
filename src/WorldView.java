@@ -49,10 +49,12 @@ public class WorldView {
     // ==================== MAIN OBJECT SIMULATION LOOP ===========================
     // ============================================================================
 
-    // This function handles the simulation loop. It iterates through the model and
-    // updates the screen. The model handles the physics.
+    // This function handles the simulation loop.
     //
-    // It updates the view by invoking all the objects.
+    // Foreach (robot) move(robot.think()) & Update model & Update view
+    //
+    // Physics is handled in the model.
+    //
     public void update(int index) throws Exception {
         ArrayList<AITuple> tuples;
         ArrayList<AITuple> inputFacts = new ArrayList<AITuple>();
@@ -70,9 +72,7 @@ public class WorldView {
 
             if (o.shape.equals("robot=")) {
 
-                // Step 1: Get avatars to think
-
-                // *** Step 1.1: Get sensor data for specific entities
+                // Step 1: Get sensor data for specific entities
                 // sometimesRandom  does not need sensor input (skip this step)
                 // prometheus       gets sensor input on its own (skip this step)
                 // es               needs sensor input
@@ -88,7 +88,9 @@ public class WorldView {
                     inputFacts.add(new AITuple("sensor", "TOUCH", result));
                 }
 
-                // *** Step 1.2: Consider next step based on sensor data
+                // Step 2: Think
+                // Consider next step based on sensor data
+
                 if (o.robot.aiType.equals("prometheus")) {
                     tuples = o.robot.prometheus.think(0, wm, o);
                 }
@@ -96,7 +98,8 @@ public class WorldView {
                     tuples = o.robot.ai.think(0, inputFacts);
                 }
 
-                // Step 2: Change robot state in the world based on their thinking
+                // Step 3: Move
+                // Change robot state in the model based on their thinking
 
                 for (AITuple tuple : tuples) {
 
@@ -121,16 +124,11 @@ public class WorldView {
                 }
             }
 
-            //
-            // Handle non robot autonomous objects here
-            //
-
-            // TODO: Future - Possible future code will be placed here for autonomous objects.
         }
 
         //
-        // Update the screen for the user
-        //
+        // Step 4: Update the screen for the user
+        // Modify the view based on the new model
 
         wm.setModelBackground(Color.gray);
         c.repaint();

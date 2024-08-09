@@ -28,7 +28,7 @@ public class Main {
         simConfigFilename = userInput.nextLine();
 
         try {
-            // Extract configuration file
+            // Extract configuration file and build the world object
             ConfigFileReader config = new ConfigFileReader(simConfigFilename);
             WorldView wv = new WorldView(config);
 
