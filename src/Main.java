@@ -26,7 +26,6 @@ public class Main {
         System.out.println("Prometheus BasicAI.AI Simulator vr 0.1");
         System.out.println("Simulation configuration filename: ");
         simConfigFilename = userInput.nextLine();
-        //simConfigFilename = "src\\config.txt";
 
 
         try {
@@ -44,7 +43,7 @@ public class Main {
                 if (config.delay > 0) Thread.sleep(config.delay);
                 wv.update(i);
 
-                // Update stop condition
+                // Update to next step and stop condition
                 if (config.maxIterations == 0) {
                     // TODO: Future - Finish infinite simulation case
                     done = true;

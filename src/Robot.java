@@ -192,19 +192,20 @@ public class Robot {
                 int x = (int) (xRobot + r * Math.cos(Math.toRadians(angle)));
                 int y = (int) (yRobot + r * Math.sin(Math.toRadians(angle)));
 
-                // Break if x or y are out of bounds
+                // Break if x or y are beyond max range
                 if (x > 400 || y > 400 || x < 0 || y < 0) continue;
 
                 background = wm.model[x][y];
 
-
                 // If the target object has been found
                 if (background.equals(targetColor)){
+                    // If target is nearby then return the flag 5 to indicate "nearby".
                     int distanceToObject = emitterProcedure(wm, wo, 10);
                     if (distanceToObject <= touchedDistance) {
                         return 5;
                     }
 
+                    // If the target is not near then return the quadrant flag.
                     return angleToQuadrant(angle, wo);
                 }
 
@@ -222,7 +223,7 @@ public class Robot {
         int detected = 0; // 0 indicates not detected
         int radius = 50;// Radius around the robot that will be checked for chargeStation object
 
-
+        // TODO: target collor is yellow hardcoded, maybe it should not be. Assumes charge station is yellow.
         detected = objectInRadius(wm, wo, wo.xCoord, wo.yCoord, radius, Color.yellow);
 
         // I pass radius here because chareStation's beam will be a circle

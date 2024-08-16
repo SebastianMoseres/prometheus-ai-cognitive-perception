@@ -86,11 +86,17 @@ public class ConfigFileReader {
                 objects.add(new WorldObject(data1, "n/a", Integer.parseInt(data2), Integer.parseInt(data3), Integer.parseInt(data4), Integer.parseInt(data5),"n/a","n/a","n/a"));
 
             } else if (token.equals("room=")){
-                data1= fileReader.next();
+                data1 = fileReader.next();
                 data2 = fileReader.next();
                 data3 = fileReader.next();
                 objects.add(new WorldObject(data1, "n/a", Integer.parseInt(data2), Integer.parseInt(data3)));
-            } else {
+
+            } else if (token.equals("chargeStation=")){
+                data1 = fileReader.next();
+                data2 = fileReader.next();
+                data3 = fileReader.next();
+                objects.add(new WorldObject(token, data3, Integer.parseInt(data1), Integer.parseInt(data2) ));
+            }else {
                 System.out.println("Config file token error: "+token);
             }
 

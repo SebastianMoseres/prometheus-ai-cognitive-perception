@@ -22,7 +22,8 @@ robot= name1 70 70 10 10 south es src/ExpertSystem/rulebase.txt
 # ********************* Objects *****************************************
 # object= circle x y x_width y_width
 # object= rect x y x_end y_end
-# room = room_name x y
+# room= room_name x y
+# chargeStation= x y color     # supported: yellow (more to add later ~ generalize)
 # ***********************************************************************
 
 # Boundary walls
@@ -36,6 +37,9 @@ object= rect 0 125 150 20
 object= rect 0 275 150 20
 object= rect 150 75 20 80
 object= rect 150 200 20 150
+
+# Charge station
+chargeStation= 50 50 yellow
 
 # Coordinate
 room= nursing_station 140 40

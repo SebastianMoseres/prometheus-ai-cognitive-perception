@@ -170,25 +170,13 @@ public class WorldView {
                     wm.fillRect(Color.black, wo.xCoord, wo.yCoord, wo.xEnd, wo.yEnd);
 
 
-                } else if (wo.shape.equals("chargeStation")) {
+                } else if (wo.shape.equals("chargeStation=")) {
                     g.setColor(Color.yellow);
 
                     // Colour in top of charging Station
-                    // This is almost identical to WorldModel's function "fillChargeStation"
-                    // Top Rect
-                    int bottomHeight = (int)(wo.yEnd * 0.7); // 70% of the total height
-                    g.fillRect(wo.xCoord, wo.yCoord, wo.xEnd, bottomHeight);
+                    g.fillRect(wo.xCoord, wo.yCoord, 10, 10);
 
-                    //Bottom Rect
-                    int topHeight = wo.yEnd - bottomHeight; // Remaining 30% of the total height
-                    int topWidth = (int)(wo.xEnd * 0.6); // 60% of the width of the bottom rectangle
-                    int topXCoord = wo.xCoord + (wo.xEnd - topWidth) / 2; // Center the top rectangle
-                    int topYCoord = wo.yCoord + bottomHeight; // Place on top of the bottom rectangle
-                    g.fillRect(topXCoord, topYCoord, topWidth, topHeight);
-
-                    wm.fillChargeStation(Color.yellow, wo.xCoord, wo.yCoord, wo.xEnd, wo.yEnd);
-
-
+                    wm.fillChargeStation(Color.yellow, wo.xCoord, wo.yCoord, 10, 10);
 
                 } else if (wo.shape.equals("robot=")) {
                     // Body shape & color
