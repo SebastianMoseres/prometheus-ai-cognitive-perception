@@ -47,6 +47,10 @@ public class Prometheus {
         result = this.wm.touch(this.o);
         tuples.add(new AITuple("sensor","touch",result));
 
+        result = this.wm.chargeStation(this.o);
+        tuples.add(new AITuple("sensor","chargeStation",result));
+
+
         // Step 2: Call the neural networks to classify the sensor data
         // (the initial interpretation)
         tuples = this.nn.think(depth, tuples);

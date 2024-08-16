@@ -1,0 +1,43 @@
+# ************* Simulation Parameters ***********************************
+# maxIterations when set to 0, means infinite.
+# ***********************************************************************
+
+delay= 1000
+maxIteration= 20
+maxHeight= 400
+maxWidth= 400
+displayModel= no
+displayIteration= yes
+
+# ************ Robot parameters ***********************************************
+# robot= ID x_coord y_coord width height direction aiType knowledgeBaseFilename
+# aiType: sometimesRandom    N/A
+#         es                 knowledgeBaseFilename
+# *****************************************************************************
+
+robot= robot1 70 80 10 10 north es src/ExpertSystem/ruleBase3.txt
+robot= robot2 200 150 10 10 north es src/ExpertSystem/ruleBase3.txt
+# robot= name1 70 70 10 10 south es src/ExpertSystem/rulebase.txt
+# robot= name2 90 90 10 10 east sometimesRandom N/A
+# robot= name3 200 70 10 10 north es src/ExpertSystem/ruleBase2.txt
+# robot= name4 200 70 10 10 east prometheus src/KnowledgeNetworks/file.txt src/NeuralNetworks/file2.txt
+
+# robot= name x_start y_start x_length y_length direction AI_type rulebase_path
+
+# ********************* Objects *****************************************
+object= chargeStation 90 40 10 5
+# object= rect 21 70 10 5
+# object= type x_start y_start x_length y_length
+# ***********************************************************************
+
+# Boundary wall
+object= rect 0 0 20 400
+object= rect 0 0 400 40
+object= rect 0 380 400 20
+object= rect 380 0 20 400
+
+# Rooms
+object= rect 0 125 150 20
+object= rect 0 275 150 20
+object= rect 150 75 20 80
+object= rect 150 200 20 150
