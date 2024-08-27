@@ -49,10 +49,12 @@ public class WorldView {
     // ==================== MAIN OBJECT SIMULATION LOOP ===========================
     // ============================================================================
 
-    // This function handles the simulation loop. It iterates through the model and
-    // updates the screen. The model handles the physics.
+    // This function handles the simulation loop.
     //
-    // It updates the view by invoking all the objects.
+    // Foreach (robot) move(robot.think()) & Update model & Update view
+    //
+    // Physics is handled in the model.
+    //
     public void update(int index) throws Exception {
         ArrayList<AITuple> tuples;
         ArrayList<AITuple> inputFacts = new ArrayList<AITuple>();
@@ -70,25 +72,30 @@ public class WorldView {
 
             if (o.shape.equals("robot=")) {
 
-                // Step 1: Get avatars to think
-
-                // *** Step 1.1: Get sensor data for specific entities
+                // Step 1: Get sensor data for specific entities
                 // sometimesRandom  does not need sensor input (skip this step)
                 // prometheus       gets sensor input on its own (skip this step)
                 // es               needs sensor input
 
                 if (o.robot.aiType.equals("es")) {
-                    result = wm.ultrasound(o);
-                    inputFacts.add(new AITuple("sensor", "ULTRASOUND", result));
 
                     result = wm.infrared(o);
                     inputFacts.add(new AITuple("sensor", "INFRARED", result));
 
+                    result = wm.ultrasound(o);
+                    inputFacts.add(new AITuple("sensor", "ULTRASOUND", result));
+
                     result = wm.touch(o);
                     inputFacts.add(new AITuple("sensor", "TOUCH", result));
+
+                    result = wm.chargeStation(o);
+                    inputFacts.add(new AITuple("sensor", "CHARGESTATION", result));
+
                 }
 
-                // *** Step 1.2: Consider next step based on sensor data
+                // Step 2: Think
+                // Consider next step based on sensor data
+
                 if (o.robot.aiType.equals("prometheus")) {
                     tuples = o.robot.prometheus.think(0, wm, o);
                 }
@@ -96,7 +103,8 @@ public class WorldView {
                     tuples = o.robot.ai.think(0, inputFacts);
                 }
 
-                // Step 2: Change robot state in the world based on their thinking
+                // Step 3: Move
+                // Change robot state in the model based on their thinking
 
                 for (AITuple tuple : tuples) {
 
@@ -121,16 +129,11 @@ public class WorldView {
                 }
             }
 
-            //
-            // Handle non robot autonomous objects here
-            //
-
-            // TODO: Future - Possible future code will be placed here for autonomous objects.
         }
 
         //
-        // Update the screen for the user
-        //
+        // Step 4: Update the screen for the user
+        // Modify the view based on the new model
 
         wm.setModelBackground(Color.gray);
         c.repaint();
@@ -155,6 +158,7 @@ public class WorldView {
         public void paint(Graphics g) {
             setBackground(this.aColor);
             for (WorldObject wo : wm.objects) {
+
                 if (wo.shape.equals("circle")) {
                     g.setColor(Color.red);
                     g.fillOval(wo.xCoord, wo.yCoord, wo.xEnd, wo.yEnd);
@@ -165,11 +169,20 @@ public class WorldView {
                     g.fillRect(wo.xCoord, wo.yCoord, wo.xEnd, wo.yEnd);
                     wm.fillRect(Color.black, wo.xCoord, wo.yCoord, wo.xEnd, wo.yEnd);
 
+
+                } else if (wo.shape.equals("chargeStation=")) {
+                    g.setColor(Color.yellow);
+
+                    // Colour in top of charging Station
+                    g.fillRect(wo.xCoord, wo.yCoord, 10, 10);
+
+                    wm.fillChargeStation(Color.yellow, wo.xCoord, wo.yCoord, 10, 10);
+
                 } else if (wo.shape.equals("robot=")) {
                     // Body shape & color
                     g.setColor(Color.blue);
-                    g.drawRect(wo.xCoord, wo.yCoord, 10, 10);
-                    wm.fillRect(Color.blue, wo.xCoord, wo.yCoord, 10, 10);
+                    g.drawRect(wo.xCoord, wo.yCoord, wo.xEnd, wo.yEnd);
+                    wm.fillRect(Color.blue, wo.xCoord, wo.yCoord, wo.xEnd, wo.yEnd);
 
                     // Front indicator
                     if (wo.direction.equals("north")) {
@@ -184,6 +197,7 @@ public class WorldView {
 
                     // Sensing emitter pulse
                     if (wo.robot != null) {
+
                         if (wo.robot.displayType.equals("infrared") && !wo.robot.testAndSetSensorDisplayFlag()) {
                             g.setColor(Color.pink);
                             g.drawLine(wo.robot.startX, wo.robot.startY, wo.robot.endX, wo.robot.endY);
@@ -198,6 +212,13 @@ public class WorldView {
                             g.setColor(Color.black);
                             g.drawLine(wo.robot.startX, wo.robot.startY, wo.robot.endX, wo.robot.endY);
                         }
+
+                        if (wo.robot.displayType.equals("chargeStation") && !wo.robot.testAndSetSensorDisplayFlag()) {
+                            g.setColor(Color.yellow);
+                            int radius = wo.robot.endX;
+                            g.drawOval(wo.robot.startX-radius, wo.robot.startY-radius, radius*2, radius*2);
+                        }
+
                     }
 
                 } else {

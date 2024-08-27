@@ -115,6 +115,12 @@ public class WorldModel {
         }
     }
 
+    // TODO: charge Station can be generalized to be a sensor for any type of radio tagged device.
+    public void fillChargeStation(Color aColor, int xCoord, int yCoord,int width, int height) {
+        // Draw the bottom rectangle
+        fillRect(aColor, xCoord, yCoord, width, height);
+    }
+
     //
     // Actuator methods ****************************************************
     //
@@ -269,4 +275,6 @@ public class WorldModel {
     public int touch(WorldObject o) {
         return o.robot.touchSensor(this, o);
     }
+
+    public int chargeStation(WorldObject o){ return o.robot.chargeStationSensor(this,o);}
 }

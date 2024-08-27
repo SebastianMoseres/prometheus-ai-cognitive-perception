@@ -25,7 +25,7 @@ public class KNN {
     String knn_Filename;
     Map knn_map; // RULE: Map NULL => MAP :END
 
-    KNN (String filename) throws Exception{
+    public KNN(String filename) throws Exception{
         this.knn_Filename = filename;
         this.network = new ArrayList<>();
         this.fired   = new ArrayList<>();
@@ -145,7 +145,7 @@ public class KNN {
     }
 
     // For first call to think, returns goals and their score functions
-    ArrayList<Goal> think(String starting){
+    public ArrayList<Goal> think(String starting){
         if (!starting.equals("$NIL")) return null;
         else { return this.goal_nodes;}
     }

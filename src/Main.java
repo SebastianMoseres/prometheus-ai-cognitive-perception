@@ -27,8 +27,9 @@ public class Main {
         System.out.println("Simulation configuration filename: ");
         simConfigFilename = userInput.nextLine();
 
+
         try {
-            // Extract configuration file
+            // Extract configuration file and build the world object
             ConfigFileReader config = new ConfigFileReader(simConfigFilename);
             WorldView wv = new WorldView(config);
 
@@ -42,7 +43,7 @@ public class Main {
                 if (config.delay > 0) Thread.sleep(config.delay);
                 wv.update(i);
 
-                // Update stop condition
+                // Update to next step and stop condition
                 if (config.maxIterations == 0) {
                     // TODO: Future - Finish infinite simulation case
                     done = true;
