@@ -2,8 +2,11 @@ package ObjectsAI;
 
 import ExpertSystem.Clause;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
+import KnowledgeNetworks.KNParser;
+import KnowledgeNetworks.KnowledgeNode;
 
 public class Score {
     public String name;
@@ -80,6 +83,43 @@ public class Score {
     public void set_map(Map map){
         this.localmap=map;
     }
+
+    @Override
+    public String toString() {
+        return "Score{name='" + name + "', formula='" + correspondingFormula + "', operation='" + main_operation + "'}";
+    }
+
+    public boolean check(String correspondingScoreName) throws FileNotFoundException {
+        KNParser kp = new KNParser("src/KnowledgeNetworks/knn.txt");
+        ArrayList<KnowledgeNode> allNodes = kp.getAllKnowledgeNodes();
+
+        for (KnowledgeNode node: allNodes){
+            if (node.getTag().contains(correspondingScoreName)){
+                //check if node.tags contain the score
+                for (String tag: node.getTags()){
+                    if (this.name.equals(extractScoreObject(tag))){
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    public static String extractScoreObject(String input) {
+        String startDelimiter = "#SCORE(";
+        String endDelimiter = ")";
+
+        int startIndex = input.indexOf(startDelimiter);
+        int endIndex = input.indexOf(endDelimiter, startIndex) + endDelimiter.length();
+
+        if (startIndex != -1 && endIndex != -1) {
+            return input.substring(startIndex, endIndex);
+        }
+        return null;
+    }
+
 }
 
 

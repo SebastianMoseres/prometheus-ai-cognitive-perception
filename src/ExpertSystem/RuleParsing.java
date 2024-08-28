@@ -43,7 +43,6 @@ public class RuleParsing {
         ArrayList<String> actions    = new ArrayList<String>();
 
         try {
-
             while (!word.equals("RULE:")) {
 
                 if (word.equals("START")) {
@@ -62,6 +61,7 @@ public class RuleParsing {
             }
 
             rulePart = 0;
+            word = ptr.next().toUpperCase();
 
             while(!word.equals(":END")) {
                 switch(rulePart) {
