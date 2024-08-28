@@ -1,8 +1,13 @@
 package ObjectsAI;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedList;
+import java.util.Objects;
 
 import BasicAI.AITuple;
 
@@ -11,7 +16,7 @@ public class Classification {
     private double battery;
     private double robot_row; // int
     private double robot_col; // int
-    private double direction;
+    public int direction;
     private ArrayList<Float> north_rows;
     private ArrayList<Float> north_cols;
     private ArrayList<String> north_classified;
@@ -24,7 +29,6 @@ public class Classification {
 
     /*fields taken from deliveries getters and concerning the state of the tasks queues and current deliveries*/
     //private Tasks deliveries;
-    private MARKERS markers;
     /*
     private LinkedList<Character> emergency_queue; //queue of tasks that the robot has to accomplish that are urgent
     private LinkedList<Character> priority_regular_queue; //queue of tasks that the robot has to accomplish; not urgent
@@ -37,7 +41,7 @@ public class Classification {
     private int nurse_x; // x-coordinate of the nursing station
     private int nurse_y; // y-coordinate of the nursing station
 
-    Classification(MARKERS markers){
+    public Classification(ArrayList<AITuple> simulator_output){
         this.north_cols = new ArrayList<>();
         this.north_rows = new ArrayList<>();
         this.north_classified = new ArrayList<>();
@@ -51,15 +55,107 @@ public class Classification {
         this.turned_on = true;
         this.starting = 0;
         this.plugged = false;
-
-        this.markers = markers;
-        this.charge_x = markers.getCharging().get(0);
-        this.charge_y = markers.getCharging().get(1);
-        this.nurse_x = markers.getNursing().get(0);
-        this.nurse_y = markers.getNursing().get(1);
+        setLocations(simulator_output);
     }
 
-
+    public void addInitialInfo(ArrayList<AITuple> simulator_output, String configFile) throws IOException{
+        BufferedReader reader = null;
+        try{
+            reader = new BufferedReader(new FileReader(configFile));
+            String line;
+            line = reader.readLine();
+            while ((!line.equalsIgnoreCase("#EndFile"))){
+                if (line.startsWith("#") || line.isEmpty()){
+                    line = reader.readLine();
+                }
+                else if (line.equalsIgnoreCase("RobotInfo=")){
+                    line = reader.readLine();
+                    while (!line.contains("=")){
+                        if (line.startsWith("#") || line.isEmpty()){
+                            line = reader.readLine();
+                        }
+                        String[] parts = line.split(":");
+                        if (parts.length != 2) continue;
+                        String tag = parts[0].trim();
+                        AITuple initialInfo;
+                        initialInfo = null;
+                        if (tag.equals("Battery") || tag.equals("XPos") || tag.equals("YPos")){
+                            float fValue = Float.parseFloat(parts[1].trim());
+                            initialInfo = new AITuple("RobotInfo", tag, fValue);
+                        } else if (tag.equals("Orientation")){
+                            int iValue = Integer.parseInt(parts[1].trim());
+                            initialInfo = new AITuple("RobotInfo", tag, iValue);
+                        }
+                        else if (tag.equals("plugged") || tag.equals("delivery")) {
+                            String sValue = parts[1].trim();
+                            initialInfo = new AITuple("RobotInfo", tag, sValue);
+                        }
+                        simulator_output.add(initialInfo);
+                        line = reader.readLine();
+                    }
+                }
+                else if (line.equalsIgnoreCase("SensorDetect=")){
+                    line = reader.readLine();
+                    while (!line.contains("=")){
+                        if (line.startsWith("#") || line.isEmpty()){
+                            line = reader.readLine();
+                        }
+                        String[] parts = line.split(":");
+                        if (parts.length != 2) continue;
+                        String tag = parts[0].trim();
+                        AITuple initialInfo = null;
+                        if (tag.equals("DetectedObjXPos") || tag.equals("DetectedObjYPos")
+                                || tag.equals("Distance")){
+                            float fValue = Float.parseFloat(parts[1].trim());
+                            initialInfo = new AITuple("SensorDetect", tag, fValue);
+                        } else if (tag.equals("DetectedObjType")){
+                            String sValue = parts[1].trim();
+                            initialInfo = new AITuple("SensorDetect", tag, sValue);
+                        }
+                        simulator_output.add(initialInfo);
+                        line = reader.readLine();
+                    }
+                } else if (line.equalsIgnoreCase("TaskDetect=")){
+                    line = reader.readLine();
+                    String[] parts = line.split(":");
+                    if (parts.length != 2) continue;
+                    String tag = parts[0].trim();
+                    String sValue = parts[1].trim();
+                    if (tag.equalsIgnoreCase("Destination")){
+                        AITuple initialInfo = new AITuple("TaskDetect", tag, sValue);
+                        simulator_output.add(initialInfo);
+                    }
+                    line = reader.readLine();
+                }
+            }
+        }
+        finally {
+            if (reader != null) {
+                reader.close();
+            }
+        }
+    }
+    //TODO: set locations to middle of area
+    public void setLocations(ArrayList<AITuple> simulator_output){
+        for (AITuple ait: simulator_output){
+            if (ait.category.equalsIgnoreCase("map")){
+                int row = 0;
+                int col = 0;
+                for (int i = 0; i < ait.tag.length(); i++){
+                    if (ait.tag.charAt(i) == ','){
+                        row++;
+                        col = 0;
+                    } else if (ait.tag.charAt(i) == 'C'){
+                        this.charge_x = row;
+                        this.charge_y = col;
+                    } else if (ait.tag.charAt(i) == 'N'){
+                        this.nurse_x = row;
+                        this.nurse_y = col;
+                    }
+                }
+            }
+        }
+    }
     public ArrayList<AITuple> functions(ArrayList<AITuple> simulator_output) throws IOException {
         ArrayList<String> classifications=new ArrayList<>();
         ArrayList<AITuple> results = new ArrayList<>();
@@ -85,12 +181,12 @@ public class Classification {
 
         //If starting==0, indicating function first time being called
         //add WAITING to activate the initial KNNs and let the robot process current states
-        if (this.starting==0){
-            this.starting=1;
-            this.classifications.add("$WAITING");
-        }
+//        if (this.starting==0){
+//            this.starting=1;
+//            classifications.add("$WAITING");
+//        }
 
-        for (String s: this.classifications){
+        for (String s: classifications){
             results.add(new AITuple("Fact", s));
         }
         return results;
@@ -118,8 +214,8 @@ public class Classification {
                         }
                         break;
                     case "Orientation": // Robot Orientation
-                        if (t.type == 'f' && t.fValue != 0.0f) {
-                            this.direction = t.fValue;
+                        if (t.type == 'i') {
+                            this.direction = t.iValue;
                         }
                         break;
                     case "plugged": // plugged
@@ -184,6 +280,7 @@ public class Classification {
                         if (t.type == 's' && t.sValue != null) { // this string has syntax: "x,y" where x and y are integers representing position
                             this.destination = t.sValue;
                         }
+                        break;
                     default:
                         System.out.println("Unknown tag: " + t.tag);
                         break;
@@ -234,7 +331,7 @@ public class Classification {
                 IR_classifications.add("$AT(D)");
             }
         }
-        if (!IR_classifications.contains("$AT(D)")) {IR_classifications.add("!$AT(D)");}
+        if (!IR_classifications.contains("$AT(D)")) {IR_classifications.add("$!AT(D)");}
 
         // At rooms (may need to delete this part after not using markers)
         /*
@@ -316,23 +413,25 @@ public class Classification {
             } else if (Character.isDigit(classified.charAt(0))) {
                 room_numbers.add(classified);
             } else {
+                if (other_locations.contains(classified) || IR_classifications.contains("$DIR(" + classified + ")")){
+                    continue;
+                }
                 other_locations.add(classified);
                 IR_classifications.add("$DIR(" + classified + ")");
             }
         }
 
-        for (String room_number : room_numbers) {
-            IR_classifications.add("$DIR(" + room_number + ")");
-        }
-
-        ArrayList<Integer> markers_row = this.markers.getRooms_row();
-        ArrayList<Integer> markers_col = this.markers.getRooms_col();
-        for (int i = 2; i <= markers_row.size(); i++) {
-            if (!IR_classifications.contains("$DIR(" + i + ")")) {
-                IR_classifications.add("$!DIR(" + i + ")");
-            }
-        }
-
+//        for (String room_number : room_numbers) {
+//            IR_classifications.add("$DIR(" + room_number + ")");
+//        }
+//
+//        ArrayList<Integer> markers_row = this.markers.getRooms_row();
+//        ArrayList<Integer> markers_col = this.markers.getRooms_col();
+//        for (int i = 2; i <= markers_row.size(); i++) {
+//            if (!IR_classifications.contains("$DIR(" + i + ")")) {
+//                IR_classifications.add("$!DIR(" + i + ")");
+//            }
+//        }
         if (!other_locations.contains("C")) {
             IR_classifications.add("$!TO(C)");
         } else {
@@ -383,7 +482,7 @@ public class Classification {
         } else {
             state_classifications.add("$!PLUGGED");
         }
-        if (this.delivery == "O"){
+        if (Objects.equals(this.delivery, "O")){
             state_classifications.add("$DELIVERY");
         } else {
             state_classifications.add("$!DELIVERY");
@@ -393,11 +492,12 @@ public class Classification {
         } else {
             state_classifications.add("$!DELIVERING");
         }
-        if (this.destination=="-" && this.battery>21 && this.delivery=="-"){
-            state_classifications.add("$WAITING");
-        } else {
-            state_classifications.add("$!WAITING");
-        }
+        state_classifications.add("$WAITING");
+//        if (this.destination=="-" && this.battery>21 && this.delivery=="-"){
+//            state_classifications.add("$WAITING");
+//        } else {
+//            state_classifications.add("$!WAITING");
+//        }
         if (this.destination!="-" && this.delivery!="O") {
             state_classifications.add("$PICKING(N)");
         } else {
