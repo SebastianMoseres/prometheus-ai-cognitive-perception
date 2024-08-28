@@ -9,6 +9,7 @@ import ObjectsAI.Score;
 
 import java.io.FileNotFoundException;
 import java.io.FileReader;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Scanner;
 
@@ -23,17 +24,21 @@ public class KNN {
     Scanner ptr2; Scanner ptr3;
     KnowledgeNode no_name; //used to indicate the absence of a KN (kind of the KN equivalent of null)
     String knn_Filename;
-    Map knn_map; // RULE: Map NULL => MAP :END
+    public Map knn_map;
+    public String knn_String_Map;
+    int starting;
 
-    public KNN(String filename) throws Exception{
+    public KNN (String filename) throws Exception{
         this.knn_Filename = filename;
         this.network = new ArrayList<>();
         this.fired   = new ArrayList<>();
         this.facts   = new ArrayList<>();
+        this.starting = 0;
         no_name = new KnowledgeNode("NONAME", 0, new ArrayList<>(), new ArrayList<>());
         goal_nodes = new ArrayList<>();
         score_nodes = new ArrayList<>();
         load_KNN();
+        setMapField();
     }
 
     int get_goals_scores() throws Exception {
@@ -120,6 +125,7 @@ public class KNN {
                 returned_integer=get_goals_scores();
             }
             ptr3.close();
+
             for (Goal goal: this.goal_nodes){
                 goal.set_allScores(this.score_nodes);
             }
@@ -131,16 +137,92 @@ public class KNN {
             node = kp.getNode();
             while (node != null) {
                 this.network.add(node); // changed this.nodes from the original file to be this.network
-                if (node.tag.equals("Map")) {
-                    String stringMap = node.rules.get(0).getActions().get(0).toString();
-                    this.knn_map = new Map(stringMap);
-                }
                 node = kp.getNode();
             }
 
         } catch (FileNotFoundException e) {
             System.out.println("Can't open knn.txt");
 
+        }
+    }
+    public void setMapField(){
+        try {
+            ptr3 = new Scanner(new FileReader("src/KnowledgeNetworks/initialMap.txt"));
+            char[][] matrixMap = new char[400][400];
+            for (int i = 0; i < matrixMap.length; i++){
+                for (int j = 0; j < matrixMap[0].length; j++){
+                    matrixMap[i][j] = '-';
+                }
+            }
+            while (ptr3.hasNextLine()){
+                String line = ptr3.nextLine().trim();
+                if (line.isEmpty() || line.startsWith("#")){
+                    continue;
+                }
+                if (line.equalsIgnoreCase("#EndMap")) {
+                    break;
+                } else {
+                    String[] parts = line.split(" ");
+                    String shape = parts[1];
+                    int x = Integer.parseInt(parts[2]);
+                    int y = Integer.parseInt(parts[3]);
+                    int xWidth = Integer.parseInt(parts[4]);
+                    int yWidth = Integer.parseInt(parts[5]);
+
+                    switch(shape){
+                        case "rect":
+                            for (int i = x; i < x + xWidth; i++){
+                                for (int j = y; j < y + yWidth; j++){
+                                    matrixMap[i][j] = 'X'; //set to wall
+                                }
+                            }
+                            break;
+                        case "nursing_station":
+                            for (int i = x; i < x + xWidth; i++){
+                                for (int j = y; j < y + yWidth; j++){
+                                    matrixMap[i][j] = 'N';
+                                }
+                            }
+                            break;
+                        case "charging_station":
+                            for (int i = x; i < x + xWidth; i++){
+                                for (int j = y; j < y + yWidth; j++){
+                                    matrixMap[i][j] = 'C';
+                                }
+                            }
+                            break;
+                    }
+                    if (shape.startsWith("room")){
+                        for (int i = x; i < x + xWidth; i++){
+                            for (int j = y; j < y + yWidth; j++){
+                                matrixMap[i][j] = shape.charAt(4);
+                            }
+                        }
+                    }
+                }
+            }
+            StringBuilder stringMap = new StringBuilder();
+            for (char[] chars : matrixMap) {
+                for (char aChar : chars) {
+                    stringMap.append(aChar);
+                }
+            }
+            String knn_map = stringMap.toString();
+
+            this.knn_String_Map = knn_map;
+            this.knn_map = new Map(knn_String_Map);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void setMap(ArrayList<AITuple> inputFacts) {
+        for (AITuple ait: inputFacts){
+            if (ait.category.equalsIgnoreCase("map")){
+                inputFacts.remove(ait);
+                inputFacts.add(new AITuple("map", this.knn_String_Map));
+                break;
+            }
         }
     }
 
@@ -152,6 +234,10 @@ public class KNN {
 
     // Fires tags based on thresholds, activation, depth, and sensor input
     public ArrayList<Rule> think(int depth, ArrayList<AITuple> inputFacts) throws Exception {
+        if (this.starting == 0) {
+            this.starting = 1;
+            setMap(inputFacts);
+        }
         ArrayList<Rule> result = new ArrayList<>();
         if (!this.facts.isEmpty()) this.facts.clear();
 
@@ -170,12 +256,14 @@ public class KNN {
             }
         }
 
+
         // Step 2: Forward Spread of Activation
         this.fired = forwardActivation(this.facts);
-
         // Step 3: Extract and return rules
         for(KnowledgeNode node:this.fired) {
-            if (node.rules != null) result.addAll(node.rules);
+            for (Rule r: node.rules) {
+                if (r != null) result.add(r);
+            }
         }
 
         return result;
@@ -189,7 +277,6 @@ public class KNN {
 
         do {
             quiescence = true;
-
             for (KnowledgeNode node : this.network) {
                 for (String fact : facts) {
                     if (node.activation < node.threshold && node.tag.equals(fact)) {
@@ -221,6 +308,11 @@ public class KNN {
     }
     public Map getKnn_map() {
         return this.knn_map;
+    }
+    public String getKnn_String_Map() {return this.knn_String_Map;}
+
+    public ArrayList<Score> getScore_nodes() {
+        return score_nodes;
     }
 
     public String toString() {

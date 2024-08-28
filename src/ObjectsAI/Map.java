@@ -9,7 +9,7 @@ import java.util.TreeMap;
 
 public class Map {
     private String initMap;
-    private char[][] map; // Robot Local Map
+    public char[][] map; // Robot Local Map
     private int numRow, numCol; // Local Map Dimension
     private int robot_row, robot_col; // Robot Coordinates
     private double robot_dir;
@@ -31,19 +31,27 @@ public class Map {
         this.room_number = '-'; /////
         this.charging_station = new ArrayList<>();
         this.nursing_station = new ArrayList<>();
-    }
 
+        //TODO: change input type to char[][] and re-write sortInitMap to take char[][] argument
+    }
+    public void convertToStringMap(char[][] matrixMap){
+        StringBuilder sb = new StringBuilder();
+
+        for (int i = 0; i < matrixMap.length; i++) {
+            sb.append(matrixMap[i]);
+            if (i < matrixMap.length - 1) {
+                sb.append(",");
+            }
+        }
+        this.initMap = sb.toString();
+    }
     /*
      * To load the map from memory into a matrix
      */
     public char[][] sortInitMap(String Map) {
-        int row = 0;
-        for (char c: Map.toCharArray()) {
-            if (c == ',') break;
-            row++;
-        }
+        int row = 400;
+        int col = 400;
         String newMap = Map.replace(",", "");
-        int col = newMap.length()/row;
 
         this.map = new char[row][col];
 
@@ -60,6 +68,11 @@ public class Map {
             }
             rowIndex++;
         }
+
+        this.numRow = row;
+        this.numCol = col;
+
+
         return this.map;
     }
 
@@ -116,7 +129,7 @@ public class Map {
      * Clears the map of everything to bring it back to what a static map would look like.
      */
     public void clearMap() throws IOException {
-        loadFromFile(this.initMap);
+        sortInitMap(this.initMap);
     }
 
     /*
