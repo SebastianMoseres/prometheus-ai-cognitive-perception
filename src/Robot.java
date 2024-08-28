@@ -38,7 +38,10 @@ public class Robot {
         } else if (aiType.equals("es")) {
             this.knowledgeBaseFilename = knowledgeBaseFilename;
             this.ai = new ES(this.knowledgeBaseFilename);
-        } else throw new Exception("Robot BasicAI.AI not defined, says: "+aiType);
+        } else if (aiType.equals("prometheus")) {
+            this.prometheus = new Prometheus();
+        }
+        else throw new Exception("Robot BasicAI.AI not defined, says: "+aiType);
     }
 
     private void setSensorDisplay(String type, int x1, int y1, int x2, int y2) {
@@ -59,6 +62,7 @@ public class Robot {
     private int emitterProcedure(WorldModel wm, WorldObject wo, int distanceLimit) {
         int distance = -1; // negative numbers reflect measurement error
         Color background;
+
         sEndX = wo.xCoord;
         sEndY = wo.yCoord;
         offsetX=0;
@@ -124,7 +128,7 @@ public class Robot {
     public int touchSensor(WorldModel wm, WorldObject wo) {
         int touched = 0; // 0 indicates FALSE (not touching)
         int distance = -1; // -1 indicates error
-        int distanceLimit = 2;
+        int distanceLimit = 5;
         //TODO: Bug: "distacceLimit" needs to be 5 since the simulator does not permit the robot to get closer to a wall.
 
         distance = emitterProcedure(wm, wo, distanceLimit);
@@ -135,103 +139,6 @@ public class Robot {
 
         return touched;
     }
-
-    // Helper function for objectInRadius
-    private int angleToQuadrant(int angle, WorldObject wo) {
-        // Quadrants dictate the direction the object is, relative to the robot
-        // If a robot is facing forward, then it's quadrants would look like this:
-
-        //    2
-        // 3  □  1
-        //    4
-        // A quadrant of "0" means the robot is touching the object. This is implimented in objectInRadius
-        int quadrant = -2;
-
-        // The map starts at 0,0 in the left corner, so the angles are a bit off
-        // If the unit circle was put on the map it would look like this:
-        //    270
-        //180       0
-        //     90
-
-
-        //Basic angles for northern looking robot
-        if ((angle >= 315 && angle <= 360) || (angle >= 0 && angle < 45)) {
-            quadrant = 0;
-        }
-        if ((angle >= 45 && angle < 135)){
-            quadrant = 1;
-        }
-        if ((angle >= 135 && angle < 225)){
-            quadrant = 2;
-        }
-        if ((angle >= 225 && angle < 315)){
-            quadrant = 3;
-        }
-
-
-        if (wo.direction.equals("west")) {
-            quadrant = (quadrant + 1) % 4;
-
-        } else if (wo.direction.equals("south")) {
-            quadrant = (quadrant + 2) % 4;
-
-        } else if (wo.direction.equals("east")) {
-            quadrant = (quadrant + 3) % 4;
-        }
-
-        return quadrant + 1;
-    }
-
-    private int objectInRadius(WorldModel wm, WorldObject wo, int xRobot, int yRobot, int radius, Color targetColor) {
-
-        int touchedDistance = 2;
-        Color background;
-
-        for (int r = 1; r <= radius; r++) {
-            for (int angle = 0; angle < 360; angle += 5) {
-                int x = (int) (xRobot + r * Math.cos(Math.toRadians(angle)));
-                int y = (int) (yRobot + r * Math.sin(Math.toRadians(angle)));
-
-                // Break if x or y are beyond max range
-                if (x > 400 || y > 400 || x < 0 || y < 0) continue;
-
-                background = wm.model[x][y];
-
-                // If the target object has been found
-                if (background.equals(targetColor)){
-                    // If target is nearby then return the flag 5 to indicate "nearby".
-                    int distanceToObject = emitterProcedure(wm, wo, 10);
-                    if (distanceToObject <= touchedDistance) {
-                        return 5;
-                    }
-
-                    // If the target is not near then return the quadrant flag.
-                    return angleToQuadrant(angle, wo);
-                }
-
-                // Break if there is an object in the way
-                if (!background.equals(wm.background)){
-                    continue;
-                }
-            }
-        }
-        return 0; //indicates object NOT detected
-    }
-
-    // Charge Station Sensor
-    public int chargeStationSensor(WorldModel wm, WorldObject wo) {
-        int detected = 0; // 0 indicates not detected
-        int radius = 50;// Radius around the robot that will be checked for chargeStation object
-
-        // TODO: target collor is yellow hardcoded, maybe it should not be. Assumes charge station is yellow.
-        detected = objectInRadius(wm, wo, wo.xCoord, wo.yCoord, radius, Color.yellow);
-
-        // I pass radius here because chareStation's beam will be a circle
-        setSensorDisplay("chargeStation", wo.xCoord, wo.yCoord, radius, radius);
-        return detected;
-    }
-
-
 
     // TODO: Future - battery-level method
     // TODO: Future - picture method
