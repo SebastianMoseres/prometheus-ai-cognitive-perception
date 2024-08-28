@@ -129,7 +129,7 @@ public class ES implements AIProcedure {
             this.ruleBase.clear();
             for (Rule rule : productions) {
                 System.out.println("Rule: "+rule.toString());
-                ruleBase.add(rule);
+                this.ruleBase.add(rule);
             }
         } else {
             for (Rule rule : this.ruleBase) {
@@ -149,18 +149,21 @@ public class ES implements AIProcedure {
         // cascading processing
         while (!quiescence) {
             fired = false;
-
             // Iterate through all the rules to see if they can be fired
-            for(Rule R: ruleBase) {
+
+            for(Rule R: this.ruleBase) {
+
                 R.clearVars();
-
+                //System.out.println(R);
                 // Step 1: Test the rule's condition for a match
+                //System.out.println(facts);
                 if (R.match(facts)) {
-
+                    //System.out.println(R);
                     // Step 2: If there is a match then fire the actions
                     // (since we have variables first apply the values)
                     // (and then fire)
                     for(Clause A: R.getProcessedActions()) {
+                        //System.out.println("clause is:" + A);
                         if (A.getPredicate().charAt(0) == '$') {
                             // TODO: Future - Add functions for ACTION part of rule, like $ASSERT
                         } else {
@@ -178,6 +181,8 @@ public class ES implements AIProcedure {
 
             // Step 5: Append the new facts to facts
             this.facts.addAll(this.newFacts);
+            //System.out.println(this.newFacts);
+            //System.out.println(this.facts);
             newFacts.clear();
         }
 
@@ -189,6 +194,7 @@ public class ES implements AIProcedure {
                 this.markedFacts.add(fact);
             }
         }
+        //System.out.println("the marked facts are:" + this.markedFacts);
 
         ArrayList<String> commands = new ArrayList<>();
         for (Clause fact: this.markedFacts){
@@ -200,9 +206,17 @@ public class ES implements AIProcedure {
         commands.clear();
         commands.addAll(uniqueRecommendations);
 
+        // resetting the rules
+        for (Rule r: this.ruleBase) {
+            r.fired = false;
+        }
+
         return commands;
     }
 
+    public ArrayList<Rule> getRuleBase(){
+        return this.ruleBase;
+    }
     public String toString() {
         return "\nRules:\n"+this.ruleBase.toString()+"\nFacts:\n"+this.facts.toString()+"\nMarked:\n"+this.markedFacts.toString();
     }
