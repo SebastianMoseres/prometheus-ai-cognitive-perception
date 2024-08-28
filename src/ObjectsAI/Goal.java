@@ -1,4 +1,5 @@
 package ObjectsAI;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
 
@@ -21,9 +22,9 @@ public class Goal {
     }
 
     //finds the scoring function associated to the goal by checking that their string names are equal
-    public Score find_corresponding_score(){
+    public Score find_corresponding_score() throws FileNotFoundException {
         for (Score score: this.allScores){
-            if (score.name.equals(this.correspondingScoreName)){
+            if (score.check(this.correspondingScoreName)){
                 this.correspondingScore = score;
                 break;
             }
@@ -42,20 +43,23 @@ public class Goal {
         ArrayList<Double> scores= new ArrayList<>();
         ArrayList<Double> best_scores= new ArrayList<>();
 
-        for (String command:commands){
-            Double current_score = this.correspondingScore.compute(commands,command,xCoord, yCoord,location);
-            if (current_score!=9999){ //9999 is when it causes an error, so reject it.
-                //0.001: means it needs to get executed right now (ex: charging, plugging,unplugging,delivering)
-                if (current_score==0.0001){
-                    best_scores.add(current_score);
-                    this.best_cmds.add(command);
-                } else {
-                    scores.add(current_score);
-                    cmds.add(command);
+        if (this.correspondingScore != null) {
+            for (String command:commands){
+                Double current_score = this.correspondingScore.compute(commands,command,xCoord, yCoord,location);
+                if (current_score!=9999){ //9999 is when it causes an error, so reject it.
+                    //0.001: means it needs to get executed right now (ex: charging, plugging,unplugging,delivering)
+                    if (current_score==0.0001){
+                        best_scores.add(current_score);
+                        this.best_cmds.add(command);
+                    } else {
+                        scores.add(current_score);
+                        cmds.add(command);
 
+                    }
                 }
             }
         }
+
         //if best_scores is empty, (and therefore best commands to) there is nothing we absolutely need to execute
         //so return the normal list. else, return the best list since these goals and scores need to happen, regardless
         //of whats in the scores and cmds list.
@@ -97,7 +101,7 @@ public class Goal {
     }
 
     //setters---------------------------------------------------------------------------------------------------
-    public void set_allScores(ArrayList<Score> allscores){
+    public void set_allScores(ArrayList<Score> allscores) throws FileNotFoundException {
         this.allScores=allscores;
         find_corresponding_score();
     }
@@ -118,6 +122,15 @@ public class Goal {
         System.out.println("Rule Formula: " + this.ruleFormula);
         System.out.println("Corresponding Score Name: " + this.correspondingScoreName);
 
+    }
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Goal Name: ").append(name).append("\n");
+        sb.append("Rule Formula: ").append(ruleFormula).append("\n");
+        sb.append("Corresponding Score Name: ").append(correspondingScoreName).append("\n");
+        sb.append("Threshold: ").append(treshhold).append("\n");
+        return sb.toString();
     }
 
 

@@ -16,12 +16,12 @@ public class KNParser {
     String filename;
     Scanner ptr;
 
-    KNParser(String filename) throws FileNotFoundException {
+    public KNParser(String filename) throws FileNotFoundException {
         this.filename = filename;
         ptr = new Scanner(new FileReader(filename));
     }
 
-    ArrayList<KnowledgeNode> getAllKnowledgeNodes() {
+    public ArrayList<KnowledgeNode> getAllKnowledgeNodes() {
         ArrayList<KnowledgeNode> nodes = new ArrayList<>();
         KnowledgeNode node;
 
@@ -78,7 +78,7 @@ public class KNParser {
 
                         RuleParsing rp = new RuleParsing("string-source", temp);
                         arule = rp.getRule();
-                        rules.add(arule);
+                        if (arule != null) rules.add(arule);
                     }
                     case "RULE_FILE:" -> {
                         String fileName = ptr.next();
@@ -116,13 +116,27 @@ public class KNParser {
                                         String shape = parts[0];
                                         int x = Integer.parseInt(parts[1]);
                                         int y = Integer.parseInt(parts[2]);
+                                        int xEnd = Integer.parseInt(parts[3]);
+                                        int yEnd = Integer.parseInt(parts[4]);
                                         if (shape.equals("nursing_station")){
-                                            map[x][y] = 'N';
+                                            for (int i = x; i < xEnd + x; i++){
+                                                for (int j = y; j < yEnd + y; j++){
+                                                    map[i][j] = 'N';
+                                                }
+                                            }
                                         }
                                         else if (shape.equals("charging_station")){
-                                            map[x][y] = 'C';
+                                            for (int i = x; i < xEnd + x; i++){
+                                                for (int j = y; j < yEnd + y; j++){
+                                                    map[i][j] = 'C';
+                                                }
+                                            }
                                         } else if (shape.startsWith("room")){
-                                            map[x][y] = shape.charAt(4);
+                                            for (int i = x; i < xEnd + x; i++){
+                                                for (int j = y; j < yEnd + y; j++){
+                                                    map[i][j] = shape.charAt(4);
+                                                }
+                                            }
                                         }
                                     }
                                 }
@@ -132,16 +146,12 @@ public class KNParser {
                                     for (int j = 0; j < map[i].length; j++){
                                         stringMap.append(map[i][j]);
                                     }
-                                    if (i < map.length - 1){
-                                        stringMap.append(',');
-                                    }
                                 }
                                 String knn_map = stringMap.toString();
                                 ArrayList<String> cond = new ArrayList<>();
                                 ArrayList<String> act = new ArrayList<>();
                                 cond.add("NULL");
                                 act.add(knn_map);
-
                                 Rule rule = new Rule("Map", cond, act);
                                 rules.add(rule);
                             }
@@ -151,7 +161,7 @@ public class KNParser {
                                 if (!line.isEmpty() && !line.startsWith("//")) { // Skip empty lines and comments
                                     RuleParsing rp = new RuleParsing("string-source", "RULE: " + line);
                                     Rule rule = rp.getRule();
-                                    rules.add(rule);
+                                    if (rule != null) rules.add(rule);
                                 }
                             }
                             fileScanner.close();

@@ -31,4 +31,11 @@ public class KnowledgeNode {
         return "Tag: "+this.tag+" Activation: "+this.activation+" Threshold: "+
                 this.threshold+" Tags: "+this.tags+" Rules: "+this.rules;
     }
+
+    public String getTag(){
+        return tag;
+    }
+    public ArrayList<String> getTags() {
+        return tags;
+    }
 }
