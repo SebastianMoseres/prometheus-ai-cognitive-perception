@@ -49,7 +49,7 @@ public class Prometheus {
             System.out.println("Error Message: KNN goal is null.");
             exit(3);
         }
-        this.meta = new META(goals, this.knn.getKnn_map());
+        this.meta = null; //new META(goals, this.knn.getKnn_map());
     }
 
     // The think() method - the main prometheus pipeline
