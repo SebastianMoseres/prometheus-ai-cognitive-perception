@@ -11,7 +11,7 @@ public class TesterExpertSystem {
         // Testing the Expert System
         //
 
-        ES es = new ES("src/ExpertSystem/rulebase.txt");
+        ES es = new ES("src/ExpertSystem/rulebase2.txt");
 
         //ArrayList<String> inputFacts = new ArrayList<>();
         ArrayList<AITuple> inputFacts = new ArrayList<>();

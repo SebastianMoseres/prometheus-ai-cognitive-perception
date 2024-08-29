@@ -25,9 +25,10 @@ robot= robot2 200 150 10 10 north es src/ExpertSystem/ruleBase3.txt
 # robot= name x_start y_start x_length y_length direction AI_type rulebase_path
 
 # ********************* Objects *****************************************
-object= chargeStation 90 40 10 5
+# object= chargeStation 90 40 10 5  <--- not this way.
 # object= rect 21 70 10 5
 # object= type x_start y_start x_length y_length
+# chargeStation= x y color
 # ***********************************************************************
 
 # Boundary wall
@@ -41,3 +42,6 @@ object= rect 0 125 150 20
 object= rect 0 275 150 20
 object= rect 150 75 20 80
 object= rect 150 200 20 150
+
+# charge station
+chargeStation= 50 50 yellow

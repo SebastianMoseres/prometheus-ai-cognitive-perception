@@ -61,7 +61,7 @@ public class RuleParsing {
             }
 
             rulePart = 0;
-            word = ptr.next().toUpperCase();
+            // word = ptr.next().toUpperCase();
 
             while(!word.equals(":END")) {
                 switch(rulePart) {

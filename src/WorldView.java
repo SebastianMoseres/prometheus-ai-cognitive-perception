@@ -170,7 +170,7 @@ public class WorldView {
                     wm.fillRect(Color.black, wo.xCoord, wo.yCoord, wo.xEnd, wo.yEnd);
 
 
-                } else if (wo.shape.equals("chargeStation=")) {
+                } else if (wo.shape.equals("chargeStation=") || wo.shape.equals("chargeStation")) {
                     g.setColor(Color.yellow);
 
                     // Colour in top of charging Station
@@ -222,7 +222,7 @@ public class WorldView {
                     }
 
                 } else {
-                    System.out.println("Error: "+wo.shape);
+                    System.out.println("WordView Error: "+wo.shape);
                 }
             }
         }
