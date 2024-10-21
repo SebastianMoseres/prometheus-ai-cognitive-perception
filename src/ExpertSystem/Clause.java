@@ -34,6 +34,7 @@ public class Clause {
             if (state==0 && c != '(') this.predicate += c;
             if (state==0 && c == '(') {state = 1; continue; }
             if (state==1 && c != ',' && c != ')') term += c;
+            if (state==1 && c ==')' && i<(token.length()-1)) term +=c; //to allow later parsing of nested clauses
             if (state==1 && (c == ',' || c == ')') ) {
                 if (c==',') state = 1; else state = 2;
 

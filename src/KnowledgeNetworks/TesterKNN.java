@@ -2,28 +2,28 @@ package KnowledgeNetworks;
 
 import BasicAI.AITuple;
 import ExpertSystem.Rule;
+import ObjectsAI.Goal;
 
 import java.util.ArrayList;
 
 public class TesterKNN {
     public static void main(String[] args) {
         try {
-            KNParser knParser              = new KNParser("src/KnowledgeNetworks/knn_new.txt");
             ArrayList<AITuple> inputs      = new ArrayList<>();
             ArrayList<KnowledgeNode> nodes;
             ArrayList<Rule> results;
-            KNN knn;
+            KNN knn = new KNN("src/KnowledgeNetworks/knn_new.txt");
 
-            nodes = knParser.getAllKnowledgeNodes();
-            //knn = new KNN(nodes);
+            //testing that it is capable of returning goals
+            ArrayList<Goal> goals= knn.think("$NIL");
+            System.out.println(goals.get(0).toString());
 
-            //System.out.println(knn);
-
-            inputs.add(new AITuple("test","A"));
-            //results = knn.think(0, inputs);
+            //testing that it is capable of firing nodes based on Think method
+            inputs.add(new AITuple("Fact","A"));
+            results = knn.think(0, inputs);
 
             System.out.println("==============Results:\n");
-            //System.out.println(results);
+            System.out.println(results);
 
         } catch(Exception e) {
             System.out.println("KNN Tester error: "+e.getMessage());
