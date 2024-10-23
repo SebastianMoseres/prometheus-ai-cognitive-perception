@@ -16,11 +16,10 @@ public class TesterKNN {
 
             //testing that it is capable of returning goals
             ArrayList<Goal> goals= knn.think("$NIL");
-            System.out.println(goals.get(0).toString());
 
             //testing that it is capable of firing nodes based on Think method
-            inputs.add(new AITuple("Fact","A"));
-            results = knn.think(0, inputs);
+            inputs.add(new AITuple("Fact","RIGHT_WAY"));
+            results = knn.think(3, inputs);
 
             System.out.println("==============Results:\n");
             System.out.println(results);

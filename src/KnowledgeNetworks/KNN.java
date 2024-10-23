@@ -51,8 +51,10 @@ public class KNN {
       String goal_tag;
       String score_tag;
       try {
+          //parsing all the nodes and adding them to the network
           KNParser kp = new KNParser(this.knn_Filename);
           node = kp.getNode();
+          //special case of nodes that are goals and scores, recognizing them as such
           while (node != null) {
               if (node.getTag().startsWith("#GOAL")) {
                   goal_name = node.getTag();
@@ -67,7 +69,7 @@ public class KNN {
                   Score current_score = new Score(score_name,score_tag);
                   this.score_nodes.add(current_score);
               }
-              this.network.add(node); // changed this.nodes from the original file to be this.network
+              this.network.add(node);
               node = kp.getNode();
           }
           for (Goal goal: this.goal_nodes){
@@ -174,19 +176,16 @@ public class KNN {
 
         // Step 1: Extract facts from inputData
         for (AITuple aiT: inputFacts) {
-            switch(aiT.type) {
-                case 'x':
+            //switch(aiT.type) {
+              //  case 'x':
                     this.facts.add(aiT.tag);
-                    break;
-                case 's':
-                    // TODO: - future: add the values
-                case 'i':
-                case 'f':
-                default:
-                    throw new Exception("KNN.think() Step 1 error AITuple type not implemented. Type="+aiT.type);
-            }
-        }
+                //    break;
 
+                //default:
+                  //  throw new Exception("KNN.think() Step 1 error AITuple type not implemented. Type="+aiT.type);
+            //
+            // }
+        }
 
         // Step 2: Forward Spread of Activation
         this.fired = forwardActivation(this.facts);
@@ -203,7 +202,6 @@ public class KNN {
     ArrayList<KnowledgeNode> forwardActivation(ArrayList<String> facts) {
         ArrayList<KnowledgeNode> results = new ArrayList<>();
         ArrayList<String> newFacts       = new ArrayList<>();
-        ArrayList<String> oldFacts       = new ArrayList<>();
         Boolean quiescence;
 
         do {
@@ -218,12 +216,7 @@ public class KNN {
                     }
                 }
             }
-
-            // Prepare for next iteration
-            oldFacts.addAll(facts);
-            if (!facts.isEmpty()) facts.clear();
             facts.addAll(newFacts);
-            if (!newFacts.isEmpty()) newFacts.clear();
 
         } while(!quiescence);
 
@@ -231,7 +224,6 @@ public class KNN {
         for(KnowledgeNode node: this.network) {
             if (node.activation >= node.threshold)
                 results.add(node);
-
             node.activation = 0;
         }
 
