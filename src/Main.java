@@ -38,6 +38,8 @@ public class Main {
             while(!done) {
                 // Display run-time information
                 if (config.displayIteration) System.out.print("..." + (i + 1));
+                //temporarily waiting just  to check whats going on. delete later
+                Thread.sleep(3000);
 
                 // Perform simulation step
                 if (config.delay > 0) Thread.sleep(config.delay);

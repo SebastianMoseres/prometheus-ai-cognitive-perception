@@ -78,6 +78,7 @@ public class WorldView {
                 // es               needs sensor input
 
                 if (o.robot.aiType.equals("es")) {
+                    //System.out.println("in World view: es case");
 
                     result = wm.infrared(o);
                     inputFacts.add(new AITuple("sensor", "INFRARED", result));
@@ -90,6 +91,7 @@ public class WorldView {
 
                     result = wm.chargeStation(o);
                     inputFacts.add(new AITuple("sensor", "CHARGESTATION", result));
+                    //System.out.println(inputFacts);
 
                 }
 
@@ -97,10 +99,15 @@ public class WorldView {
                 // Consider next step based on sensor data
 
                 if (o.robot.aiType.equals("prometheus")) {
+                   // System.out.println("in World view: prometheus case");
+
                     tuples = o.robot.prometheus.think(0, wm, o);
                 }
                 else {
+                   // System.out.println("in World view: else case");
+
                     tuples = o.robot.ai.think(0, inputFacts);
+                    //System.out.println(tuples);
                 }
 
                 // Step 3: Move
@@ -125,7 +132,7 @@ public class WorldView {
                     else if (tuple.tag.equals("#INFRARED"))   wm.infrared(o);
                     else if (tuple.tag.equals("#ULTRASOUND")) wm.ultrasound(o);
                     else if (tuple.tag.equals("#TOUCH"))      wm.touch(o);
-                    else System.out.println("No such cmd define!");
+                    else System.out.println("No such cmd defined!");
                 }
             }
 

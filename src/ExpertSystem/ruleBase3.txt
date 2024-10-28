@@ -1,14 +1,23 @@
 NOTE:
 
 This rulebase contains basic ruleBase for chargeStationSensor
-
-:ENDNOTE
-
-RULE: Obstaclefar ULTRASOUND(<x>) $GREATER(<x>,3) => #FORWARD(15) :END
-
-
 RULE: ChargeStationRight CHARGESTATION(<x>) $EQUAL(<x>,1) => #TURN(90) #FORWARD(5) :END
 RULE: ChargeStationForward CHARGESTATION(<x>) $EQUAL(<x>,2) => #TURN(180) #FORWARD(5) :END
 RULE: ChargeStationLeft CHARGESTATION(<x>) $EQUAL(<x>,3) => #TURN(270) #FORWARD(5) :END
 RULE: ChargeStationBackwards CHARGESTATION(<x>) $EQUAL(<x>,4) => #FORWARD(5) :END
 RULE: ChargeStationTouched CHARGESTATION(<x>) $EQUAL(<x>,5) => #TURN(360) :END
+RULE: Obstaclenear ULTRASOUND(<x>) $LESS(<x>,5) => #TURN(90) :END
+
+
+:ENDNOTE
+
+RULE: Obstaclefar ULTRASOUND(<x>) CHARGESTATION(<y>)  $GREATER(<x>,5) $EQUAL(<y>,4) => #FORWARD(15) :END
+RULE: Chargequad3 CHARGESTATION(<x>) $EQUAL(<x>,3) => #TURN(270) :END
+RULE: Chargequad3 CHARGESTATION(<x>) $EQUAL(<x>,1) => #TURN(90) :END
+RULE: Chargequad3 CHARGESTATION(<x>) $EQUAL(<x>,2) => #TURN(180) :END
+
+RULE: Chargequad3 CHARGESTATION(<x>) $EQUAL(<x>,5) => #FORWARD(5) :END
+
+
+
+

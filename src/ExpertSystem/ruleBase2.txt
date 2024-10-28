@@ -5,4 +5,4 @@ NOTE:
 
 RULE: Test1 AA(<x>) $LESS(<x>,20) => BB(<x>) DD :END
 RULE: Test1 BB(10) => CC :END
-RULE: Test1 CC => #FORWARD :END
+RULE: Test1 CC => #FORWARD(20) :END

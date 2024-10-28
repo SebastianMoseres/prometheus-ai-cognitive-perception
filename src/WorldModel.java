@@ -54,7 +54,11 @@ public class WorldModel {
         for(j=0; j<this.modelHeight; j++) {
             for(i=0; i<this.modelWidth; i++) {
                 if (this.model[i][j].equals(Color.gray)) out = '.';
-                else if (this.model[i][j].equals(Color.red)) out = 'R';
+                //changed Color.red to Color.blue since the robot is blue
+                else if (this.model[i][j].equals(Color.blue)) out = 'R';
+                //red for obstacle, representing it by X
+                else if (this.model[i][j].equals(Color.red)) out = 'X';
+                //B for boundary?
                 else out = 'B';
                 System.out.print(out);
             }

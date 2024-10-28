@@ -34,11 +34,16 @@ public class Robot {
         this.aiType = aiType;
 
         if (aiType.equals("sometimesRandom")) {
+            //System.out.println("in Robot constructor: sometimesRandom");
             this.ai = new AISometimesRandom(4,"#FORWARD", 10);
         } else if (aiType.equals("es")) {
+            //System.out.println("in Robot constructor: ES");
+
             this.knowledgeBaseFilename = knowledgeBaseFilename;
             this.ai = new ES(this.knowledgeBaseFilename);
         } else if (aiType.equals("prometheus")) {
+            //System.out.println("in Robot constructor:prometheus");
+
             this.prometheus = new Prometheus();
         }
         else throw new Exception("Robot BasicAI.AI not defined, says: "+aiType);
@@ -59,7 +64,7 @@ public class Robot {
         return result;
     }
 
-    private int emitterProcedure(WorldModel wm, WorldObject wo, int distanceLimit) {
+    private int emitterProcedure(WorldModel wm, WorldObject wo, int distanceLimit, boolean charging_station) {
         int distance = -1; // negative numbers reflect measurement error
         Color background;
 
@@ -83,28 +88,46 @@ public class Robot {
             offsetY = 0;
         }
 
-        // Cast the sensor beam
+        //boolean charging_station returns true if this method is being called from
+        //the methods that are looking for the charging station
+        if (charging_station) {
+            // Cast the sensor beam
+            do {
+                distance ++;
+                background = wm.model[sEndX+offsetX][sEndY+offsetY];
 
-        do {
-            distance ++;
+                if (wo.direction.equals("north")) sEndY--;
+                else if (wo.direction.equals("south")) sEndY++;
+                else if (wo.direction.equals("east")) sEndX++;
+                else if (wo.direction.equals("west")) sEndX--;
 
-            background = wm.model[sEndX+offsetX][sEndY+offsetY];
+            } while (!background.equals(Color.yellow) && distance<distanceLimit);
 
-            if (wo.direction.equals("north")) sEndY--;
-            else if (wo.direction.equals("south")) sEndY++;
-            else if (wo.direction.equals("east")) sEndX++;
-            else if (wo.direction.equals("west")) sEndX--;
+            return distance;
+        } else {
+            // Cast the sensor beam
+            do {
+                distance ++;
 
-        } while (background.equals(wm.background) && distance<distanceLimit);
+                background = wm.model[sEndX+offsetX][sEndY+offsetY];
 
-        return distance;
+                if (wo.direction.equals("north")) sEndY--;
+                else if (wo.direction.equals("south")) sEndY++;
+                else if (wo.direction.equals("east")) sEndX++;
+                else if (wo.direction.equals("west")) sEndX--;
+
+
+            } while (background.equals(wm.background) && distance<distanceLimit);
+
+            return distance;
+        }
     }
 
     public int infraredSensor(WorldModel wm, WorldObject wo) {
         int distance = -1; // negative numbers reflect measurement error
         int distanceLimit = 100;
 
-        distance = emitterProcedure(wm, wo, distanceLimit);
+        distance = emitterProcedure(wm, wo, distanceLimit, false);
 
         setSensorDisplay("infrared", wo.xCoord+offsetX, wo.yCoord+offsetY, sEndX, sEndY);
 
@@ -115,7 +138,7 @@ public class Robot {
         int distance = -1; // negative numbers reflect measurement error
         int distanceLimit = 50;
 
-        distance = emitterProcedure(wm, wo, distanceLimit);
+        distance = emitterProcedure(wm, wo, distanceLimit, false);
 
         // TODO: Future - Incorrectly displaying sensor beam
 
@@ -131,7 +154,7 @@ public class Robot {
         int distanceLimit = 5;
         //TODO: Bug: "distacceLimit" needs to be 5 since the simulator does not permit the robot to get closer to a wall.
 
-        distance = emitterProcedure(wm, wo, distanceLimit);
+        distance = emitterProcedure(wm, wo, distanceLimit, false);
 
         setSensorDisplay("touch", wo.xCoord+offsetX, wo.yCoord+offsetY, sEndX, sEndY);
 
@@ -188,7 +211,7 @@ public class Robot {
 
     private int objectInRadius(WorldModel wm, WorldObject wo, int xRobot, int yRobot, int radius, Color targetColor) {
 
-        int touchedDistance = 2;
+        int touchedDistance = 5; //replaced from 2 to 5 since simulator does not allow closer
         Color background;
 
         for (int r = 1; r <= radius; r++) {
@@ -204,21 +227,25 @@ public class Robot {
 
                 // If the target object has been found
                 if (background.equals(targetColor)){
-                    int distanceToObject = emitterProcedure(wm, wo, 10);
+                    int distanceToObject = emitterProcedure(wm, wo, 10, true);
                     if (distanceToObject <= touchedDistance) {
                         return 5;
                     }
 
                     return angleToQuadrant(angle, wo);
-                }
-
-                // Break if there is an object in the way
-                if (!background.equals(wm.background)){
-                    continue;
+                } else {
+                    //continue if small object in the way (ie red obstacle)
+                    if (background.equals(Color.red)) {
+                        continue;
+                    }
+                    // Break if there is a significant object in the way (ie wall)
+                    if (!background.equals(wm.background)){
+                       break;
+                    }
                 }
             }
         }
-        return 0; //indicates object NOT detected
+        return 0; //indicates object NOT detected, either too far or blocked
     }
 
     // Charge Station Sensor
@@ -230,7 +257,9 @@ public class Robot {
         detected = objectInRadius(wm, wo, wo.xCoord, wo.yCoord, radius, Color.yellow);
 
         // I pass radius here because chareStation's beam will be a circle
-        setSensorDisplay("chargeStation", wo.xCoord, wo.yCoord, radius, radius);
+        //setSensorDisplay("chargeStation", wo.xCoord, wo.yCoord, radius, radius);
+        setSensorDisplay("chargeStation", wo.xCoord, wo.yCoord, wo.xCoord + radius, wo.yCoord + radius);
+
         return detected;
     }
 
