@@ -3,6 +3,7 @@ import BasicAI.AISometimesRandom;
 import ExpertSystem.ES;
 
 import java.awt.*;
+import java.util.ArrayList;
 
 // Class Robot is a member of Class WorldObject
 // Therefore, Robot contains those special parameters specific to Robot
@@ -11,10 +12,18 @@ public class Robot {
     // Parameters for ModelView
     String displayType;
     int startX, startY, endX, endY;
+    int CoordX, CoordY;
     private boolean painted;
+    private boolean turned_on = true;
+
+    //State parameters
+    private int battery = 100;
+    private boolean plugged = false;
+
+    private ArrayList<String> delivery_list = null;
 
     // Parameters for sensor emitter
-    int sEndX, sEndY, offsetX=0, offsetY=0;
+    int sEndX, sEndY, offsetX = 0, offsetY = 0;
 
     // Parameters for BasicAI.AI
     Prometheus prometheus;
@@ -24,38 +33,37 @@ public class Robot {
 
     // Methods
 
-    Robot(String aiType, String knowledgeBaseFilename) throws Exception {
+    Robot(String aiType, String knowledgeBaseFilename, int Xcoord, int Ycoord) throws Exception {
         this.displayType = "n/a";
         this.startX = 0;
         this.startY = 0;
-        this.endX   = 0;
-        this.endY   = 0;
-        this.painted= false;
+        this.endX = 0;
+        this.endY = 0;
+        this.painted = false;
         this.aiType = aiType;
+        this.CoordX = Xcoord;
+        this.CoordY = Ycoord;
 
         if (aiType.equals("sometimesRandom")) {
             //System.out.println("in Robot constructor: sometimesRandom");
-            this.ai = new AISometimesRandom(4,"#FORWARD", 10);
+            this.ai = new AISometimesRandom(4, "#FORWARD", 10);
         } else if (aiType.equals("es")) {
             //System.out.println("in Robot constructor: ES");
-
             this.knowledgeBaseFilename = knowledgeBaseFilename;
             this.ai = new ES(this.knowledgeBaseFilename);
         } else if (aiType.equals("prometheus")) {
             //System.out.println("in Robot constructor:prometheus");
-
             this.prometheus = new Prometheus();
-        }
-        else throw new Exception("Robot BasicAI.AI not defined, says: "+aiType);
+        } else throw new Exception("Robot BasicAI.AI not defined, says: " + aiType);
     }
 
     private void setSensorDisplay(String type, int x1, int y1, int x2, int y2) {
         this.displayType = type;
-        this.startX      = x1;
-        this.startY      = y1;
-        this.endX        = x2;
-        this.endY        = y2;
-        this.painted     = false;
+        this.startX = x1;
+        this.startY = y1;
+        this.endX = x2;
+        this.endY = y2;
+        this.painted = false;
     }
 
     public boolean testAndSetSensorDisplayFlag() {
@@ -70,8 +78,8 @@ public class Robot {
 
         sEndX = wo.xCoord;
         sEndY = wo.yCoord;
-        offsetX=0;
-        offsetY=0;
+        offsetX = 0;
+        offsetY = 0;
 
         // Determine offsets
         if (wo.direction.equals("north")) {
@@ -93,23 +101,23 @@ public class Robot {
         if (charging_station) {
             // Cast the sensor beam
             do {
-                distance ++;
-                background = wm.model[sEndX+offsetX][sEndY+offsetY];
+                distance++;
+                background = wm.model[sEndX + offsetX][sEndY + offsetY];
 
                 if (wo.direction.equals("north")) sEndY--;
                 else if (wo.direction.equals("south")) sEndY++;
                 else if (wo.direction.equals("east")) sEndX++;
                 else if (wo.direction.equals("west")) sEndX--;
 
-            } while (!background.equals(Color.yellow) && distance<distanceLimit);
+            } while (!background.equals(Color.yellow) && distance < distanceLimit);
 
             return distance;
         } else {
             // Cast the sensor beam
             do {
-                distance ++;
+                distance++;
 
-                background = wm.model[sEndX+offsetX][sEndY+offsetY];
+                background = wm.model[sEndX + offsetX][sEndY + offsetY];
 
                 if (wo.direction.equals("north")) sEndY--;
                 else if (wo.direction.equals("south")) sEndY++;
@@ -117,7 +125,7 @@ public class Robot {
                 else if (wo.direction.equals("west")) sEndX--;
 
 
-            } while (background.equals(wm.background) && distance<distanceLimit);
+            } while (background.equals(wm.background) && distance < distanceLimit);
 
             return distance;
         }
@@ -129,10 +137,11 @@ public class Robot {
 
         distance = emitterProcedure(wm, wo, distanceLimit, false);
 
-        setSensorDisplay("infrared", wo.xCoord+offsetX, wo.yCoord+offsetY, sEndX, sEndY);
+        setSensorDisplay("infrared", wo.xCoord + offsetX, wo.yCoord + offsetY, sEndX, sEndY);
 
         return distance;
     }
+
 
     public int ultrasoundSensor(WorldModel wm, WorldObject wo) {
         int distance = -1; // negative numbers reflect measurement error
@@ -142,7 +151,7 @@ public class Robot {
 
         // TODO: Future - Incorrectly displaying sensor beam
 
-        setSensorDisplay("ultrasound", wo.xCoord+offsetX, wo.yCoord+offsetY, sEndX, sEndY);
+        setSensorDisplay("ultrasound", wo.xCoord + offsetX, wo.yCoord + offsetY, sEndX, sEndY);
 
         return distance;
     }
@@ -156,7 +165,7 @@ public class Robot {
 
         distance = emitterProcedure(wm, wo, distanceLimit, false);
 
-        setSensorDisplay("touch", wo.xCoord+offsetX, wo.yCoord+offsetY, sEndX, sEndY);
+        setSensorDisplay("touch", wo.xCoord + offsetX, wo.yCoord + offsetY, sEndX, sEndY);
 
         if (distance < distanceLimit) touched = 1; // TRUE (it touched something)
 
@@ -185,13 +194,13 @@ public class Robot {
         if ((angle >= 315 && angle <= 360) || (angle >= 0 && angle < 45)) {
             quadrant = 0;
         }
-        if ((angle >= 45 && angle < 135)){
+        if ((angle >= 45 && angle < 135)) {
             quadrant = 1;
         }
-        if ((angle >= 135 && angle < 225)){
+        if ((angle >= 135 && angle < 225)) {
             quadrant = 2;
         }
-        if ((angle >= 225 && angle < 315)){
+        if ((angle >= 225 && angle < 315)) {
             quadrant = 3;
         }
 
@@ -226,7 +235,7 @@ public class Robot {
 
 
                 // If the target object has been found
-                if (background.equals(targetColor)){
+                if (background.equals(targetColor)) {
                     int distanceToObject = emitterProcedure(wm, wo, 10, true);
                     if (distanceToObject <= touchedDistance) {
                         return 5;
@@ -234,14 +243,7 @@ public class Robot {
 
                     return angleToQuadrant(angle, wo);
                 } else {
-                    //continue if small object in the way (ie red obstacle)
-                    if (background.equals(Color.red)) {
-                        continue;
-                    }
-                    // Break if there is a significant object in the way (ie wall)
-                    if (!background.equals(wm.background)){
-                       break;
-                    }
+                    continue;
                 }
             }
         }
@@ -263,8 +265,109 @@ public class Robot {
         return detected;
     }
 
+    //same as regular emitter procedure except it returns color instead of distance
+    private Color ColoremitterProcedure(WorldModel wm, WorldObject wo, int distanceLimit) {
+        int distance = -1; // negative numbers reflect measurement error
+        Color background;
 
-    // TODO: Future - battery-level method
+        sEndX = wo.xCoord;
+        sEndY = wo.yCoord;
+        offsetX = 0;
+        offsetY = 0;
+
+        // Determine offsets
+        if (wo.direction.equals("north")) {
+            offsetX = 0;
+            offsetY = -1;
+        } else if (wo.direction.equals("south")) {
+            offsetX = 0;
+            offsetY = 11; // 10 + 1
+        } else if (wo.direction.equals("east")) {
+            offsetX = 11; // 10 + 1
+            offsetY = 0;
+        } else if (wo.direction.equals("west")) {
+            offsetX = -1;
+            offsetY = 0;
+        }
+
+        // Cast the sensor beam
+        do {
+            distance++;
+
+            background = wm.model[sEndX + offsetX][sEndY + offsetY];
+
+            if (wo.direction.equals("north")) sEndY--;
+            else if (wo.direction.equals("south")) sEndY++;
+            else if (wo.direction.equals("east")) sEndX++;
+            else if (wo.direction.equals("west")) sEndX--;
+
+
+        } while (background.equals(wm.background) && distance < distanceLimit);
+
+        return background;
+    }
+
+
+    public String camera(WorldModel wm, WorldObject wo) {
+        Color color = null; // null reflect measurement error
+        int distanceLimit = 100; //same as IR sensor. change depending on type of sensor used
+
+        color = ColoremitterProcedure(wm, wo, distanceLimit);
+        setSensorDisplay("camera", wo.xCoord + offsetX, wo.yCoord + offsetY, sEndX, sEndY);
+
+
+        if (color.equals(Color.red)) {
+            return "red";
+        } else if (color.equals(Color.yellow)) {
+            return "yellow";
+        } else if (color.equals(Color.black)) {
+            return "black";
+        } else if (color.equals(Color.gray)) {
+            return "gray";
+        }
+        return null;
+    }
+
+
+
+
+
+
+
+    //Battery related information (battery level)
+    public  int getbatteryLevel() {
+        return this.battery;
+    }
+
+    public void setbatteryLevel(int batterylvl) {
+        this.battery=batterylvl;
+    }
+
+    public boolean getpluggedState() {
+        return this.plugged;
+    }
+
+    public void setpluggledState(boolean state) {
+        this.plugged=state;
+    }
+
+    public boolean getOnorOff(){
+        return this.turned_on;
+    }
+
+    public ArrayList<String> getDelivery_list() {
+        return delivery_list;
+    }
+
+    public int getXCoord() {return this.CoordX;}
+    public int getYCoord() {return this.CoordY;}
+
+    public void setXCoord(int newX) {this.CoordX = newX;}
+    public void setYCoord(int newY) {this.CoordY = newY;}
+
+
+
+
     // TODO: Future - picture method
     // TODO: Future - depth-array method
 }

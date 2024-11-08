@@ -7,6 +7,7 @@ import KnowledgeNetworks.KNN;
 import ObjectsAI.Classification;
 import ObjectsAI.Goal;
 
+import java.awt.*;
 import java.util.ArrayList;
 
 import static java.lang.System.exit;
@@ -39,7 +40,24 @@ public class Prometheus {
         this.wm = null;
         this.o = null;
 
-        this.knn = new KNN("src/KnowledgeNetworks/knn.txt");
+        this.knn = new KNN("src/KnowledgeNetworks/knn_new.txt");
+        this.es = new ES(new ArrayList<>());
+
+        this.starting = 0;
+        ArrayList<Goal> goals = new ArrayList<>();
+        goals = knn.think("$NIL");
+        if (goals==null) {
+            System.out.println("Error Message: KNN goal is null.");
+            exit(3);
+        }
+        this.meta = null; //new META(goals, this.knn.getKnn_map());
+    }
+
+    public Prometheus(String knn_source_file) throws Exception {
+        this.wm = null;
+        this.o = null;
+
+        this.knn = new KNN(knn_source_file);
         this.es = new ES(new ArrayList<>());
 
         this.starting = 0;
@@ -65,31 +83,86 @@ public class Prometheus {
         ArrayList<String> recommendations;
         int result;
 
+
         this.wm = worldModel;
         this.o  = worldObject;
 
         // Step 1: Invoke sensors
-        result = this.wm.ultrasound(this.o);
-        tuples.add(new AITuple("sensor","ULTRASOUND",result));
+        //result = this.wm.ultrasound(this.o);
+        //tuples.add(new AITuple("sensor","ULTRASOUND",result));
 
         result = this.wm.infrared(this.o);
-        tuples.add(new AITuple("sensor","infrared",result));
+        tuples.add(new AITuple("sensor","INFRARED",result));
+
+        String color_seen;
+        color_seen = this.wm.camera(this.o);
+        tuples.add(new AITuple("sensor","CAMERA",color_seen));
 
         result = this.wm.touch(this.o);
-        tuples.add(new AITuple("sensor","touch",result));
+        tuples.add(new AITuple("sensor","TOUCH",result));
+
+        result = wm.chargeStation(this.o);
+        tuples.add(new AITuple("sensor", "CHARGESTATION", result));
+
+        result=wm.batteryLevel(this.o);
+        tuples.add(new AITuple("robotinfo", "BATTERY", result));
+
+        //for dir, let 0=east, 1=north, 2=west,3=south
+        String dir= wm.Orientation(this.o);
+        if (dir.equals("north")) {
+            tuples.add(new AITuple("robotinfo", "ORIENTATION", 1));
+        } else if (dir.equals("south")) {
+            tuples.add(new AITuple("robotinfo", "ORIENTATION", 3));
+        } else if (dir.equals("east")) {
+            tuples.add(new AITuple("robotinfo", "ORIENTATION", 0));
+        } else if (dir.equals("west")) {
+            tuples.add(new AITuple("robotinfo", "ORIENTATION", 2));
+        }
+
+        boolean state_info = wm.pluggedState(this.o);
+        if (state_info==true) {
+            tuples.add(new AITuple("robotinfo", "PLUGGED", "true"));
+        } else {
+            tuples.add(new AITuple("robotinfo", "PLUGGED", "false"));
+        }
+        state_info = wm.OnorOff(this.o);
+        if (state_info==true) {
+            tuples.add(new AITuple("robotinfo", "TURNEDON", "true"));
+        } else {
+            tuples.add(new AITuple("robotinfo", "TURNEDON", "false"));
+        }
+
+        int XCoord = wm.robotXCoord(this.o);
+        tuples.add(new AITuple("robotinfo","XCOORD", XCoord));
+        int YCoord = wm.robotYCoord(this.o);
+        tuples.add(new AITuple("robotinfo","YCOORD", YCoord));
+
+
+
+        //temporary, just to check if tuples printing correctly. next step is checking if getting classified
+        System.out.println(tuples);
+
+        //TODO: Later deal with case of reading again from saved before shutting down file, although should
+        //happen in META, and not here I think???
 
         if (this.starting == 0){
             this.starting = 1;
             this.classification = new Classification(tuples);
-            this.classification.addInitialInfo(tuples, "src/ObjectsAI/AIconfig.txt");
+            //tuples.add(this.classification.addInitialInfo(tuples, "src/ObjectsAI/AIconfig.txt"));
         }
+
+
 
         // Step 2: Call the neural networks to classify the sensor data
         // (the initial interpretation)
         //tuples = this.nn.think(depth, tuples);
         ai_tuples = this.classification.functions(tuples);
 
-        //System.out.println(ai_tuples);
+        //temporary, just to check if tuples printing correctly
+        System.out.println(ai_tuples);
+
+                /*
+
         // Step 3: Call the knowledge nodes to activate related information
         // (given the initial interpretation, select appropriate learned behaviors)
         rules = this.knn.think(depth, ai_tuples);
@@ -110,5 +183,10 @@ public class Prometheus {
 
 
         return best_cmd;
+
+
+         */
+
+        return null; //temporary, just checking if it can classify correctly
     }
 }

@@ -94,7 +94,7 @@ public class ConfigFileReader {
             } else if (token.equals("chargeStation=")){
                 data1 = fileReader.next();
                 data2 = fileReader.next();
-                data3 = fileReader.next();
+                data3 = fileReader.next(); //color of the charging station, put in ID
                 objects.add(new WorldObject(token, data3, Integer.parseInt(data1), Integer.parseInt(data2) ));
             }else {
                 System.out.println("Config file token error: "+token);

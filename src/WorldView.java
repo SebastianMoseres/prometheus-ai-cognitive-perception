@@ -56,7 +56,7 @@ public class WorldView {
     // Physics is handled in the model.
     //
     public void update(int index) throws Exception {
-        ArrayList<AITuple> tuples;
+        ArrayList<AITuple> tuples= new ArrayList<AITuple>();
         ArrayList<AITuple> inputFacts = new ArrayList<AITuple>();
         String token, argument;
         Scanner in;
@@ -76,10 +76,10 @@ public class WorldView {
                 // sometimesRandom  does not need sensor input (skip this step)
                 // prometheus       gets sensor input on its own (skip this step)
                 // es               needs sensor input
-
+                // Step 2: Think
+                // Consider next step based on sensor data
                 if (o.robot.aiType.equals("es")) {
-                    //System.out.println("in World view: es case");
-
+                    //step 1
                     result = wm.infrared(o);
                     inputFacts.add(new AITuple("sensor", "INFRARED", result));
 
@@ -93,23 +93,17 @@ public class WorldView {
                     inputFacts.add(new AITuple("sensor", "CHARGESTATION", result));
                     //System.out.println(inputFacts);
 
-                }
-
-                // Step 2: Think
-                // Consider next step based on sensor data
-
-                if (o.robot.aiType.equals("prometheus")) {
-                   // System.out.println("in World view: prometheus case");
-
-                    tuples = o.robot.prometheus.think(0, wm, o);
-                }
-                else {
-                   // System.out.println("in World view: else case");
-
+                    //System.out.println("in World view: es case");
+                    //step 2
                     tuples = o.robot.ai.think(0, inputFacts);
                     //System.out.println(tuples);
+                } if (o.robot.aiType.equals("prometheus")) {
+                   // System.out.println("in World view: prometheus case");
+                    tuples = o.robot.prometheus.think(0, wm, o);
                 }
+                //else if (o.robot.aiType.equals("knn")) {}
 
+                /*
                 // Step 3: Move
                 // Change robot state in the model based on their thinking
 
@@ -134,6 +128,8 @@ public class WorldView {
                     else if (tuple.tag.equals("#TOUCH"))      wm.touch(o);
                     else System.out.println("No such cmd defined!");
                 }
+
+                 */
             }
 
         }

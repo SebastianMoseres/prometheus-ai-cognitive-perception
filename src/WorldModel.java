@@ -272,6 +272,10 @@ public class WorldModel {
         return o.robot.infraredSensor(this, o);
     }
 
+    public String camera(WorldObject o) {
+        return o.robot.camera(this, o);
+    }
+
     public int ultrasound(WorldObject o) {
         return o.robot.ultrasoundSensor(this, o);
     }
@@ -281,4 +285,21 @@ public class WorldModel {
     }
 
     public int chargeStation(WorldObject o){ return o.robot.chargeStationSensor(this,o);}
+
+    public int batteryLevel(WorldObject o) { return o.robot.getbatteryLevel(); }
+
+    public boolean pluggedState(WorldObject o) { return o.robot.getpluggedState(); }
+
+    public boolean OnorOff(WorldObject o){return o.robot.getOnorOff(); }
+
+    public int robotXCoord(WorldObject o) {return o.robot.getXCoord();}
+    public int robotYCoord(WorldObject o) {return o.robot.getYCoord();}
+
+    public ArrayList<String> Delivery_list(WorldObject o) {return o.robot.getDelivery_list(); }
+    public String Orientation(WorldObject o) {return o.direction;}
+    public void setrobotplugged(WorldObject o, boolean plugged_state) {o.robot.setpluggledState(plugged_state);}
+    public void setrobotbattery(WorldObject o, int battery) {o.robot.setbatteryLevel(battery);}
+    public void setrobotX(WorldObject o, int XCoord) {o.robot.setXCoord(XCoord);}
+    public void setrobotY(WorldObject o, int YCoord) {o.robot.setYCoord(YCoord);}
+
 }
