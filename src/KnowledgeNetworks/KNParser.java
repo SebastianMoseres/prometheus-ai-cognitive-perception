@@ -82,7 +82,11 @@ public class KNParser {
                     }
                     case "RULE_FILE:" -> {
                         String fileName = ptr.next();
+
                         try {
+                            RuleParsing rp = new RuleParsing(fileName);
+                            rules = rp.getAllRules();
+                            /*
                             Scanner fileScanner = new Scanner(new File(fileName));
 
                             //case for initial map
@@ -154,7 +158,12 @@ public class KNParser {
                                 act.add(knn_map);
                                 Rule rule = new Rule("Map", cond, act);
                                 rules.add(rule);
+                            } else {
+                                fileScanner.close();
+                                RuleParsing rp = new RuleParsing(fileName);
+                                rules = rp.getAllRules();
                             }
+
                             //case for other rule file
                             while (fileScanner.hasNextLine()) {
                                 String line = fileScanner.nextLine().trim();
@@ -164,7 +173,9 @@ public class KNParser {
                                     if (rule != null) rules.add(rule);
                                 }
                             }
-                            fileScanner.close();
+
+                             */
+
                         } catch (FileNotFoundException e) {
                             System.out.println("File not found: " + fileName);
                         }

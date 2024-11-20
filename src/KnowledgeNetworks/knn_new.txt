@@ -30,6 +30,24 @@ NOTE:
    At Quiescence, the RULE-LIST is returned as the result.
 :ENDNOTE
 
+
+KN:
+  TAG: OBSTACLE
+  ACT: 0
+  THR: 3
+  TAGS: SAVE_STATE :END
+  RULE_FILE: src/KnowledgeNetworks/obstacles.txt :END
+:ENDKN
+
+KN:
+  TAG: BATTERY
+  ACT: 0
+  THR: 1
+  TAGS: OBSTACLE SAVE_STATE :END
+  RULE_FILE: src/KnowledgeNetworks/charging.txt :END
+:ENDKN
+
+
 KN:
   TAG: #GOAL(DELIVER)
   ACT: 0
@@ -44,20 +62,6 @@ KN:
   TAGS: DIST(<ROOM>) :END
 :ENDKN
 
-KN:
-  TAG: RIGHT_WAY
-  ACT: 0
-  THR: 1
-  TAGS: WRONG_WAY BLOCKED_WAY CHARGING DELIVERING WAITING SAVE_STATE :END
-  RULE_FILE: src/KnowledgeNetworks/right_way.txt :END
-:ENDKN
 
-KN:
-  TAG: WRONG_WAY
-  ACT: 0
-  THR: 2
-  TAGS: RIGHT_WAY BLOCKED_WAY SAVE_STATE :END
-  RULE_FILE: src/KnowledgeNetworks/wrong_way.txt :END
-:ENDKN
 
 

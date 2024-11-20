@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import BasicAI.AITuple;
 
 public class Classification {
+
+    private int iteration_num = 0;
     private double battery;
     private int robot_row; // int
     private int robot_col; // int
@@ -163,24 +165,24 @@ public class Classification {
         ArrayList<String> mvmt_classifications = new ArrayList<String>();
         //Adding classifications related to the charging station sensor
         if (this.chargestn_detec_val == 5) {
-            mvmt_classifications.add("AT(C)");
+            mvmt_classifications.add("$AT(C)");
         } else {
-            mvmt_classifications.add("!AT(C)");
+            mvmt_classifications.add("$!AT(C)");
         }
         if (this.chargestn_detec_val == 0) {
-            mvmt_classifications.add("!DETECT(C)");
+            mvmt_classifications.add("$!DETECT(C)");
         }
         if (this.chargestn_detec_val == 4) {
-            mvmt_classifications.add("DIR(C)");
+            mvmt_classifications.add("$DIR(C)");
         }
         if (this.chargestn_detec_val == 3) {
-            mvmt_classifications.add("TO_LEFT(C)");
+            mvmt_classifications.add("$TO_LEFT(C)");
         }
         if (this.chargestn_detec_val == 1) {
-            mvmt_classifications.add("TO_RIGHT(C)");
+            mvmt_classifications.add("$TO_RIGHT(C)"); //means chargin station is to the right
         }
         if (this.chargestn_detec_val == 2) {
-            mvmt_classifications.add("BEHIND(C)");
+            mvmt_classifications.add("$BEHIND(C)");
         }
         //consider touching first, then IR, since they use the same emitter procedure
         //so if touching something, same thing returned by IR
@@ -189,30 +191,34 @@ public class Classification {
                 case "GREY": //this is the background
                     break;
                 case "YELLOW":
-                    mvmt_classifications.add("AT(C)");
+                    mvmt_classifications.add("$AT(C)");
                     break;
-                case "BLACK": //Wall color
-                    mvmt_classifications.add("TOUCHING(OBSTACLE)");
-                    break;
-                case "RED": //objects color
-                    mvmt_classifications.add("TOUCHING(OBSTACLE)");
+                case "BLACK", "RED": //Wall color
+                    mvmt_classifications.add("$TOUCHING(OBSTACLE)");
+                    mvmt_classifications.add("OBSTACLE");
                     break;
                 default:
                     break;
             }
         }
+
+        if (!mvmt_classifications.contains("TOUCHING(OBSTACLE)")) {
+            mvmt_classifications.add("!TOUCHING(OBSTACLE)");
+        }
+
         if (this.sensed_object_dist < 100) {
             switch (this.sensed_object_color) {
                 case "GREY": //this is the background, nothing was sensed
+                    mvmt_classifications.add("$!DETECT(OBSTACLE)");
+                    mvmt_classifications.add("$!DETECT(C)");
                     break;
                 case "YELLOW":
-                    mvmt_classifications.add("CHARGESTATION(" + String.valueOf(this.sensed_object_dist) + ")");
+                    mvmt_classifications.add("$CHARGESTATION(" + String.valueOf(this.sensed_object_dist) + ")");
+                    mvmt_classifications.add("$!DETECT(OBSTACLE)");
                     break;
-                case "BLACK": //Wall color
-                    mvmt_classifications.add("OBSTACLE(" + String.valueOf(this.sensed_object_dist) + ")");
-                    break;
-                case "RED": //objects color
-                    mvmt_classifications.add("OBSTACLE(" + String.valueOf(this.sensed_object_dist) + ")");
+                case "BLACK", "RED": //Wall color, MAYBE LATER DISTINGUISH BETWEEN THE TWO
+                    mvmt_classifications.add("$OBSTACLE(" + String.valueOf(this.sensed_object_dist) + ")");
+                    mvmt_classifications.add("$!DETECT(C)");
                     break;
                 default:
                     break;
@@ -240,26 +246,32 @@ public class Classification {
         ArrayList<String> state_classifications = new ArrayList<String>();
         //classifying battery into full, half, empty
         if (this.battery <= 20) {
-            state_classifications.add("$EMPTY_BATTERY");
+            state_classifications.add("$BATTERY(EMPTY)");
+            state_classifications.add("BATTERY");
         } else {
-            state_classifications.add("$!EMPTY_BATTERY");
+            state_classifications.add("$!BATTERY(EMPTY)");
         }
         if (this.battery >= 100) {
-            state_classifications.add("$FULL_BATTERY");
+            state_classifications.add("$BATTERY(FULL)");
         } else {
-            state_classifications.add("$!FULL_BATTERY");
+            state_classifications.add("$!BATTERY(FULL)");
+            state_classifications.add("BATTERY");
         }
 
         if (this.plugged == true) {
             state_classifications.add("$PLUGGED");
+            state_classifications.add("BATTERY");
         } else {
             state_classifications.add("$!PLUGGED");
+            state_classifications.add("BATTERY");
+
         }
-        //TODO: In robot, implement that if battery = 0 or if manually turned off, to send turn off state
+        //TODO: if manually turned off, to send turn off state
         if (this.turned_on == false) {
             state_classifications.add("$TURNING_OFF");
+            state_classifications.add("SAVE_STATE");
+
         }
-        //TODO: ADD WAITING
         return state_classifications;
     }
 
@@ -325,15 +337,15 @@ public class Classification {
         for (String dclass : distance_classifications) {
             classifications.add(dclass);
         }
-        //If starting==0, indicating function first time being called
-        //add WAITING to activate the initial KNNs and let the robot process current states
-//        if (this.starting==0){
-//            this.starting=1;
-//            classifications.add("$WAITING");
-//        }
+
+        if (this.iteration_num==0) {
+            results.add(new AITuple("Fact", "$WAITING")); //to activate initial KNNs and let robot process current states
+        }
         for (String s : classifications) {
             results.add(new AITuple("Fact", s));
         }
+
+        this.iteration_num++;
         return results;
     }
 }

@@ -140,7 +140,7 @@ public class Prometheus {
 
 
         //temporary, just to check if tuples printing correctly. next step is checking if getting classified
-        System.out.println(tuples);
+        //System.out.println(tuples);
 
         //TODO: Later deal with case of reading again from saved before shutting down file, although should
         //happen in META, and not here I think???
@@ -161,17 +161,25 @@ public class Prometheus {
         //temporary, just to check if tuples printing correctly
         System.out.println(ai_tuples);
 
-                /*
+
+
 
         // Step 3: Call the knowledge nodes to activate related information
         // (given the initial interpretation, select appropriate learned behaviors)
         rules = this.knn.think(depth, ai_tuples);
+        System.out.println("these are KNN RULES");
+        System.out.println(rules);
         //System.out.println("here are the rules: " + rules);
+
+
+
 
         // Step 4: Call the expert system to produce a recommendation list of moves
         facts = this.es.parseAITuple(ai_tuples);
+        System.out.println("this is ES Parsing");
         recommendations = this.es.think(facts, rules);
-        //System.out.println("here are the recommendations:" + recommendations);
+        System.out.println("here are the recommendations:" + recommendations);
+        /*
 
         // Step 5: Call the meta modeller for the final move
         // (models the recommendations and selects the best move)

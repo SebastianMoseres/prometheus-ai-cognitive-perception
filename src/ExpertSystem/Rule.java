@@ -118,6 +118,7 @@ public class Rule {
                 if (c.getPredicate().equals("$LESS") && !Functions.lessthan(c,this.variables)) return false;
                 if (c.getPredicate().equals("$EQUAL") && !Functions.isEqual(c,this.variables)) return false;
                 if (c.getPredicate().equals("$NOT") && !Functions.not(c,this.variables, facts)) return false;
+                if (!this.isInFacts(c, facts)) return false; //added this, because some facts that are not functions start with $
             } else {
                 if (!this.isInFacts(c, facts)) return false;
             }

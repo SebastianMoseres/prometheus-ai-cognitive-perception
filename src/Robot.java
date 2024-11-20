@@ -352,6 +352,7 @@ public class Robot {
     }
 
     public boolean getOnorOff(){
+        if (this.battery<=0) {this.turned_on=false;}
         return this.turned_on;
     }
 
