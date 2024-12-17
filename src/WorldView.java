@@ -25,6 +25,7 @@ public class WorldView {
 
     private int worldWidth, worldHeight;
     private boolean displayModel;
+    char[][] map;
 
     // ==========================================================================
     // ======================== CONSTRUCTOR =====================================
@@ -45,6 +46,7 @@ public class WorldView {
         f.setVisible(true);
     }
 
+
     // ============================================================================
     // ==================== MAIN OBJECT SIMULATION LOOP ===========================
     // ============================================================================
@@ -59,6 +61,7 @@ public class WorldView {
         ArrayList<AITuple> tuples= new ArrayList<AITuple>();
         ArrayList<AITuple> inputFacts = new ArrayList<AITuple>();
         String token, argument;
+        ArrayList<AITuple> recommendations = new ArrayList<AITuple>();
         Scanner in;
         int result;
 
@@ -97,17 +100,20 @@ public class WorldView {
                     //step 2
                     tuples = o.robot.ai.think(0, inputFacts);
                     //System.out.println(tuples);
-                } if (o.robot.aiType.equals("prometheus")) {
-                   // System.out.println("in World view: prometheus case");
-                    tuples = o.robot.prometheus.think(0, wm, o);
+                }
+                //THIS IS THE ONE BEING TESTED ON . ONLY USE THIS ONE.
+                if (o.robot.aiType.equals("prometheus")) {
+                    // System.out.println("in World view: prometheus case");
+                    recommendations = o.robot.prometheus.think(0, wm, o);
                 }
                 //else if (o.robot.aiType.equals("knn")) {}
 
-                /*
+/*
                 // Step 3: Move
                 // Change robot state in the model based on their thinking
 
-                for (AITuple tuple : tuples) {
+                for (String rec : recommendations) {
+
 
                     if (tuple.type == 'x') {
                         in = new Scanner(tuple.tag);
@@ -120,28 +126,39 @@ public class WorldView {
                         tuple.tag = token;
                     }
 
-                    if (tuple.tag.equals("#FORWARD"))         wm.forward(o, tuple.iValue);
-                    else if (tuple.tag.equals("#REVERSE"))    wm.reverse(o, tuple.iValue);
-                    else if (tuple.tag.equals("#TURN"))       wm.turn(o, tuple.iValue);
-                    else if (tuple.tag.equals("#INFRARED"))   wm.infrared(o);
-                    else if (tuple.tag.equals("#ULTRASOUND")) wm.ultrasound(o);
-                    else if (tuple.tag.equals("#TOUCH"))      wm.touch(o);
+
+                    System.out.println("this is the battery");
+                    System.out.println(wm.batteryLevel(o));
+                    if (rec.equals("#FORWARD [10]"))         wm.forward(o, 10);
+                    else if (rec.equals("#REVERSE"))    wm.reverse(o, 10);
+                    else if (rec.equals("#TURN [90]"))       wm.turn(o, 90);
+                    else if (rec.equals("#INFRARED"))  {System.out.println("sensoring"); wm.infrared(o);}
+                    else if (rec.equals("#ULTRASOUND")) {System.out.println("sensoring"); wm.ultrasound(o);}
+                    else if (rec.equals("#TOUCH"))    {System.out.println("sensoring"); wm.touch(o);}
+                    else if (rec.equals("#PLUG []") || rec.equals("#UNPLUG []"))       wm.plug_or_unplug(o);
+                    else if (rec.equals("#CHARGE []"))     wm.charge(o);
                     else System.out.println("No such cmd defined!");
                 }
 
-                 */
+
+ */
+
             }
 
-        }
 
-        //
-        // Step 4: Update the screen for the user
-        // Modify the view based on the new model
 
-        wm.setModelBackground(Color.gray);
-        c.repaint();
-        if (this.displayModel) wm.displayModel();
+
+                //
+                // Step 4: Update the screen for the user
+                // Modify the view based on the new model
+
+                wm.setModelBackground(Color.gray);
+                c.repaint();
+                if (this.displayModel) wm.displayModel();
+            }
     }
+
+
 
     // ==============================================================================
     // ============================ UPDATING THE SCREEN =============================

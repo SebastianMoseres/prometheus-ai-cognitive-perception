@@ -1,497 +1,573 @@
 package ObjectsAI;
 
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
+import java.awt.*;
+import java.io.File;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.TreeMap;
+import java.util.Iterator;
+import java.util.Scanner;
 
 public class Map {
-    private String initMap;
-    public char[][] map; // Robot Local Map
-    private int numRow, numCol; // Local Map Dimension
-    private int robot_row, robot_col; // Robot Coordinates
-    private double robot_dir;
+    int worldHeight;
+    int worldWidth;
+    int robot_width;
+    int robot_height;
+    char[][] worldArray;
+    char[][] staticmap;
+    char[][] evaluation_map;
+    ArrayList<MemorizedObject> objects;
+    char occupied_room;
 
-    private int prev_robot_row, prev_robot_col; //used for scoring (to do/undo moves when computing distances)
-    private double prev_robot_dir; //used for scoring (to do/undo moves when computing distances)
-    private char room_number; //room number of the room the robot R is currently in
-    private ArrayList<Integer> charging_station;
-    private ArrayList<Integer> nursing_station;
-
-
-
-    public Map(String Map) throws IOException {
-        sortInitMap(Map);
-        this.initMap = Map;
-        this.prev_robot_dir=-1;
-        this.prev_robot_col=-1;
-        this.prev_robot_row=-1;
-        this.room_number = '-'; /////
-        this.charging_station = new ArrayList<>();
-        this.nursing_station = new ArrayList<>();
-
-        //TODO: change input type to char[][] and re-write sortInitMap to take char[][] argument
-    }
-    public void convertToStringMap(char[][] matrixMap){
-        StringBuilder sb = new StringBuilder();
-
-        for (int i = 0; i < matrixMap.length; i++) {
-            sb.append(matrixMap[i]);
-            if (i < matrixMap.length - 1) {
-                sb.append(",");
-            }
-        }
-        this.initMap = sb.toString();
-    }
-    /*
-     * To load the map from memory into a matrix
-     */
-    public char[][] sortInitMap(String Map) {
-        int row = 400;
-        int col = 400;
-        String newMap = Map.replace(",", "");
-
-        this.map = new char[row][col];
-
-        int rowIndex = 0;
-        int colIndex = 0;
-        int mapIndex = 0;
-
-        while (rowIndex < row) {
-            colIndex = 0;
-            while (colIndex < col) {
-                this.map[rowIndex][colIndex] = newMap.charAt(mapIndex);
-                mapIndex++;
-                colIndex++;
-            }
-            rowIndex++;
-        }
-
-        this.numRow = row;
-        this.numCol = col;
-
-
-        return this.map;
-    }
-
-    /*
-     * To load the map from a txt file into the array.
-     */
-    public char[][] loadFromFile(String MapFile) throws IOException {
-        BufferedReader reader = null;
+    // Constructor to initialize the map
+    public Map() throws Exception {
         try {
-            reader = new BufferedReader(new FileReader(MapFile));
-            String line;
-            int row = 0;
-            int col = 0;
-            while ((line = reader.readLine()) != null) {
-                row++;
-                if (line.length() > col) {
-                    col = line.length();
-                }
-            }
-            this.map = new char[row][col];
-            //Filling up the array
-            reader.close();
-            reader = new BufferedReader(new FileReader(MapFile));
-            int rowIndex = 0;
-            while ((line = reader.readLine()) != null) {
-                for (int colIndex = 0; colIndex < line.length(); colIndex++) {
-                    this.map[rowIndex][colIndex] = line.charAt(colIndex);
-                }
-                rowIndex++;
-            }
-            this.numRow = this.map.length;
-            this.numCol = this.map[0].length;
-            return this.map;
-        } finally {
-            if (reader != null) {
-                reader.close();
-            }
+            AImemoryParser mem = new AImemoryParser("src/ObjectsAI/AImemory.txt");
+            this.worldHeight = mem.maxHeight;
+            this.worldWidth = mem.maxWidth;
+            this.objects = mem.objects;
+            char[][] filled_array = fillWorldArray(this.worldWidth, this.worldHeight);
+            this.worldArray = filled_array;
+            char[][] stat_array = clear(filled_array);
+            this.staticmap = stat_array;
+
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
+
     }
 
-    /*
-     * To display the 2D Map.
-     */
-    public void printMap( char[][] map) {
-        for (int i = 0; i < map.length; i++) {
-            for (int j = 0; j < map[i].length; j++) {
-                System.out.print(map[i][j] + " ");
-            }
-            System.out.println();
-        }
-    }
 
-    /*
-     * Clears the map of everything to bring it back to what a static map would look like.
-     */
-    public void clearMap() throws IOException {
-        sortInitMap(this.initMap);
-    }
-
-    /*
-     * Updates the map with new object detections.
-     */
-    public void updateMap(ArrayList<Double> o_rows, ArrayList<Double> o_cols, ArrayList<Double> h_rows, ArrayList<Double> h_cols){
-        for (int i=0; i<h_cols.size(); i++){
-            this.map[h_rows.get(i).intValue()][h_cols.get(i).intValue()]='H';
-        }
-        for (int i=0; i<o_cols.size(); i++){
-            this.map[o_rows.get(i).intValue()][o_cols.get(i).intValue()]='O';
-        }
-    }
-
-    /*
-     * Places the robot at a specific position.
-     */
-    public void setRobot(double robot_row, double robot_col, double dir){
-        if (robot_row <= 0 || robot_row >= this.numRow|| robot_col <= 0 || robot_col >= this.numCol){
-            //invalid coordinates
-            System.out.println("Local Map Update Error.");
-            System.out.println("Invalid Robot coordinates: robot row = " + robot_row + ", robot col = " + robot_col);
-        } else {
-            //case where the robot was previously inside the nursing, charging or destination room
-            if (this.room_number != '-' && this.map[(int)robot_row][(int)robot_col] != 'C'
-                    && this.map[(int)robot_row][(int)robot_col] != 'N' && this.map[(int)robot_row][(int)robot_col] != 'D') {
-                //this.map[this.robot_row][this.robot_col] = room_number; //assign room number on the map
-                this.room_number = '-';
-            }
-            //case where the robot is set to be in the destination room
-            if (this.map[(int)robot_row][(int)robot_col] == 'D') {
-                this.room_number = this.map[(int)robot_row][(int)robot_col];
-            }
-            //case where the robot is at the nursing station
-            if (this.map[(int)robot_row][(int)robot_col] == 'N') {
-                this.room_number = 'N';
-                if (this.nursing_station.isEmpty()) {
-                    this.nursing_station.add((int)robot_row);
-                    this.nursing_station.add((int)robot_col);
-                }
-            }
-            //case where the robot is at the charging station
-            if (this.map[(int)robot_row][(int)robot_col] == 'C') {
-                this.room_number = 'C';
-                if (this.charging_station.isEmpty()) {
-                    this.charging_station.add((int)robot_row);
-                    this.charging_station.add((int)robot_col);
-                }
-            }
-            this.robot_row = (int)robot_row;
-            this.robot_col = (int)robot_col;
-            this.map[this.robot_row][this.robot_col] = 'R';
-            this.robot_dir = dir;
-
-        }
-    }
-    public void setDestination(int xCoord, int yCoord){
-        //make sure no other destination
-        for (int i = 0; i < this.map.length; i++){
-            for (int j = 0; j < this.map[i].length; j++){
-                if (this.map[i][j] == 'D') {
-                    this.map[i][j] = '-';
-
-                }
+    // Function to fill a 2D array representing the world with object shapes
+    public char[][] fillWorldArray(int maxWidth, int maxHeight) {
+        // Initialize a 2D array with empty spaces
+        char[][] worldArray = new char[maxHeight][maxWidth];
+        for (int i = 0; i < maxHeight; i++) {
+            for (int j = 0; j < maxWidth; j++) {
+                worldArray[i][j] = ' ';  // Empty space
             }
         }
-        //set destination on map
-        this.map[xCoord][yCoord] = 'D';
-    }
-    public double distance(String command, char object) throws IOException {
-        int error_num = execute_command(command);
-        ///0.001: means it needs to get executed
-        if (error_num==0) {
-            //undoLastMove();
-            return 0.0001;
-        }
-        //9999: means the command is invalid, as seen by a return of 1 in execute command
-        if (error_num==1){
-            //undoLastMove();
-            return 9999;
-        }
-
-        double dist = -1;
-        //case 1: checking distance to N or C or room
-        if (object == 'C' || object == 'N' || object == 'D') {
-            if (object == 'D' && this.room_number!='-'){
-                if (this.room_number!=object){ //case where trying to enter the wrong room
-                    if (command.equals("#TURN(180)")){
-                    } else{
-                        undoLastMove();
-                        return 9999;
+        // Iterate over all objects in the world model and update the array
+        for (MemorizedObject wo : this.objects) {
+            if (wo.shape.equals("rect")) {
+                // Rectangular objects become 'X'
+                for (int i = wo.yCoord; i < wo.yCoord + wo.yEnd; i++) {
+                    for (int j = wo.xCoord; j < wo.xCoord + wo.xEnd; j++) {
+                        if (i < maxHeight && j < maxWidth) {
+                            worldArray[i][j] = 'X';  // Rectangular object
+                        }
                     }
-                } else {
-                    undoLastMove();
-                    return 0.0001;
                 }
-            }
-
-            ArrayList<Integer> coordinates = finding_object_coordinates(object);
-            int objectRow = coordinates.get(0);
-            int objectCol = coordinates.get(1);
-
-            if (objectRow == -1 || objectCol == -1) {
-                undoLastMove();
-                return 9999;
-            }
-            dist = Math.pow(Math.abs(robot_row - objectRow),2) + Math.pow(Math.abs(robot_col - objectCol),2);
-        }
-        //case 2: distance to a marker H or O
-        if (object == 'H' || object == 'O') {
-            if (error_num==1) {return 9999;}
-            int min_distance = 1000;
-            int current_distance = -1;
-
-            for (int i = 0; i < this.numRow; i++) {
-                for (int j = 0; j < this.numCol; j++){
-                    if (this.map[i][j] == 'H' || this.map[i][j] == 'O') {
-                        current_distance = Math.abs(robot_row - i) + Math.abs(robot_col - j);
-                        //return the minimal distance as to consider the worst case of proximity
-                        if (current_distance <= min_distance) {
-                            min_distance = current_distance;
+            } else if (wo.shape.equals("circle")) {
+                // Circular objects become 'O'
+                for (int i = wo.yCoord; i < wo.yCoord + wo.yEnd; i++) {
+                    for (int j = wo.xCoord; j < wo.xCoord + wo.xEnd; j++) {
+                        if (i < maxHeight && j < maxWidth) {
+                            worldArray[i][j] = 'O';  // Circular object
+                        }
+                    }
+                }
+            } else if (wo.shape.equals("chargeStation=") || wo.shape.equals("chargeStation")) {
+                // Charge stations become 'C'
+                if (wo.xCoord < maxWidth && wo.yCoord < maxHeight) {
+                    worldArray[wo.yCoord][wo.xCoord] = 'C';  // Charge station
+                }
+            } else if (wo.shape.equals("robot=")) {
+                // Robots become 'R'
+                this.robot_width= wo.xEnd;
+                this.robot_height = wo.yEnd;
+                for (int i = wo.yCoord; i < wo.yCoord + wo.yEnd; i++) {
+                    for (int j = wo.xCoord; j < wo.xCoord + wo.xEnd; j++) {
+                        if (i < maxHeight && j < maxWidth) {
+                            worldArray[i][j] = 'R';  // Robot
                         }
                     }
                 }
             }
-            if (min_distance != 1000) {
-                dist = min_distance;
-            } else {
-                dist = 9999;
-            }
-
         }
-        undoLastMove(); //undoing the last move since it is not an actual move performed by robot but a scoring attempt
-        return dist;
+
+        // Return the populated 2D array
+        return worldArray;
     }
 
-
-    // A Scoring Attempt - executes a given string command and then updates the markers
-    public int execute_command(String cmd) throws IOException {
-        // Removed updateMarkers()
-        /*
-        if (cmd.equals("#SAVE_STATE []")){
-            //this.turn_off(); ///// Unsure to should keep this or not
-            //exit(2);
-        }
-
-        if (cmd.equals("#CHARGE []")) {
-            this.battery+=10;
-            if (this.battery>100){this.battery=100;}
-            return 0;
-        }
-        if (cmd.equals("#PLUG []")) {this.plugged=true;updateMarkers(); return 0;}
-        if (cmd.equals("#UNPLUG []")) {this.plugged=false; updateMarkers();return 0;}
-        if (cmd.equals("#DELIVER []")) {this.delivery='-'; updateMarkers();return 0;}
-        if (cmd.equals("#TAKE_DELIVERY []")) {this.delivery='O';updateMarkers(); return 0;}
-         */
-
-        System.out.println("Scoring received command: " + cmd);
-
-        if (cmd.equals("#STEP []")) {
-            //this.battery-=1;
-            if (this.robot_dir == 0) {int err_code = move(0,this.robot_row,this.robot_col+1); return err_code;}
-            if (this.robot_dir == 1) {int err_code = move(1,this.robot_row-1,this.robot_col); return err_code;}
-            if (this.robot_dir == 2) {int err_code = move(2,this.robot_row,this.robot_col-1); return err_code;}
-            if (this.robot_dir == 3) {int err_code = move(3,this.robot_row+1,this.robot_col); return err_code;}
-        } if (cmd.equals("#STEP_RIGHT []")) { //north east step.
-            //this.battery-=1;
-            if (this.robot_dir == 0) {int err_code = move(0,this.robot_row+1,this.robot_col+1); return err_code;}
-            if (this.robot_dir == 1) {int err_code = move(1,this.robot_row-1,this.robot_col+1); return err_code;}
-            if (this.robot_dir == 2) {int err_code = move(2,this.robot_row-1,this.robot_col-1); return err_code;}
-            if (this.robot_dir == 3) {int err_code = move(3,this.robot_row+1,this.robot_col-1); return err_code;}
-        } if (cmd.equals("#STEP_LEFT []")) { //north west step.
-            //this.battery-=1;
-            if (this.robot_dir == 0) {int err_code = move(0,this.robot_row-1,this.robot_col+1); return err_code;}
-            if (this.robot_dir == 1) {int err_code = move(1,this.robot_row-1,this.robot_col-1); return err_code;}
-            if (this.robot_dir == 2) {int err_code = move(2,this.robot_row+1,this.robot_col-1); return err_code;}
-            if (this.robot_dir == 3) {int err_code = move(3,this.robot_row+1,this.robot_col+1); return err_code;}
-            //This turn_90 turns left
-        } if (cmd.equals("#TURN(270)")) {
-            //this.battery-=1;
-            if (this.robot_dir==0) {
-                int err_code = move(1,this.robot_row-1,this.robot_col);
-                //updateMarkers();
-                return err_code;
-
-            }if (this.robot_dir==1){
-                int err_code = move(2,this.robot_row,this.robot_col-1);
-                //updateMarkers();
-                return err_code;
-
-            } if (this.robot_dir==2){
-                int err_code = move(3,this.robot_row+1,this.robot_col);
-                //updateMarkers();
-                return err_code;
-
-            } if (this.robot_dir==3){
-                int err_code = move(0,this.robot_row,this.robot_col+1);
-                //updateMarkers();
-                return err_code;
-            }
-
-        } if (cmd.equals("#TURN(90)")){
-            if (this.robot_dir == 0) {
-                int err_code = move(3, this.robot_row + 1, this.robot_col);
-                //updateMarkers();
-                return err_code;
-            } else if (this.robot_dir == 1) {
-                int err_code = move(0, this.robot_row, this.robot_col + 1);
-                //updateMarkers();
-                return err_code;
-            } else if (this.robot_dir == 2) {
-                int err_code = move(1, this.robot_row - 1, this.robot_col);
-                //updateMarkers();
-                return err_code;
-            } else if (this.robot_dir == 3) {
-                int err_code = move(2, this.robot_row, this.robot_col - 1);
-                //updateMarkers();
-                return err_code;
+    public void setRobot(int x, int y, String dir) {
+        int i, j;
+        for(j=y; j<y+this.robot_height; j++) {
+            for(i=x; i<x+this.robot_width; i++) {
+                this.worldArray[i][j] = 'R';
             }
         }
-        if (cmd.equals("#TURN(180)")) {
-            //this.battery-=1;
-
-            if (this.robot_dir==0){
-                int err_code = move(2,this.robot_row,this.robot_col);
-                //updateMarkers();
-                return err_code;
-
-            } if (this.robot_dir==1){
-                int err_code = move(3,this.robot_row,this.robot_col);
-                //updateMarkers();
-                return err_code;
-            } if (this.robot_dir==2){
-                int err_code = move(0,this.robot_row,this.robot_col);
-                //updateMarkers();
-                return err_code;
-            }if (this.robot_dir==3){
-                int err_code = move(1,this.robot_row,this.robot_col);
-                //updateMarkers();
-                return err_code;
+        //updating the robot object itself with new info
+        MemorizedObject robot = null;
+        for (MemorizedObject obj : objects) {
+            if (obj.robot) {  // Robot has robot=true
+                robot = obj;
+                break;
             }
         }
-        //updateMarkers();
-        return 0;
-    }
 
-
-    //moves robot at new rows and columns and direction
-    public int move(int newDir, int newRow, int newCol) {
-        //invalid cases
-        if (newRow<=0 || newRow>=numRow || newCol<=0 || newCol>=numCol) return 1;
-        if (this.map[newRow][newCol]=='X' ||this.map[newRow][newCol]=='O' || this.map[newRow][newCol]=='H'){
-            return 1;
-        }
-
-        if (newDir!=this.robot_dir) {this.prev_robot_dir=this.robot_dir; this.robot_dir=newDir;}
-        //case where robot moving to a free place
-        if (this.map[newRow][newCol] == ' ' && room_number == '-' && !Character.isDigit(this.map[newRow][newCol]) ) {
-            prev_robot_row = robot_row;
-            prev_robot_col = robot_col;
-
-            robot_row = newRow;
-            robot_col = newCol;
-            this.map[newRow][newCol] = 'R';
-            this.map[prev_robot_row][prev_robot_col] = ' ';
-            //case where robot moving into  a room
-        } else if (Character.isDigit(this.map[newRow][newCol])) {
-            room_number = map[newRow][newCol];
-            this.map[newRow][newCol] = 'R';
-            prev_robot_row = robot_row;
-            prev_robot_col = robot_col;
-
-            robot_row = newRow;
-            robot_col = newCol;
-            this.map[prev_robot_row][prev_robot_col] = ' ';
-            //case where robot moving outside of a room
-        } else if (this.map[newRow][newCol] == ' ' && room_number != '-') {
-            prev_robot_row = robot_row;
-            prev_robot_col = robot_col;
-
-            robot_row = newRow;
-            robot_col = newCol;
-            this.map[newRow][newCol] = 'R';
-            this.map[prev_robot_row][prev_robot_col] = room_number;
-            room_number = '-';
-        }
-        return 2;
-    }
-
-
-    //cancels out the last move the robot made by bringing it back to its previous direction and position in the 2d map
-    public void undoLastMove() {
-        if (this.prev_robot_dir!=-1){ this.robot_dir=this.prev_robot_dir; this.prev_robot_dir=-1;}
-        //case where the robot had previously moved into a free space
-        if (prev_robot_row != -1 && prev_robot_col != -1 && room_number == '-' && !Character.isDigit(this.map[prev_robot_row][prev_robot_col])) {
-            this.map[robot_row][robot_col] = ' ';
-            this.map[prev_robot_row][prev_robot_col] = 'R';
-            robot_row = prev_robot_row;
-            robot_col = prev_robot_col;
-            prev_robot_row = -1;
-            prev_robot_col = -1;
-
-            //case where the robot had previously moved into a room
-        } else if (prev_robot_row != -1 && prev_robot_col != -1 && room_number != '-') {
-            this.map[robot_row][robot_col] = room_number;
-            this.map[prev_robot_row][prev_robot_col] = 'R';
-            room_number = '-';
-            robot_row = prev_robot_row;
-            robot_col = prev_robot_col;
-            prev_robot_row = -1;
-            prev_robot_col = -1;
-            //case where the robot had previously moved out of a room
-        } else if (prev_robot_row != -1 && prev_robot_col != -1 && Character.isDigit(this.map[prev_robot_row][prev_robot_col])) {
-            room_number = this.map[prev_robot_row][prev_robot_col];
-            this.map[prev_robot_row][prev_robot_col] = 'R';
-            this.map[robot_row][robot_col] = ' ';
-            robot_row = prev_robot_row;
-            robot_col = prev_robot_col;
-            prev_robot_row = -1;
-            prev_robot_col = -1;
+        if (robot != null) {
+            robot.xCoord = x;
+            robot.yCoord=y;
+            robot.direction=dir;
         }
     }
 
-    public void setMarkers(MARKERS markers){
-        // Set the makers on local map represented as integers
-        int charging_x = markers.getCharging().get(0);
-        int charging_y = markers.getCharging().get(1);
-        this.map[charging_x][charging_y] = 'C';
 
-        int nursing_x = markers.getNursing().get(0);
-        int nursing_y = markers.getNursing().get(1);
-        this.map[nursing_x][nursing_y] = 'N';
 
-        ArrayList<Integer> rooms_x = markers.getRooms_row();
-        ArrayList<Integer> rooms_y = markers.getRooms_col();
+    //modify so that it works according to tuple classifications, should
+    //also take them as input
+    public void updatemap(int robot_x, int robot_y, String direction, ArrayList<int[]> obstacles_coords) {
 
-        for (int i = 2; i < markers.getRooms_col().size(); i++){
-            this.map[rooms_x.get(i)][rooms_y.get(i)] = (char) i;
+        //First removing objects from list except for robot since not visible anymore
+        Iterator<MemorizedObject> iterator = this.objects.iterator();
+        while (iterator.hasNext()) {
+            MemorizedObject obj = iterator.next();
+            if (!obj.robot) {
+                iterator.remove(); // Remove the object unless robot
+            }
         }
 
-    }
+        //Second, making worldarray into static empty to fill it out later
+        this.worldArray = new char[worldHeight][worldWidth];
+        for (int i = 0; i < worldHeight; i++) {
+            for (int j = 0; j < worldWidth; j++) {
+                this.worldArray[i][j] = staticmap[i][j];  // Copy the state of worldArray to evaluation_map
+            }
+        }
 
-    //finds the coordinates of a specific object in map and returns them in an arraylist with row first and column second
-    public ArrayList<Integer> finding_object_coordinates(char object){
-        int objectRow = -1;
-        int objectCol = -1;
+        //Adding the robot position
+        setRobot(robot_x, robot_y, direction);
+        if (obstacles_coords != null && !obstacles_coords.isEmpty()) {
+            //Adding the obstacles that were detected
+            for (int[] obstacle : obstacles_coords) {
+                int x = obstacle[0];
+                int y = obstacle[1];
 
-        for (int row = 0; row < map.length; row++) {
-            for (int col = 0; col < map[row].length; col++) {
-                if (map[row][col] == object) {
-                    objectRow = row;
-                    objectCol = col;
-                    break;
+                //walls are memorized in static map, and obstacles are marked by O
+                if (x >= 0 && x < worldHeight && y >= 0 && y < worldWidth) {
+                    worldArray[x][y] = 'O';
                 }
             }
         }
 
-        ArrayList<Integer> coordinates= new ArrayList<>();
-        coordinates.add(objectRow);
-        coordinates.add(objectCol);
-        return coordinates;
+    }
+
+    public char[][] clear(char[][] map) {
+        // Create a new array of the same size as the original map
+        char[][] newMap = new char[map.length][map[0].length];
+
+        // Copy the content of the original map to the new map, clearing it as needed
+        for (int i = 0; i < map.length; i++) {
+            for (int j = 0; j < map[i].length; j++) {
+                // If the map element is not 'X', set it to a space (' ')
+                if (map[i][j] != 'X' && map[i][j] != 'C' && map[i][j] != 'N' ) {
+                    newMap[i][j] = ' ';
+                } else {
+                    newMap[i][j] = map[i][j]; // Preserve 'X' values
+                }
+            }
+        }
+        // Return the new map (cleared)
+        return newMap;
     }
 
 
+    public ArrayList<int[]> findPerpendicularRs(String direction) {
+        // Depending on the direction, we will start from different edges
+        int startX = -1, startY = -1;
+        ArrayList<int[]> perpendicularRs = new ArrayList<>();
+
+        // Scan based on direction
+        switch (direction) {
+            case "east":
+                // Start from the rightmost column (eastmost) and scan left
+                for (int j = worldWidth - 1; j >= 0; j--) {
+                    for (int i = 0; i < worldHeight; i++) {
+                        if (this.evaluation_map[i][j] == 'R') {
+                            startX = j;
+                            startY = i;
+                            break;
+                        }
+                    }
+                    if (startX != -1) break; // Break outer loop when first R is found
+                }
+                // After finding the first 'R', scan vertically (north-south) in the same column
+                if (startX != -1) {
+                    for (int i = 0; i < worldHeight; i++) {
+                        if (this.evaluation_map[i][startX] == 'R') {
+                            perpendicularRs.add(new int[]{i, startX});
+                        }
+                    }
+                }
+                break;
+
+            case "west":
+                // Start from the leftmost column and scan right
+                for (int j = 0; j < worldWidth; j++) {
+                    for (int i = 0; i < worldHeight; i++) {
+                        if (this.evaluation_map[i][j] == 'R') {
+                            startX = j;
+                            startY = i;
+                            break;
+                        }
+                    }
+                    if (startX != -1) break; // Break outer loop when first R is found
+                }
+                // After finding the first 'R', scan vertically (north-south) in the same column
+                if (startX != -1) {
+                    for (int i = 0; i < worldHeight; i++) {
+                        if (this.evaluation_map[i][startX] == 'R') {
+                            perpendicularRs.add(new int[]{i, startX});
+                        }
+                    }
+                }
+                break;
+
+            case "north":
+                // Start from the topmost row and scan downward (south)
+                for (int i = 0; i < worldHeight; i++) {
+                    for (int j = 0; j < worldWidth; j++) {
+                        if (this.evaluation_map[i][j] == 'R') {
+                            startX = j;
+                            startY = i;
+                            break;
+                        }
+                    }
+                    if (startY != -1) break; // Break outer loop when first R is found
+                }
+                // After finding the first 'R', scan horizontally (east-west) in the same row
+                if (startY != -1) {
+                    for (int j = 0; j < worldWidth; j++) {
+                        if (this.evaluation_map[startY][j] == 'R') {
+                            perpendicularRs.add(new int[]{startY, j});
+                        }
+                    }
+                }
+                break;
+
+            case "south":
+                // Start from the bottommost row and scan upward (north)
+                for (int i = worldHeight - 1; i >= 0; i--) {
+                    for (int j = 0; j < worldWidth; j++) {
+                        if (this.evaluation_map[i][j] == 'R') {
+                            startX = j;
+                            startY = i;
+                            break;
+                        }
+                    }
+                    if (startY != -1) break; // Break outer loop when first R is found
+                }
+                // After finding the first 'R', scan horizontally (east-west) in the same row
+                if (startY != -1) {
+                    for (int j = 0; j < worldWidth; j++) {
+                        if (this.evaluation_map[startY][j] == 'R') {
+                            perpendicularRs.add(new int[]{startY, j});
+                        }
+                    }
+                }
+                break;
+
+            default:
+                System.out.println("Invalid direction. Use 'east', 'west', 'north', or 'south'.");
+                return null;
+        }
+
+        return perpendicularRs; // Return the ArrayList of coordinates
+    }
+
+    // Helper function to calculate Manhattan distance between two points
+    public int calculateDistance(int[] point1, int[] point2) {
+        return Math.abs(point1[0] - point2[0]) + Math.abs(point1[1] - point2[1]);
+    }
+
+    // Function to find the closest targetChar to a list of perpendicular Rs
+    public int findClosestTargetCharacter(ArrayList<int[]> perpendicularRs, char targetChar) {
+        int[] closestCoords = null;
+        int minDistance = 9999999;
+
+        // Iterate through the list of perpendicular Rs
+        for (int[] perpendicularR : perpendicularRs) {
+            // For each perpendicular R, search for the closest targetChar in the worldArray
+            for (int i = 0; i < worldHeight; i++) {
+                for (int j = 0; j < worldWidth; j++) {
+                    if (this.evaluation_map[i][j] == targetChar) {
+                        // Calculate the distance between the perpendicular R and the target character
+                        int distance = calculateDistance(perpendicularR, new int[]{i, j});
+                        // If the distance is smaller than the current minDistance, update
+                        if (distance < minDistance) {
+                            minDistance = distance;
+                            closestCoords = new int[]{i, j};
+                        }
+                    }
+                }
+            }
+        }
+
+
+        return minDistance;
+    }
+
+    // Function to move all Rs by a given x and y displacement with checks
+    public int moveAllRs(int xDisplacement, int yDisplacement) {
+        int return_val = 1;
+
+        /*
+        // Initialize evaluation_map as a copy of worldArray
+        this.evaluation_map = new char[worldHeight][worldWidth];
+        for (int i = 0; i < worldHeight; i++) {
+            for (int j = 0; j < worldWidth; j++) {
+                this.evaluation_map[i][j] = worldArray[i][j];  // Copy the state of worldArray to evaluation_map
+            }
+        }
+
+         */
+
+        // Step 1: Collect coordinates of all 'R' positions
+        ArrayList<int[]> rCoordinates = new ArrayList<>();
+        for (int i = 0; i < worldHeight; i++) {
+            for (int j = 0; j < worldWidth; j++) {
+                if (this.evaluation_map[i][j] == 'R') {
+                    rCoordinates.add(new int[]{i, j});
+                }
+            }
+        }
+
+        // Step 3: Add displacement to each coordinate and check target positions
+        ArrayList<int[]> newRCoordinates = new ArrayList<>();
+        for (int[] coords : rCoordinates) {
+            int oldY = coords[1];
+            int oldX = coords[0];
+            int newY = oldY + yDisplacement;
+            int newX = oldX + xDisplacement;
+
+            // Ensure new coordinates are within bounds of the world array
+            if (newX >= 0 && newX < worldHeight && newY >= 0 && newY < worldWidth) {
+                // Check the target position in worldArray
+                char target = this.evaluation_map[newX][newY];
+
+                if (target == ' ' || target == 'R') {
+                    // Empty space or another 'R', move 'R' here
+                    newRCoordinates.add(new int[]{newX, newY});
+                } else if (target == 'D') {
+                    // Position contains 'D', move 'R' here
+                    newRCoordinates.add(new int[]{newX, newY});
+                    return_val = 2;  // Return 2 for successful movement to 'D'
+                } else {
+                    // Invalid position (any character other than ' ', 'R', or 'D')
+                    return 0;  // Return 0 if invalid position
+                }
+            } else {
+                // New coordinates out of bounds, return 0
+                return 0;
+            }
+        }
+
+        // Step 2: Remove 'R' characters from the map by setting their positions to ' '
+        for (int[] coords : rCoordinates) {
+            int x = coords[0];  // Column index (x-coordinate)
+            int y = coords[1];  // Row index (y-coordinate)
+            this.evaluation_map[x][y] = ' ';  // Set the position to empty space
+        }
+
+        // Step 4: Place 'R' at the new coordinates
+        for (int[] newCoords : newRCoordinates) {
+            int newY = newCoords[1];
+            int newX = newCoords[0];
+            this.evaluation_map[newX][newY] = 'R';  // Place 'R' at the new position
+        }
+
+        return return_val;  // Successfully moved all Rs
+    }
+
+    public String turn(String current_direction, int degrees) throws Exception {
+        int absoluteDegree = 0; // measured from true North
+        if (degrees % 90 != 0) throw new Exception("TURN: degrees not a multiple of 90 - " + degrees);
+        // Compute the new position from absolute north
+        if (current_direction.equals("north")) {
+            absoluteDegree = degrees % 360;
+        } else if (current_direction.equals("south")) {
+            absoluteDegree = (180 + degrees) % 360;
+        } else if (current_direction.equals("east")) {
+            absoluteDegree = (90 + degrees) % 360;
+        } else if (current_direction.equals("west")) {
+            absoluteDegree = (270 + degrees) % 360;
+        } else throw new Exception("TURN: direction wrong ");
+
+        // Adjust the robot's relative position from absolute position
+        switch (absoluteDegree) {
+            case 0:
+                return "north";
+
+            case 90:
+                return "east";
+
+            case 180:
+                return "south";
+            case 270:
+                return "west";
+            default:
+                throw new Exception("TURN: absoluteDegrees not a multiple of 90 - " + absoluteDegree);
+        }
+    }
+
+    public static int parse_move(String command) {
+        // Trim any leading or trailing whitespace
+        command = command.trim();
+        // Check if the command matches #TURN, #FORWARD, or #REVERSE with value in square brackets
+        if (command.startsWith("#TURN") && command.contains("[")) {
+            // Extract the value inside the square brackets
+            String value = command.substring(command.indexOf("[") + 1, command.indexOf("]"));
+            try {
+                // Return the parsed integer value
+                return Integer.parseInt(value);
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid number format for TURN command.");
+                return -1; // Return -1 for invalid number format
+            }
+        } else if (command.startsWith("#FORWARD") && command.contains("[")) {
+            // Extract the value inside the square brackets
+            String value = command.substring(command.indexOf("[") + 1, command.indexOf("]"));
+            try {
+                // Return the parsed integer value
+                return Integer.parseInt(value);
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid number format for FORWARD command.");
+                return -1; // Return -1 for invalid number format
+            }
+        } else if (command.startsWith("#REVERSE") && command.contains("[")) {
+            // Extract the value inside the square brackets
+            String value = command.substring(command.indexOf("[") + 1, command.indexOf("]"));
+            try {
+                // Return the parsed integer value
+                return Integer.parseInt(value);
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid number format for REVERSE command.");
+                return -1; // Return -1 for invalid number format
+            }
+        } else {
+            System.out.println("Unknown or invalid command: " + command);
+            return -1; // Return -1 for unknown command
+        }
+    }
+
+    public int execute_move(String command) throws Exception {
+
+        // Initialize evaluation_map as a copy of worldArray
+        this.evaluation_map = new char[worldHeight][worldWidth];
+        for (int i = 0; i < worldHeight; i++) {
+            for (int j = 0; j < worldWidth; j++) {
+                this.evaluation_map[i][j] = worldArray[i][j];  // Copy the state of worldArray to evaluation_map
+            }
+        }
+
+        if (command.startsWith("#TURN")) {
+            int turn_index = parse_move(command);
+            String current_direction = find_robot_direction();
+            String new_direction = turn(current_direction, turn_index);
+            return 1;
+
+        } else if (command.startsWith("#FORWARD")) {
+            int new_x = 0;
+            int new_y = 0;
+            int advance_index = parse_move(command);
+            String current_direction = find_robot_direction();
+            switch (current_direction) {
+                case "north":
+                    new_x = 0;
+                    new_y = -(advance_index);
+                    break;
+                case "south":
+                    new_x = 0;
+                    new_y = advance_index;
+                    break;
+                case "east":
+                    new_x = advance_index;
+                    new_y = 0;
+                    break;
+                case "west":
+                    new_x = -(advance_index);
+                    new_y = 0;
+                    break;
+            }
+            int result = moveAllRs(new_x, new_y);
+            return result;
+        } else if (command.startsWith("#REVERSE")) {
+            int new_x = 0;
+            int new_y = 0;
+            int reverse_index = parse_move(command);
+            String current_direction = find_robot_direction();
+            switch (current_direction) {
+                case "north":
+                    new_x = 0;
+                    new_y = reverse_index;
+                    break;
+                case "south":
+                    new_x = 0;
+                    new_y = -(reverse_index);
+                    break;
+                case "east":
+                    new_x = -(reverse_index);
+                    new_y = 0;
+                    break;
+                case "west":
+                    new_x = reverse_index;
+                    new_y = 0;
+                    break;
+            }
+            int result = moveAllRs(new_x, new_y);
+            return result;
+
+        }
+        return 1;
+    }
+
+    public int distance_to_char_after_move(String command, char obj) throws Exception {
+        //TODO: err_code 2 means entering room, use when implementing tasks
+        int err_code = execute_move(command);
+        String direction = find_robot_direction();
+        //this means the move is out of bounds or something
+        if (err_code == 0) return -1; //negative value means error
+        if (command.startsWith("#TURN")) {
+            int turn_index = parse_move(command);
+            String current_direction = find_robot_direction();
+            direction = turn(current_direction, turn_index);
+        }
+        ArrayList<int[]> R_for_distance = findPerpendicularRs(direction);
+        int distance = findClosestTargetCharacter(R_for_distance, obj);
+        //distance of 9999999 means object not found
+        return distance;
+    }
+
+    public String find_robot_direction() {
+        MemorizedObject robot = null;
+        for (MemorizedObject obj : objects) {
+            if (obj.robot) {  // Robot has robot=true
+                robot = obj;
+                break;
+            }
+        }
+
+        if (robot == null) {
+            System.out.println("No robot found in the world.");
+            return null;
+        }
+
+        // Determine the direction of the robot
+        String direction = robot.direction;  // 'east', 'west', 'north', 'south'
+        return direction;
+    }
+
+
+    // Function to print the 2D array for visualization
+    public void printmap(char[][] map) {
+        for (int i = 0; i < map.length; i++) {
+            for (int j = 0; j < map[i].length; j++) {
+                System.out.print(map[i][j]);
+            }
+            System.out.println();
+        }
+    }
 }
+
+
+
+

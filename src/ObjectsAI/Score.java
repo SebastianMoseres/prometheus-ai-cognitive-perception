@@ -15,7 +15,7 @@ public class Score {
     public ArrayList<Score> allScores; //all scores in the knn
     public String main_operation;
     public ArrayList<String> add_terms;
-    private Map localmap;
+    private oldMap localmap;
 
     public Score(String name, String correspondingFormula) throws Exception {
         this.allGoals = new ArrayList<>();
@@ -32,31 +32,7 @@ public class Score {
     }
 
 
-    //computes the score of a string command given as input, given a certain room_number char and location char.
-    public double compute(ArrayList<String> all_commands, String command, int xCoord, int yCoord, char location) throws IOException {
-        //can't perform any scoring if no local map
-        if (this.localmap==null) return -1;
-        //case where need to check the distance to a given room_number
-        if (this.main_operation.equals("DIST") && xCoord != -1 && yCoord != -1 && this.correspondingFormula.equals("DIST(<ROOM>)")) {
-            this.localmap.setDestination(xCoord, yCoord);
-            return localmap.distance(command, 'D');
-            //case where need to check the distance to an object (find the minimal since this is the worst case safety wise)
-        } else if (this.main_operation.equals("DIST")  && this.correspondingFormula.equals("DIST(<OBJECT>")){
-            double distance_1 = localmap.distance(command, 'O');
-            double distance_2 = localmap.distance(command, 'H');
-            double min = Math.min(distance_1, distance_2);
-            return min;
-            //case where need to check the distance to a location (either C or N)
-        } else if (this.correspondingFormula.equals("DIST(<LOCATION>)")) {
-            return localmap.distance(command, location);
-        } else if (this.correspondingFormula.equals("DIST(C)")) {
-            return localmap.distance(command, 'C');
-        } else if (this.correspondingFormula.equals("DIST(N)")) {
-            return localmap.distance(command, 'N');
-        }
-        return -1;
 
-    }
 
     //helpers and setters-----------------------------------------------------------------------------
 
@@ -79,9 +55,6 @@ public class Score {
         }
 
         return result;
-    }
-    public void set_map(Map map){
-        this.localmap=map;
     }
 
     @Override

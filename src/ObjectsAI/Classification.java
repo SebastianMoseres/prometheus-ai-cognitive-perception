@@ -202,8 +202,8 @@ public class Classification {
             }
         }
 
-        if (!mvmt_classifications.contains("TOUCHING(OBSTACLE)")) {
-            mvmt_classifications.add("!TOUCHING(OBSTACLE)");
+        if (!mvmt_classifications.contains("$TOUCHING(OBSTACLE)")) {
+            mvmt_classifications.add("$!TOUCHING(OBSTACLE)");
         }
 
         if (this.sensed_object_dist < 100) {
@@ -224,6 +224,7 @@ public class Classification {
                     break;
             }
         }
+
         switch (this.direction) {
             case 0:
                 mvmt_classifications.add("DIR(EAST)");
@@ -257,6 +258,7 @@ public class Classification {
             state_classifications.add("$!BATTERY(FULL)");
             state_classifications.add("BATTERY");
         }
+        state_classifications.add("BATTERY(" + String.valueOf((int) this.battery) + ")");
 
         if (this.plugged == true) {
             state_classifications.add("$PLUGGED");

@@ -12,7 +12,6 @@ public class Robot {
     // Parameters for ModelView
     String displayType;
     int startX, startY, endX, endY;
-    int CoordX, CoordY;
     private boolean painted;
     private boolean turned_on = true;
 
@@ -33,7 +32,7 @@ public class Robot {
 
     // Methods
 
-    Robot(String aiType, String knowledgeBaseFilename, int Xcoord, int Ycoord) throws Exception {
+    Robot(String aiType, String knowledgeBaseFilename) throws Exception {
         this.displayType = "n/a";
         this.startX = 0;
         this.startY = 0;
@@ -41,8 +40,7 @@ public class Robot {
         this.endY = 0;
         this.painted = false;
         this.aiType = aiType;
-        this.CoordX = Xcoord;
-        this.CoordY = Ycoord;
+
 
         if (aiType.equals("sometimesRandom")) {
             //System.out.println("in Robot constructor: sometimesRandom");
@@ -359,13 +357,6 @@ public class Robot {
     public ArrayList<String> getDelivery_list() {
         return delivery_list;
     }
-
-    public int getXCoord() {return this.CoordX;}
-    public int getYCoord() {return this.CoordY;}
-
-    public void setXCoord(int newX) {this.CoordX = newX;}
-    public void setYCoord(int newY) {this.CoordY = newY;}
-
 
 
 

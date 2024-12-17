@@ -87,6 +87,7 @@ public class WorldModel {
         return false;
     }
 
+    /*
     public void fillOval(Color aColor, int x, int y, int width, int height) {
         double PI = 3.1415926535;
         double angle, r=(double) width; // this is a circle implementation!!;
@@ -110,6 +111,46 @@ public class WorldModel {
         }
     }
 
+     */
+
+    public void fillOval(Color aColor, int x, int y, int width, int height) {
+        double PI = 3.1415926535;
+        double angle, r = (double) width; // this is a circle implementation!!
+        int x1 = 0, y1 = 0;
+
+        // circle
+        for (angle = 0; angle < 360; angle += 0.1) {
+            x1 = (int) (r * cos(angle * PI / 180));
+            y1 = (int) (r * sin(angle * PI / 180));
+
+            // Ensure we don't go out of bounds
+            if (x + x1 >= 0 && x + x1 < model.length && y + y1 >= 0 && y + y1 < model[0].length) {
+                model[x + x1][y + y1] = aColor;
+            }
+        }
+
+        // fill (downward)
+        for (y1 = y; y1 < y + height && y1 < model[0].length; y1++) {
+            for (x1 = x; x1 < model.length && !isColorEqual(model[x1][y1], aColor); x1++) {
+                model[x1][y1] = aColor;
+            }
+            for (x1 = x - 1; x1 >= 0 && !isColorEqual(model[x1][y1], aColor); x1--) {
+                model[x1][y1] = aColor;
+            }
+        }
+
+        // fill (upward)
+        for (y1 = y - 1; y1 > y - height && y1 >= 0; y1--) {
+            for (x1 = x; x1 < model.length && !isColorEqual(model[x1][y1], aColor); x1++) {
+                model[x1][y1] = aColor;
+            }
+            for (x1 = x - 1; x1 >= 0 && !isColorEqual(model[x1][y1], aColor); x1--) {
+                model[x1][y1] = aColor;
+            }
+        }
+    }
+
+
     public void fillRect(Color aColor, int xCoord, int yCoord, int width, int height) {
         int i, j;
         for(j=yCoord; j<yCoord+height; j++) {
@@ -128,7 +169,6 @@ public class WorldModel {
     //
     // Actuator methods ****************************************************
     //
-// TODO: Future - Add battery power usage to actuators & sensors
 // TODO: Future - Add noise to actuators and sensors (especially sensors)
 
     public void forward(WorldObject o, int distance) throws Exception {
@@ -169,6 +209,8 @@ public class WorldModel {
             if (isColorEqual(this.model[xNext+xBoundBox][yNext+yBoundBox],this.background)) {
                 o.xCoord = xNext;
                 o.yCoord = yNext;
+                int current_battery = batteryLevel(o);
+                setrobotbattery(o, current_battery-1);
             }
         }
 
@@ -212,6 +254,8 @@ public class WorldModel {
             if (isColorEqual(this.model[xNext+xBoundBox][yNext+yBoundBox],this.background)) {
                 o.xCoord = xNext;
                 o.yCoord = yNext;
+                int current_battery = batteryLevel(o);
+                setrobotbattery(o, current_battery-1);
             }
         }
 
@@ -226,6 +270,7 @@ public class WorldModel {
     // other words: 0, 90, 180, 270, and 360 (which is the same as 0).
     public void turn(WorldObject o, int degrees) throws Exception {
         int absoluteDegree = 0; // measured from true North
+        int current_battery = batteryLevel(o);
 
         if (degrees % 90 != 0) throw new Exception("TURN: degrees not a multiple of 90 - "+degrees);
 
@@ -246,45 +291,76 @@ public class WorldModel {
         switch(absoluteDegree) {
             case 0:
                 o.direction = "north";
+                setrobotbattery(o, current_battery-1);
                 break;
             case 90:
                 o.direction = "east";
+                setrobotbattery(o, current_battery-1);
                 break;
             case 180:
                 o.direction = "south";
+                setrobotbattery(o, current_battery-1);
                 break;
             case 270:
                 o.direction = "west";
+                setrobotbattery(o, current_battery-1);
                 break;
             default:
                 throw new Exception("TURN: absoluteDegrees not a multiple of 90 - "+absoluteDegree);
         }
     }
 
+    public void charge(WorldObject o){
+        int current_battery = batteryLevel(o);
+        setrobotbattery(o, current_battery + 10);
+
+    }
+
+    public void plug_or_unplug(WorldObject o){
+        boolean plugged = pluggedState(o);
+        if (plugged == true) {
+            setrobotplugged(o,false);
+        } else {
+            setrobotplugged(o,true);
+        }
+
+    }
+
     //
     // Sensor Methods *****************************************************
     //
 
-    // TODO: Future - Add battery-level, picture, depth-array
     // Note: infrared and ultrasound are similar except for parameters & noise coefficients
 
     public int infrared(WorldObject o) {
+        int current_battery = batteryLevel(o);
+        setrobotbattery(o, current_battery-1);
         return o.robot.infraredSensor(this, o);
     }
 
     public String camera(WorldObject o) {
+        int current_battery = batteryLevel(o);
+        setrobotbattery(o, current_battery-1);
         return o.robot.camera(this, o);
     }
 
     public int ultrasound(WorldObject o) {
+        int current_battery = batteryLevel(o);
+        setrobotbattery(o, current_battery-1);
         return o.robot.ultrasoundSensor(this, o);
     }
 
     public int touch(WorldObject o) {
+        int current_battery = batteryLevel(o);
+        setrobotbattery(o, current_battery-1);
         return o.robot.touchSensor(this, o);
     }
 
-    public int chargeStation(WorldObject o){ return o.robot.chargeStationSensor(this,o);}
+    public int chargeStation(WorldObject o){
+        int current_battery = batteryLevel(o);
+        setrobotbattery(o, current_battery-1);
+        return o.robot.chargeStationSensor(this,o);
+    }
 
     public int batteryLevel(WorldObject o) { return o.robot.getbatteryLevel(); }
 
@@ -292,14 +368,17 @@ public class WorldModel {
 
     public boolean OnorOff(WorldObject o){return o.robot.getOnorOff(); }
 
-    public int robotXCoord(WorldObject o) {return o.robot.getXCoord();}
-    public int robotYCoord(WorldObject o) {return o.robot.getYCoord();}
+    //public int robotXCoord(WorldObject o) {return o.robot.getXCoord();}
+    public int XCoord(WorldObject o) {return o.xCoord;}
+    public int YCoord(WorldObject o) {return o.yCoord;}
+
+    //public int robotYCoord(WorldObject o) {return o.robot.getYCoord();}
 
     public ArrayList<String> Delivery_list(WorldObject o) {return o.robot.getDelivery_list(); }
     public String Orientation(WorldObject o) {return o.direction;}
     public void setrobotplugged(WorldObject o, boolean plugged_state) {o.robot.setpluggledState(plugged_state);}
     public void setrobotbattery(WorldObject o, int battery) {o.robot.setbatteryLevel(battery);}
-    public void setrobotX(WorldObject o, int XCoord) {o.robot.setXCoord(XCoord);}
-    public void setrobotY(WorldObject o, int YCoord) {o.robot.setYCoord(YCoord);}
+    //public void setrobotX(WorldObject o, int XCoord) {o.robot.setXCoord(XCoord);}
+    //public void setrobotY(WorldObject o, int YCoord) {o.robot.setYCoord(YCoord);}
 
 }

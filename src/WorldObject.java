@@ -38,7 +38,7 @@ public class WorldObject {
         this.yEnd      = yEnd;
         this.direction = direction;
 
-        if (shape.equals("robot=")) this.robot = new Robot(aiType, knowledgeBaseFilename,x,y);
+        if (shape.equals("robot=")) this.robot = new Robot(aiType, knowledgeBaseFilename);
         else this.robot = null;
     }
 }

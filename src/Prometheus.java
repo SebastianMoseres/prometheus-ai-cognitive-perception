@@ -7,7 +7,6 @@ import KnowledgeNetworks.KNN;
 import ObjectsAI.Classification;
 import ObjectsAI.Goal;
 
-import java.awt.*;
 import java.util.ArrayList;
 
 import static java.lang.System.exit;
@@ -70,12 +69,11 @@ public class Prometheus {
         this.meta = null; //new META(goals, this.knn.getKnn_map());
     }
 
-    // The think() method - the main prometheus pipeline
-    public ArrayList<AITuple> think(int depth, WorldModel worldModel, WorldObject worldObject) throws Exception {
 
+    // The think() method - the main prometheus pipeline
+    public AITuple think(int depth, WorldModel worldModel, WorldObject worldObject) throws Exception {
         System.out.println("================================= Iteration" + count + " ===============================================");
         count++;
-
         ArrayList<AITuple> tuples = new ArrayList<>();
         ArrayList<AITuple> ai_tuples = new ArrayList<>();
         ArrayList<Rule> rules;
@@ -132,9 +130,11 @@ public class Prometheus {
             tuples.add(new AITuple("robotinfo", "TURNEDON", "false"));
         }
 
-        int XCoord = wm.robotXCoord(this.o);
+        //int XCoord = wm.robotXCoord(this.o);
+        int XCoord = wm.XCoord(this.o);
         tuples.add(new AITuple("robotinfo","XCOORD", XCoord));
-        int YCoord = wm.robotYCoord(this.o);
+        //int YCoord = wm.robotYCoord(this.o);
+        int YCoord = wm.YCoord(this.o);
         tuples.add(new AITuple("robotinfo","YCOORD", YCoord));
 
 
@@ -146,55 +146,40 @@ public class Prometheus {
         //happen in META, and not here I think???
 
         if (this.starting == 0){
-            this.starting = 1;
             this.classification = new Classification(tuples);
+            ArrayList<Goal> goals = this.knn.think("$NIL");
+            this.meta = new META(goals);
+            this.starting =1;
             //tuples.add(this.classification.addInitialInfo(tuples, "src/ObjectsAI/AIconfig.txt"));
         }
-
-
 
         // Step 2: Call the neural networks to classify the sensor data
         // (the initial interpretation)
         //tuples = this.nn.think(depth, tuples);
         ai_tuples = this.classification.functions(tuples);
-
         //temporary, just to check if tuples printing correctly
         System.out.println(ai_tuples);
-
-
 
 
         // Step 3: Call the knowledge nodes to activate related information
         // (given the initial interpretation, select appropriate learned behaviors)
         rules = this.knn.think(depth, ai_tuples);
-        System.out.println("these are KNN RULES");
-        System.out.println(rules);
-        //System.out.println("here are the rules: " + rules);
-
-
-
+        //System.out.println("should print goals");
+        //System.out.println(this.knn.think("$NIL"));
+        //System.out.println("these are KNN RULES");
+        //System.out.println(rules);
 
         // Step 4: Call the expert system to produce a recommendation list of moves
         facts = this.es.parseAITuple(ai_tuples);
-        System.out.println("this is ES Parsing");
         recommendations = this.es.think(facts, rules);
-        System.out.println("here are the recommendations:" + recommendations);
-        /*
-
-        // Step 5: Call the meta modeller for the final move
-        // (models the recommendations and selects the best move)
-        ArrayList<AITuple> best_cmd = new ArrayList<>();
-        best_cmd.add(this.meta.think(depth, tuples, facts, recommendations));
-        //System.out.println(this.meta.getActive_goal());
-        //System.out.println("best cmd is:" + best_cmd);
-        // Step 6: Return the result to be executed by the motors
+        //System.out.println("here are the recommendations:" + recommendations);
 
 
-        return best_cmd;
+        // Step 5: Call the meta for the final move
+        AITuple final_cmd = this.meta.think(ai_tuples,recommendations);
+        //TODO: Handle whats returned in WorldView and test the AI
 
 
-         */
-
-        return null; //temporary, just checking if it can classify correctly
+        return final_cmd;
     }
 }

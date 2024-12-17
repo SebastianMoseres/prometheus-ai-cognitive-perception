@@ -1,645 +1,300 @@
 package MetaModeller;
 
-import BasicAI.AIProcedure;
 import BasicAI.AITuple;
-
-import java.io.IOException;
+import ObjectsAI.Goal;
+import ObjectsAI.Map;
 import java.util.ArrayList;
-import ObjectsAI.*;
+import java.util.Collections;
+import java.util.Comparator;
 
 public class META {
-    private ArrayList<String> facts;
-    private ArrayList<String> recommendations;
-    private ArrayList<Goal> goals;
-    private ArrayList<Double> h_rows;
-    private ArrayList<Double> h_cols;
-    private ArrayList<Double> o_rows;
-    private ArrayList<Double> o_cols;
-    private Map localMap;
-    private double dir;
-    private double robot_row;
-    private double robot_col;
-    private double battery;
-    private boolean plugged; //true if robot plugged, false otherwise
-    private char delivery; //object to deliver (either 'O' or '-' if no object to deliver)
-    private int destination_x; //place to deliver to
-    private int destination_y;
-    private boolean turned_on; //false if robot turning off
-    private boolean task_to_do; // true if the robot is currently engaged in a task
-    private Goal active_goal; //goal the robot is currently pursuing
-    private ArrayList<Double> current_scores; //scores for current cmnds based on the active goal.(same index mapping as command)
-    private char current_room; //room where the robot is
+    Map map;
+    ArrayList<Goal> all_goals;
+    Goal active_goal;
+    boolean plugged;
+    int battery;
+    int current_closest_obstacle;
+    Goal interrupted_goal;
 
-    //private boolean current_emergency; //true if the current delivery is an emergency
-    //private boolean emergency_queue_empty; //true if the emergency queue is empty
-    //private boolean regular_queue_empty; //true if the regular queue and priority queue are empty
-
-    META(ArrayList<Goal> goals, Map initMap) {
-        this.facts = new ArrayList<String>();
-        this.recommendations = new ArrayList<String>();
-        this.goals = goals;
-        this.localMap = initMap;
-        this.active_goal = null;
+    public META(ArrayList<Goal> goals) throws Exception {
+        this.all_goals=goals;
+        this.map = new Map();
+        this.current_closest_obstacle = -1; //will be set to a value if obstacle visible
+        this.interrupted_goal=null;
+        //TODO: INITIALIZE WITH A GOAL
+        this.active_goal = goal_finder("#GOAL(DELIVER)");
     }
-    public AITuple think(int depth, ArrayList<AITuple> inputData, ArrayList<String> facts, ArrayList<String> recommendations) throws Exception {
-        this.facts.clear();
-        this.recommendations.clear();
-        this.facts                  = facts;
-        this.recommendations        = recommendations;
-        modeler(facts);
 
-        //updating the local Map in every goal for accurate scoring
-        for (Goal goal:this.goals){
-            goal.set_map(this.localMap);
-        }
-        //if no active goal because robot just started, need to get a goal
-        if (this.active_goal==null) {
-            for (Goal goal : this.goals) {
-                if (goal.getname().equals("#GOAL(GET_TO_NURSE)") && this.delivery == '-' && this.battery > 21)
-                    this.active_goal = goal;
-                if (goal.getname().equals("#GOAL(GET_TO_CHARGER)") && this.battery <= 21) this.active_goal = goal;
-                if (goal.getname().equals("#GOAL(DELIVER)") && this.battery > 21 && this.delivery == 'O')
-                    this.active_goal = goal;
+    public void modeler(ArrayList<AITuple> classifications) {
+        String robot_direction = null;
+        int robot_x=-1;
+        int robot_y=-1;
+        this.current_closest_obstacle=-1;
+        ArrayList<int[]> all_obstacles = new ArrayList<>();
+
+        // Iterate over the classifications
+        for (AITuple cur_tuple : classifications) {
+            String fact = cur_tuple.tag;
+
+            // Case 1: DIR(NORTH), DIR(SOUTH), etc.
+            if (fact.startsWith("DIR(") && fact.endsWith(")")) {
+                robot_direction = fact.substring(4, fact.length() - 1).toLowerCase();  // Get content inside DIR and make it lowercase
+            }
+
+            // Case 2: BATTERY(some integer)
+            else if (fact.startsWith("BATTERY(") && fact.endsWith(")")) {
+                String batteryValue = fact.substring(8, fact.length() - 1);  // Get the content inside BATTERY and strip the parentheses
+                this.battery = Integer.parseInt(batteryValue);  // Convert to an integer
+            }
+
+            // Case 3: $PLUGGED or $!PLUGGED
+            else if (fact.equals("$PLUGGED")) {
+                this.plugged = true;  // Set plugged to true
+            }
+            else if (fact.equals("$!PLUGGED")) {
+                this.plugged = false;  // Set plugged to false
+
+            }
+
+            // Case 4: ROBOTCOORD(X,Y)
+            else if (fact.startsWith("ROBOTCOORD(") && fact.endsWith(")")) {
+                String coordinates = fact.substring(11, fact.length() - 1);  // Get content inside ROBOTCOORD
+                String[] coords = coordinates.split(",");  // Split by comma
+                robot_x = Integer.parseInt(coords[0].trim());  // Convert X to int
+                robot_y = Integer.parseInt(coords[1].trim());  // Convert Y to int
+
+            }
+
+            // Case 5: OBSTACLECOORD(X,Y)
+            else if (fact.startsWith("OBSTACLECOORD(") && fact.endsWith(")")) {
+                String coordinates = fact.substring(14, fact.length() - 1);  // Get content inside OBSTACLECOORD
+                String[] coords = coordinates.split(",");  // Split by comma
+                int x = Integer.parseInt(coords[0].trim());  // Convert X to int
+                int y = Integer.parseInt(coords[1].trim());  // Convert Y to int
+                int[] obstacleCoord = new int[]{x, y};
+                all_obstacles.add(obstacleCoord);
+            }
+
+            // Case 6: OBSTACLE(some integer)
+            else if (fact.startsWith("OBSTACLE(") && fact.endsWith(")")) {
+                String distanceValue = fact.substring(10, fact.length() - 1);  // Get content inside OBSTACLE
+                this.current_closest_obstacle = Integer.parseInt(distanceValue);  // Convert to an integer
+
+                if (this.current_closest_obstacle<10 && this.battery > 30) {
+                    Goal obstacle_prevention = goal_finder("#GOAL(AVOID_OBSTACLE)");
+                    this.interrupted_goal=this.active_goal;
+                    this.active_goal = obstacle_prevention;
+
+                }
             }
         }
-        //no need to call evaluator if the robot is getting turned off, the only command to execute is to save everything
-        if (this.turned_on) {
-            evaluator();
-        }
-        AITuple result = new AITuple("command", planner());
 
-
-        return result;
+        //updating the map
+        this.map.updatemap(robot_x,robot_y,robot_direction,all_obstacles);
     }
-    //updates states and local map with new facts
-    public void modeler(ArrayList<String> facts) throws IOException {
-        // Detection Distances
-        ArrayList<String> distances = new ArrayList<>();
-        distances= detectDistanceObjects_andsetcoordinates(facts);
 
-        // Reset the coordinates for H-detection and O-detection
-        h_rows = new ArrayList<>();
-        h_cols = new ArrayList<>();
-        o_rows = new ArrayList<>();
-        o_cols = new ArrayList<>();
+    public ArrayList<String[]> evaluator(ArrayList<String> commands) throws Exception {
+        ArrayList<String> state_based_commands = new ArrayList<>();
+        ArrayList<String[]> distance_based_tuples = new ArrayList<>();
 
-        // Update distance information extracted from facts
-        for (String triple: distances){
-            String[] parts = triple.split(" ");
-            String ir = parts[0].substring(3);
-            String row = parts[1].substring(4);
-            String col = parts[2].substring(4);
-            if (ir.equals("H")){
-                h_rows.add(Double.parseDouble(row));
-                h_cols.add(Double.parseDouble(col));
+        for (String command: commands) {
+            //case where a command is state based
+            if (command.startsWith("#FORWARD") || command.startsWith("#TURN") || command.startsWith("#REVERSE")) {
+                int distance_based_score = distance_based_scoring(command);
+                if (distance_based_score != -1) {
+                    // Store the command with its score as a tuple of String and Integer
+                    String[] tuple = new String[2];
+                    tuple[0] = command;  // The command
+                    tuple[1] = Integer.toString(distance_based_score);  // The score as string
+                    distance_based_tuples.add(tuple);
+                }
             } else {
-                o_rows.add(Double.parseDouble(row));
-                o_cols.add(Double.parseDouble(col));
+                boolean appropriate_command = command_goal_concordance(command);
+                if (appropriate_command) state_based_commands.add(command);
             }
         }
-
-        //updating the local map based on facts
-        this.localMap.clearMap();
-        this.localMap.updateMap(o_rows,o_cols,h_rows,h_cols);
-        this.localMap.setRobot(this.robot_row, this.robot_col, this.dir);
-
-        //updating the state related fields based on the classification
-        if (facts.contains("$EMPTY_BATTERY")) {this.battery=20;} ///////////
-        if (facts.contains("$HALF_BATTERY")) {this.battery=51;}
-        if (facts.contains("$FULL_BATTERY")) {this.battery=100;}
-
-        if (facts.contains("$PLUGGED")) {this.plugged=true;}
-        if (facts.contains("$!PLUGGED")) {this.plugged=false;}
-
-        if (facts.contains("$DELIVERY")) {this.delivery='O';}
-        if (facts.contains("$!DELIVERY")) {this.delivery='-';}
-
-        this.destination_x=-1;
-        this.destination_y=-1;
-        this.current_room='-';   ///////// could be N, C, or D which stands for destination
-
-        for (String classification : facts) {
-            if (classification.startsWith("$DELIVERING(")) {
-                try {
-                    int index = classification.indexOf('(')+1;
-                    this.destination_x = classification.charAt(index);
-                    this.destination_y = classification.charAt(index+2);
-                } catch (IndexOutOfBoundsException e) {
-                    System.out.println("META error: Index out of bound when extracting destination.");
-                }
+        // Return state_based_commands if it's not empty, otherwise return distance_based_tuples
+        if (!state_based_commands.isEmpty()) {
+            // If there are state-based commands, return them
+            ArrayList<String[]> result = new ArrayList<>();
+            for (String command : state_based_commands) {
+                result.add(new String[]{command});
             }
-            if (classification.startsWith("$AT(")){
-                try {
-                    int index = classification.indexOf('(')+1;
-                    this.current_room = classification.charAt(index);
-                } catch (IndexOutOfBoundsException e) {
-                    System.out.println("META error: Index out of bound when extracting current room.");
-                }
-            }
+            return result;
+        } else {
+            // Otherwise, return distance-based tuples
+            ArrayList<String[]> ordered_distance_based_tuples = sortDistanceBasedTuples(distance_based_tuples);
+            return ordered_distance_based_tuples;
         }
 
-        //this.emergency_queue_empty= !facts.contains("$QUEUE(EMERGENCY)");
-        //this.current_emergency= facts.contains("$EMERGENCY");
-        //this.regular_queue_empty= !facts.contains("$QUEUE(TASK)");
-
-        this.turned_on= !facts.contains("$TURNING_OFF");
-        this.task_to_do= !facts.contains("$WAITING");
     }
-    public ArrayList<String> detectDistanceObjects_andsetcoordinates(ArrayList<String> inputList) {
-        ArrayList<String> detectedDistances = new ArrayList<>();
 
-        for (String classification : inputList) {
-            //case where markers info
-            if (classification.startsWith("IR:") && classification.contains("ROW:") && classification.contains("COL:")) {
-                detectedDistances.add(classification);
+    public boolean command_goal_concordance(String command) {
+        if (this.active_goal.getname().equals("#GOAL(CHARGE)")){
+            if (command.startsWith("#PLUG") || command.startsWith("#CHARGE") || command.startsWith("#UNPLUG")){
+                return true;
+            }else {
+                return false;
             }
-            //case where robot's info
-            if (classification.startsWith("DIR:") && classification.contains("ROW:") && classification.contains("COL:")) {
-                String[] parts = classification.split(" ");
-                double direction = extract_value(parts[0], "DIR:");
-                double Row = extract_value(parts[1], "ROW:");
-                double Col = extract_value(parts[2], "COL:");
-                //setting the appropriate fields related to the robot's coordinates and direction
-                this.dir=direction;
-                this.robot_row=Row;
-                this.robot_col=Col;
-            }
-
         }
-        return detectedDistances;
+        //else if (this.active_goal.getname().equals("#GOAL(DELIVER)")){}
+        return false;
     }
-    //helper method for the helper method that detect distance objects and sets coordinates
-    public static double extract_value(String part, String fieldName) {
-        int startIndex = fieldName.length();
-        String valueString = part.substring(startIndex);
-        return Double.parseDouble(valueString);
+
+    //a return of -1 indicates the move is invalid
+    public int distance_based_scoring(String command) throws Exception {
+        String scorename = this.active_goal.getCorrespondingScoreName();
+        String object_to_score = extractScoreObject(scorename);
+
+        if (object_to_score.equals("OBSTACLE")){
+            int dist_to_x = this.map.distance_to_char_after_move(command, 'X');
+            int dist_to_o =this.map.distance_to_char_after_move(command, 'O');
+            if (dist_to_x == -1 || dist_to_o ==-1) return -1;
+
+            //later do the same for distance to n and distance to d if not going into room
+            if (!(this.active_goal.getname().equals("#GOAL(CHARGE)"))){
+                int dist_to_c = this.map.distance_to_char_after_move(command, 'C');
+                if (dist_to_c==-1) return -1;
+                return Math.min(dist_to_x, Math.min(dist_to_o, dist_to_c));
+            }
+            return Math.min(dist_to_x, dist_to_o);
+
+        }
+        //else if (object_to_score.equals("NURSE"))
+        // else if (object_to_score.equals("ROOM")){}
+        else if (object_to_score.equals("C")){
+            return this.map.distance_to_char_after_move(command, 'C');
+        }
+
+    return -1;
+
     }
-    public void evaluator() throws IOException {
-        //these are the locations to maintain in case robot has to stay put
-        //ie waiting for order at nurse or charging at charging station
-        char location = '-';
-        if (this.active_goal.getname().equals("#GOAL(STAY_PUT)")) {
-            if (this.facts.contains("$AT(N)")) {
-                location = 'N';
-            }
-            if (this.facts.contains("$AT(C)")) {
-                location = 'C';
-            }
-            if (this.facts.contains("$AT(D)")) {
-                location = 'D';
-            }
-        }
 
-        if (this.recommendations != null) {
-            //a command in the recommendations field and a score in the current_scores field belong to the same command
-            //if they have the same index
-            this.current_scores = this.active_goal.goal_scoring(this.recommendations, this.destination_x, this.destination_y, location);///////////
-            this.recommendations = this.active_goal.commands_scored();
-        }
-    }
-    public String planner() throws IOException {
-        //If needs to turn off, no other case matters.
-        if (!this.turned_on){
-            return "#SAVE_STATE []";
-
-        }
-        //if no command, A*
-        if (this.recommendations==null) {
-            this.recommendations = new ArrayList<>();
-            this.recommendations.add("#STEP_RIGHT []");
-            this.recommendations.add("#STEP_LEFT []");
-            this.recommendations.add("#TURN(90)"); //turn right
-            this.recommendations.add("#TURN(270)"); //turn left
-            this.recommendations.add("#TURN(180)"); //turn back
-            this.recommendations.add("#WAIT []");
-            this.recommendations.add("#STEP []");
-
-            if (this.facts.contains("$AT(C)")) {
-                this.recommendations.add("#PLUG []");
-                this.recommendations.add("#UNPLUG []");
-                this.recommendations.add("#CHARGE []");
-            }
-            if (this.facts.contains("$AT(N)")) {
-                this.recommendations.add("#TAKE_DELIVERY []");
-            }
-            if (this.facts.contains("$AT(D)")) {
-                this.recommendations.add("#DELIVER []");
-            }
-            String cmd = get_best_command();
-            return cmd;
-        }
-
-        //so no more need to be safe, going back to the command that was interrupted to prevent a collision
-        if (this.active_goal.getname().equals("#GOAL(BE_SAFE)")){
-            //case 1: interrupted getting to charger (ie interrupted an interrupt, so 2 interrupted goals in list)
-            for (Goal goal : this.goals) {
-                if (goal.getname().equals("#GOAL(GET_TO_CHARGER)") && goal.get_state() == 1) {
-                    this.active_goal = goal;
-                    this.active_goal.set_state(0);
-                }
-            }
-
-            //case 2: interrupted a goal that isnt an interrupt in itself
-            //if the active goal isnt get to charger, find the active goal by the one that had state of 1, reset to 0 and continue
-            if (!this.active_goal.getname().equals("#GOAL(GET_TO_CHARGER)")){
-                for (Goal goal : this.goals) {
-                    if (goal.get_state() == 1) {
-                        this.active_goal = goal;
-                        this.active_goal.set_state(0);
-                    }
-                }
-            }
-
-            //case where be safe never interrupted anything in the first place?
-            if (this.active_goal.getname().equals("#GOAL(BE_SAFE)")) {
-                this.active_goal = null;
-                for (Goal goal : this.goals) {
-                    if (goal.getname().equals("#GOAL(GET_TO_NURSE)") && this.delivery == '-') {
-                        this.active_goal = goal;
-                    }
-                    if (goal.getname().equals("#GOAL(DELIVER)") && this.delivery == 'O') {
-                        this.active_goal = goal;
-                    }
-                }
-
-            }
-
-            //calling evaluator to evaluate the new goal following the end of the interrupt
-            evaluator();
-        }
-
-        //interruption due to having to charge or object collision risk
-        //stay put can never be interrupted since not waisting battery and not moving (ie no collision risk)
-        if (!this.active_goal.getname().equals("#GOAL(STAY_PUT)")) {
-
-            //due to object collision risk
-            if (this.facts.contains("$TOUCHING(O)") ||this.facts.contains("$TOUCHING(H)")) {
-                //choosing between stepping right and stepping left by seeing what is closer to achieving the
-                //interrupted goal
-                if (this.recommendations.contains("#STEP_RIGHT []") && this.recommendations.contains("#STEP_LEFT []")) {
-                    double score_right = this.current_scores.get(this.recommendations.indexOf("#STEP_RIGHT []"));
-                    double score_left = this.current_scores.get(this.recommendations.indexOf("#STEP_LEFT []"));
-                    if (this.active_goal.getRuleFormula().equals("MIN")) {
-                        if (!this.active_goal.getname().equals("#GOAL(BE_SAFE)")) {
-                            this.active_goal.set_state(1);
-                            for (Goal goal: this.goals){
-                                if (goal.getname().equals("#GOAL(BE_SAFE)")){
-                                    this.active_goal=goal;
-                                }
-                            }
-                        }
-                        if (score_left < score_right) {
-                            return "#STEP_LEFT []";
-                        } else {
-                            return "#STEP_RIGHT []";
-                        }
-                    } else {
-                        if (!this.active_goal.getname().equals("#GOAL(BE_SAFE)")) {
-                            this.active_goal.set_state(1);
-                            for (Goal goal: this.goals){
-                                if (goal.getname().equals("#GOAL(BE_SAFE)")){
-                                    this.active_goal=goal;
-                                }
-                            }
-                        }
-
-                        if (score_left > score_right) {
-                            return "#STEP_LEFT []";
-                        } else {
-                            return "#STEP_RIGHT []";
-                        }
-                    }
-                } else if  (this.recommendations.contains("#TURN(90)") && this.recommendations.contains("#TURN(270)")) {
-                    double score_right = this.current_scores.get(this.recommendations.indexOf("#TURN(90)"));
-                    double  score_left = this.current_scores.get(this.recommendations.indexOf("#TURN(270)"));
-                    if (this.active_goal.getRuleFormula().equals("MIN")) {
-                        if (!this.active_goal.getname().equals("#GOAL(BE_SAFE)")) {
-                            this.active_goal.set_state(1);
-                            for (Goal goal: this.goals){
-                                if (goal.getname().equals("#GOAL(BE_SAFE)")){
-                                    this.active_goal=goal;
-                                }
-                            }
-                        }
-                        if (score_left < score_right) {
-                            return "#TURN(270)";
-                        } else {
-                            return "#TURN(90)";
-                        }
-                    } else {
-                        if (!this.active_goal.getname().equals("#GOAL(BE_SAFE)")) {
-                            this.active_goal.set_state(1);
-                            for (Goal goal: this.goals){
-                                if (goal.getname().equals("#GOAL(BE_SAFE)")){
-                                    this.active_goal=goal;
-                                }
-                            }
-                        }
-                        if (score_left > score_right) {
-                            return "#TURN(270)";
-                        } else {
-                            return "#TURN(90)";
-                        }
-                    }
-                }
-
-                if (!this.active_goal.getname().equals("#GOAL(BE_SAFE)")) {
-                    this.active_goal.set_state(1);
-                    for (Goal goal: this.goals){
-                        if (goal.getname().equals("#GOAL(BE_SAFE)")){
-                            this.active_goal=goal;
-                        }
-                    }
-                }
-
-                if (this.recommendations.contains("#STEP_RIGHT []")) {
-                    return "#STEP_RIGHT []";
-                }
-                if (this.recommendations.contains("#STEP_LEFT []")) {
-                    return "#STEP_LEFT []";
-                }
-                if (this.recommendations.contains("#TURN(270)")) {
-                    return "#TURN(270)";
-                }
-                if (this.recommendations.contains("#TURN(90)")) {
-                    return "#TURN(90)";
-                }
-            }
-
-            //interruption due to having to charge
-            if (this.battery<21){
-                if (!this.active_goal.getname().equals("#GOAL(GET_TO_CHARGER)")) {
-                    this.active_goal.set_state(1);
-                    for (Goal goal: this.goals){
-                        if (goal.getname().equals("#GOAL(GET_TO_CHARGER)")){
-                            this.active_goal=goal;
-                        }
-                    }
-                    //return the best command that allows to get to charger
-                    return get_best_command();
-                }
-            }
-        }
-
-        if (this.active_goal.getname().equals("#GOAL(DELIVER)")){
-            //if already got to delivery room, deliver and then change goal to getting to nurse
-            if (this.current_room == 'D' && this.delivery=='O'){
-                if (this.recommendations.contains("#DELIVER []")) {
-                    for (Goal goal: this.goals){
-                        if (goal.getname().equals("#GOAL(GET_TO_NURSE)")){
-                            this.active_goal=goal;
-                        }
-                    }
-                    return "#DELIVER []";
-                }
-            }
-            //if already got to delivery room and done delivering, then change goal to getting to nurse
-            if (this.current_room== 'D' && this.delivery=='-'){
-                //should get to nurse. (either to wait or to get a new delivery object)
-                for (Goal goal: this.goals){
-                    if (goal.getname().equals("#GOAL(GET_TO_NURSE)")){
-                        this.active_goal=goal;
-                    }
-                }
-
-                return get_best_command();
-            }
-        }
-
-        if (this.active_goal.getname().equals("#GOAL(GET_TO_NURSE)")){
-            //if getting to nurse to pick a delivery, pick it
-            if (this.facts.contains("$AT(N)") && this.delivery=='-' && this.destination_x != -1 && this.destination_y != -1){
-                if (this.recommendations.contains("#TAKE_DELIVERY []")) {
-                    for (Goal goal: this.goals){
-                        if (goal.getname().equals("#GOAL(DELIVER)")) {this.active_goal=goal;}
-                    }
-                    return "#TAKE_DELIVERY []";
-                }
-            }
-            //if already picked the delivery up, then start delivering
-            if (this.facts.contains("$AT(N)") && this.delivery=='O' && this.destination_x != -1 && this.destination_y != -1){
-                this.active_goal=null; //should now get to deliver
-                for (Goal goal: this.goals){
-                    if (goal.getname().equals("#GOAL(DELIVER)")) {this.active_goal=goal;}
-                }
-                return get_best_command();
-            }
-
-            //no delivery to conduct, only have to wait at nurse for one.
-            if (this.facts.contains("$AT(N)") && this.delivery=='-' && this.destination_x == -1 && this.destination_y == -1 && this.battery>21){
-                //should start waiting
-                this.active_goal=null;
-                for (Goal goal: this.goals){
-                    if (goal.getname().equals("#GOAL(STAY_PUT)")) {this.active_goal=goal;}
-                }
-                if (this.recommendations.contains("#WAIT []")) {return "#WAIT []";}
-            }
-
-        }
-
-        if (this.active_goal.getname().equals("#GOAL(STAY_PUT)")) {
-            //case 1: charging
-            //plugging
-            if (this.facts.contains("$AT(C)") && this.battery < 21 && this.plugged == false) {
-                if (this.recommendations.contains("#PLUG []")) return "#PLUG []";
-            }
-
-            /*
-            //charging (interrupted only if emergency queue not empty or current emergency and is at least 50 battery)
-            if (this.facts.contains("$AT(C)") && this.battery < 100 && this.plugged == true && this.emergency_queue_empty == true && this.current_emergency == false) {
-                if (this.recommendations.contains("#CHARGE []")) return "#CHARGE []";
-            }
-            //charging (interrupted only if emergency queue not empty or current emergency and is at least 50 battery)
-            if (this.facts.contains("$AT(C)") && this.battery < 50 && this.plugged == true && this.emergency_queue_empty == false && this.current_emergency == false) {
-                if (this.recommendations.contains("#CHARGE []")) return "#CHARGE []";
-            }
-
-            if (this.facts.contains("$AT(C)") && this.battery < 50 && this.plugged == true && this.current_emergency == true) {
-                if (this.recommendations.contains("#CHARGE []")) return "#CHARGE []";
-            }
-            */
-
-            if (this.facts.contains("$AT(C)") && this.battery < 100 && this.plugged == true) {
-                if (this.recommendations.contains("#CHARGE []")) return "#CHARGE []";
-            }
-
-            //unplugging
-            /*
-            if (this.facts.contains("$AT(C)") && this.battery > 49 && this.plugged == true && this.emergency_queue_empty == false && this.current_emergency == false) {
-                if (this.recommendations.contains("#UNPLUG []")) return "#UNPLUG []";
-            }
-            if (this.facts.contains("$AT(C)") && this.battery > 49 && this.plugged == true && this.current_emergency == true) {
-                if (this.recommendations.contains("#UNPLUG []")) return "#UNPLUG []";
-            }
-            */
-            if (this.facts.contains("$AT(C)") && this.battery == 100 && this.plugged == true) {
-                if (this.recommendations.contains("#UNPLUG []")) return "#UNPLUG []";
-            }
-
-            //done charging (either bc of emergency[in queue or an interrupted one] or bc at 100 battery)
-
-            /*
-            //case 1: an emergency was interrupted to charge. in this case, if a goal was interrupted get back to it.
-            //if no goal was interrupted, then go to nurse to pick delivery or deliver if already in possession of delivery
-            if (this.facts.contains("$AT(C)") && this.battery > 49 && this.plugged == false && this.current_emergency == true) {
-                this.active_goal = null;
-                //case 1: getting back to interrupted delivery
-                for (Goal goal : this.goals) {
-                    if (goal.get_state() == 1) {
-                        this.active_goal = goal;
-                        this.active_goal.set_state(0);
-                    }
-                }
-                //case 2: no goal was interrupted
-                if (this.active_goal == null) {
-                    for (Goal goal : this.goals) {
-                        if (goal.getname().equals("#GOAL(GET_TO_NURSE)") && this.delivery == '-') {
-                            this.active_goal = goal;
-                        }
-                        if (goal.getname().equals("#GOAL(DELIVER)") && this.delivery == 'O') {
-                            this.active_goal = goal;
-                        }
-                    }
-                }
-                return get_best_command();
-
-            }
-
-            // case 2: there is an emergency in queue. check if something was interrupted and set it back to 0, then get to nurse to pick the delivery
-            //(the emergency being in queue implies it has not been picked yet)
-            if (this.facts.contains("$AT(C)") && this.battery > 49 && this.plugged == false && this.emergency_queue_empty == false && this.current_emergency == false) {
-                for (Goal goal : this.goals) {
-                    if (goal.get_state() == 1) {
-                        goal.set_state(0);
-                    }
-                }
-                for (Goal goal : this.goals) {
-                    if (goal.getname().equals("#GOAL(GET_TO_NURSE)")) {
-                        this.active_goal = goal;
-                    }
-
-                }
-                return get_best_command();
-            }
-            */
-
-            //case 3: no emergency in queue, check if something was interrupted to get back to it.
-            // else, get to nurse (either to wait or to pick a delivery up that isnt an emergency)
-            if (this.facts.contains("$AT(C)") && this.battery>=99 && this.plugged == false) {
-                this.active_goal = null;
-                for (Goal goal : this.goals) {
-                    if (goal.get_state() == 1) {
-                        goal.set_state(0);
-                        this.active_goal = goal;
-                    }
-                }
-                if (this.active_goal == null) {
-                    for (Goal goal : this.goals) {
-                        if (goal.getname().equals("#GOAL(GET_TO_NURSE)") && this.delivery == '-') {
-                            this.active_goal = goal;
-                        }
-                        if (goal.getname().equals("#GOAL(DELIVER)") && this.delivery == 'O') {
-                            this.active_goal = goal;
-                        }
-                    }
-                }
-                return get_best_command();
-
-            }
-
-            if (this.facts.contains("$AT(N)") && this.battery < 2) {
-                for (Goal goal : this.goals) {
-                    if (goal.getname().equals("#GOAL(GET_TO_CHARGER)")) {
-                        this.active_goal = goal;
-                    }
-                }
-                return get_best_command();
-            }
-
-
-
-            //Case 2: waiting for delivery
-            if (this.facts.contains("$AT(N)") && this.battery > 20) {
-                if (this.delivery == '-' && this.destination_x == -1 && this.destination_y == -1) {
-                    if (this.recommendations.contains("#WAIT []")) {
-                        return "#WAIT []";
-                    }
+    public AITuple planner(ArrayList<String> commands, ArrayList<String[]> evaluated_commands) {
+        String final_command = "#WAIT";
+        //Part 1:  determining one command only
+        if (evaluated_commands.isEmpty()) {
+            if (commands.isEmpty()) final_command="#WAIT";
+            //deal with case where commands is not empty later
+        } else if (evaluated_commands.size() == 1) {
+            final_command = (evaluated_commands.get(0))[0];
+        } else {
+            // Determine type based on the length of the first tuple
+            String[] firstTuple = evaluated_commands.get(0);
+            //state based command case
+            if (firstTuple.length == 1) {
+                //TODO: DELIVERY CASES LATER
+                if (this.battery >= 80 && this.plugged==true) {
+                    if (containsCommand(evaluated_commands, "#UNPLUG")) {final_command="#UNPLUG";}
+                    else {final_command = "#CHARGE";}
+                } else if (this.battery < 80 && this.plugged==true){
+                    if (containsCommand(evaluated_commands, "#CHARGE")) {final_command="#CHARGE";}
+                    else {final_command = "#UNPLUG";}
                 } else {
-                    for (Goal goal : this.goals) {
-                        if (goal.getname().equals("#GOAL(GET_TO_NURSE)") && this.delivery == '-') {
-                            this.active_goal = goal;
-                        } else if (goal.getname().equals("#GOAL(DELIVER)") && this.delivery == 'O') {
-                            this.active_goal = goal;
-                        }
-                    }
-                    return get_best_command();
+                    final_command = "#PLUG";
+                }
 
+            } else { //distance based command case
+                String ruleformula = this.active_goal.getRuleFormula();
+                if (ruleformula.equals("MAX")) {
+                    String[] lastTuple = evaluated_commands.get(evaluated_commands.size() - 1);
+                    final_command = lastTuple[0];
+                } else{
+                    firstTuple = evaluated_commands.get(0);
+                    final_command=firstTuple[0];
                 }
             }
         }
-
-        if (this.active_goal.getname().equals("#GOAL(GET_TO_CHARGER)")) {
-            if (this.facts.contains("$AT(C)") && this.battery<21) {
-                this.active_goal=null;
-                for (Goal goal : this.goals) {
-                    if (goal.getname().equals("#GOAL(STAY_PUT)")) { //once gets to charger, needs to start charging
-                        this.active_goal = goal;
-                    }
-                }
-                if (this.recommendations.contains("#PLUG []")) {return "#PLUG []";}
-                else {return get_best_command();}
-
-            }
+        //Part 2: adjusting goal
+        //TODO: later do the whole dlivery thing
+        //case where was previously interrupted
+        if (this.interrupted_goal!=null) {
+            this.active_goal=this.interrupted_goal;
+            this.interrupted_goal=null;
         }
+        //DELIVERING SET AS A STANDARD GOAL AS THIS IS THE ROBOTS MAIN GOAL
+        if (this.active_goal.getname().equals("#GOAL(CHARGE)") && final_command.startsWith("#UNPLUG")) {
+            this.active_goal = goal_finder("#GOAL(DELIVER)");
+        } else if (this.battery < 30) { //predicting that will need to charge later
+            this.active_goal = goal_finder("#GOAL(CHARGE)");
+        } //todo: the whole delivery thing later
 
-        //if have no active goal, make it to get to nurse by default.
-        if (this.active_goal.getname()==null){
-            for (Goal goal: this.goals){
-                if (goal.getname().equals("#GOAL(GET_TO_NURSE)") && this.delivery == '-') {
-                    this.active_goal = goal;
-                }
-            }
-            return get_best_command();
-        }
-
-
-        //if only have 1 command, have to return it
-        if (this.recommendations.size() ==1) {return this.recommendations.get(0);}
-
-
-        //else, return the best command according to the current goal
-        return get_best_command();
-
+        //Part 3: converting final_command to return to AITuple and returning
+        AITuple command = string_to_tuple(final_command);
+        return command;
     }
 
-    //helper.returns the max or min scoring command based on a specific goal after scoring with the
-    //evaluator()
-    public String get_best_command() throws IOException {
-        evaluator();
+    //TO DO: find out return type to return a command
+    //so that it is compatible with the worldmodel
+    public AITuple think(ArrayList<AITuple>   classifications, ArrayList<String> commands) throws Exception {
+        modeler(classifications);
+        ArrayList<String[]> evaluated_commands = evaluator(commands);
+        AITuple final_cmd = planner(commands,evaluated_commands);
+        return final_cmd;
+    }
 
-        int max_index = 0;
-        int min_index = 0;
-
-        if (this.current_scores !=null) {
-            for (int i = 0; i < this.current_scores.size(); i++) {
-                if (this.current_scores.get(i) > this.current_scores.get(max_index)) {
-                    max_index = i;
-                }
-                if (this.current_scores.get(i) < this.current_scores.get(min_index)) {
-                    min_index = i;
-                }
-            }
-
-            if (this.recommendations.isEmpty()) {
-                return "#WAIT []";
-            }
-            if (this.active_goal.getRuleFormula().equals("MIN")) {
-                return this.recommendations.get(min_index);
-            } else {
-                return this.recommendations.get(max_index);
+// ----------------------------these are helpers ----------------------------------------------
+//Helper to find a specific goal based on name
+    public Goal goal_finder(String name) {
+        for (Goal cur_goal: this.all_goals) {
+            if (cur_goal.getname().equals(name)){
+                return cur_goal;
             }
         }
         return null;
+    }
+
+    public AITuple string_to_tuple(String command) {
+        if (command.startsWith("#FORWARD") || command.startsWith("#TURN") || command.startsWith("#REVERSE")) {
+            //extracting the value
+            String value = command.substring(command.indexOf("[") + 1, command.indexOf("]"));
+            int number = Integer.parseInt(value);
+            //extracting the actual string command
+            int indexOfBracket = command.indexOf("[");
+            String command_name = command.substring(0, indexOfBracket);
+
+            AITuple ai_command = new AITuple("Command", command_name, number);
+            return ai_command;
+        } else {
+            AITuple ai_command = new AITuple("Command", command);
+            return ai_command;
+        }
+    }
+
+    public static String extractScoreObject(String input) {
+        String startDelimiter = "#SCORE(";
+        String endDelimiter = ")";
+
+        int startIndex = input.indexOf(startDelimiter);
+        int endIndex = input.indexOf(endDelimiter, startIndex) + endDelimiter.length();
+
+        if (startIndex != -1 && endIndex != -1) {
+            return input.substring(startIndex, endIndex);
+        }
+        return null;
+    }
+
+    public ArrayList<String[]> sortDistanceBasedTuples(ArrayList<String[]> distance_based_tuples) {
+        //sorting distance_based_tuples based on the score (second element of the tuple)
+        Collections.sort(distance_based_tuples, new Comparator<String[]>() {
+            public int compare(String[] tuple1, String[] tuple2) {
+                //comapring by second elements
+                int score1 = Integer.parseInt(tuple1[1]);
+                int score2 = Integer.parseInt(tuple2[1]);
+                return Integer.compare(score1, score2);
+            }
+        });
+
+        return distance_based_tuples;  //return the sorted list
+    }
+
+    public boolean containsCommand(ArrayList<String[]> evaluated_commands, String command) {
+        for (String[] tuple : evaluated_commands) {
+            if (tuple.length > 0 && tuple[0].startsWith(command)) {
+                return true; // Command found
+            }
+        }
+        return false; // Command not found
     }
 
 

@@ -47,3 +47,14 @@ object= rect 150 200 20 150
 chargeStation= 50 50 yellow
 
 object= circle 200 220 10 10
+
+#state and goal related info: battery state, active goal, direction, plugged state
+#for later: goal=
+#for later: deliveries=
+#for later: nurseStation=
+
+battery= 100
+plugged= false
+
+
+
