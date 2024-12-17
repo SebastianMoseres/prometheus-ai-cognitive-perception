@@ -172,13 +172,11 @@ public class Prometheus {
         // Step 4: Call the expert system to produce a recommendation list of moves
         facts = this.es.parseAITuple(ai_tuples);
         recommendations = this.es.think(facts, rules);
-        //System.out.println("here are the recommendations:" + recommendations);
+        System.out.println("here are the recommendations:" + recommendations);
 
 
         // Step 5: Call the meta for the final move
         AITuple final_cmd = this.meta.think(ai_tuples,recommendations);
-        //TODO: Handle whats returned in WorldView and test the AI
-
 
         return final_cmd;
     }

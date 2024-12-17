@@ -11,7 +11,7 @@ public class Map {
     int worldWidth;
     int robot_width;
     int robot_height;
-    char[][] worldArray;
+    public char[][] worldArray;
     char[][] staticmap;
     char[][] evaluation_map;
     ArrayList<MemorizedObject> objects;
@@ -92,7 +92,7 @@ public class Map {
         int i, j;
         for(j=y; j<y+this.robot_height; j++) {
             for(i=x; i<x+this.robot_width; i++) {
-                this.worldArray[i][j] = 'R';
+                this.worldArray[j][i] = 'R';
             }
         }
         //updating the robot object itself with new info
@@ -310,19 +310,9 @@ public class Map {
     public int moveAllRs(int xDisplacement, int yDisplacement) {
         int return_val = 1;
 
-        /*
-        // Initialize evaluation_map as a copy of worldArray
-        this.evaluation_map = new char[worldHeight][worldWidth];
-        for (int i = 0; i < worldHeight; i++) {
-            for (int j = 0; j < worldWidth; j++) {
-                this.evaluation_map[i][j] = worldArray[i][j];  // Copy the state of worldArray to evaluation_map
-            }
-        }
-
-         */
-
         // Step 1: Collect coordinates of all 'R' positions
         ArrayList<int[]> rCoordinates = new ArrayList<>();
+
         for (int i = 0; i < worldHeight; i++) {
             for (int j = 0; j < worldWidth; j++) {
                 if (this.evaluation_map[i][j] == 'R') {
@@ -331,52 +321,44 @@ public class Map {
             }
         }
 
+
         // Step 3: Add displacement to each coordinate and check target positions
         ArrayList<int[]> newRCoordinates = new ArrayList<>();
+
         for (int[] coords : rCoordinates) {
-            int oldY = coords[1];
             int oldX = coords[0];
+            int oldY = coords[1];
             int newY = oldY + yDisplacement;
             int newX = oldX + xDisplacement;
 
-            // Ensure new coordinates are within bounds of the world array
+
+            //new coordinates are within bounds of the world array
             if (newX >= 0 && newX < worldHeight && newY >= 0 && newY < worldWidth) {
-                // Check the target position in worldArray
+                //he target position in worldArray
                 char target = this.evaluation_map[newX][newY];
 
+
                 if (target == ' ' || target == 'R') {
-                    // Empty space or another 'R', move 'R' here
+                    //Empty space or another 'R', move 'R' here
                     newRCoordinates.add(new int[]{newX, newY});
                 } else if (target == 'D') {
                     // Position contains 'D', move 'R' here
                     newRCoordinates.add(new int[]{newX, newY});
                     return_val = 2;  // Return 2 for successful movement to 'D'
                 } else {
-                    // Invalid position (any character other than ' ', 'R', or 'D')
-                    return 0;  // Return 0 if invalid position
+                    //invalid position (any character other than ' ', 'R', or 'D')
+                    return 0;  // 0 if invalid position
                 }
             } else {
-                // New coordinates out of bounds, return 0
+                //out of bounds, return 0
                 return 0;
             }
         }
 
-        // Step 2: Remove 'R' characters from the map by setting their positions to ' '
-        for (int[] coords : rCoordinates) {
-            int x = coords[0];  // Column index (x-coordinate)
-            int y = coords[1];  // Row index (y-coordinate)
-            this.evaluation_map[x][y] = ' ';  // Set the position to empty space
-        }
-
-        // Step 4: Place 'R' at the new coordinates
-        for (int[] newCoords : newRCoordinates) {
-            int newY = newCoords[1];
-            int newX = newCoords[0];
-            this.evaluation_map[newX][newY] = 'R';  // Place 'R' at the new position
-        }
-
-        return return_val;  // Successfully moved all Rs
+        // At this point, all 'R' positions have been checked
+        return return_val;
     }
+
 
     public String turn(String current_direction, int degrees) throws Exception {
         int absoluteDegree = 0; // measured from true North
@@ -420,7 +402,6 @@ public class Map {
                 // Return the parsed integer value
                 return Integer.parseInt(value);
             } catch (NumberFormatException e) {
-                System.out.println("Invalid number format for TURN command.");
                 return -1; // Return -1 for invalid number format
             }
         } else if (command.startsWith("#FORWARD") && command.contains("[")) {
@@ -430,7 +411,6 @@ public class Map {
                 // Return the parsed integer value
                 return Integer.parseInt(value);
             } catch (NumberFormatException e) {
-                System.out.println("Invalid number format for FORWARD command.");
                 return -1; // Return -1 for invalid number format
             }
         } else if (command.startsWith("#REVERSE") && command.contains("[")) {
@@ -440,11 +420,9 @@ public class Map {
                 // Return the parsed integer value
                 return Integer.parseInt(value);
             } catch (NumberFormatException e) {
-                System.out.println("Invalid number format for REVERSE command.");
                 return -1; // Return -1 for invalid number format
             }
         } else {
-            System.out.println("Unknown or invalid command: " + command);
             return -1; // Return -1 for unknown command
         }
     }
@@ -472,20 +450,20 @@ public class Map {
             String current_direction = find_robot_direction();
             switch (current_direction) {
                 case "north":
-                    new_x = 0;
-                    new_y = -(advance_index);
+                    new_y = 0;
+                    new_x = -(advance_index);
                     break;
                 case "south":
-                    new_x = 0;
-                    new_y = advance_index;
+                    new_y = 0;
+                    new_x = advance_index;
                     break;
                 case "east":
-                    new_x = advance_index;
-                    new_y = 0;
+                    new_y = advance_index;
+                    new_x = 0;
                     break;
                 case "west":
-                    new_x = -(advance_index);
-                    new_y = 0;
+                    new_y = -(advance_index);
+                    new_x = 0;
                     break;
             }
             int result = moveAllRs(new_x, new_y);
@@ -497,20 +475,20 @@ public class Map {
             String current_direction = find_robot_direction();
             switch (current_direction) {
                 case "north":
-                    new_x = 0;
-                    new_y = reverse_index;
+                    new_y = 0;
+                    new_x = reverse_index;
                     break;
                 case "south":
-                    new_x = 0;
-                    new_y = -(reverse_index);
+                    new_y = 0;
+                    new_x = -(reverse_index);
                     break;
                 case "east":
-                    new_x = -(reverse_index);
-                    new_y = 0;
+                    new_y = -(reverse_index);
+                    new_x = 0;
                     break;
                 case "west":
-                    new_x = reverse_index;
-                    new_y = 0;
+                    new_y = reverse_index;
+                    new_x = 0;
                     break;
             }
             int result = moveAllRs(new_x, new_y);
@@ -564,6 +542,24 @@ public class Map {
                 System.out.print(map[i][j]);
             }
             System.out.println();
+        }
+    }
+
+    public void printRobotStatus() {
+        // Find the robot object in the objects list
+        MemorizedObject robot = null;
+        for (MemorizedObject obj : objects) {
+            if (obj.robot) {  // Robot has robot=true
+                robot = obj;
+                break;
+            }
+        }
+        if (robot != null) {
+            // Print the robot's coordinates and direction
+            System.out.println("Robot Coordinates: (" + robot.xCoord + ", " + robot.yCoord + ")");
+            System.out.println("Robot Direction: " + robot.direction);
+        } else {
+            System.out.println("No robot found in the world.");
         }
     }
 }

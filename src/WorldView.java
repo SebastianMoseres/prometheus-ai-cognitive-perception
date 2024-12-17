@@ -32,8 +32,9 @@ public class WorldView {
     // ==========================================================================
     public WorldView(ConfigFileReader config) {
         this.worldHeight = config.maxHeight;
-        this.worldWidth  = config.maxWidth;;
-        this.displayModel= config.displayModel;
+        this.worldWidth = config.maxWidth;
+        ;
+        this.displayModel = config.displayModel;
 
         f = new Frame("Prometheus Simulator");
         c = new MyCanvas(this.worldWidth, this.worldHeight, Color.GRAY);
@@ -58,16 +59,16 @@ public class WorldView {
     // Physics is handled in the model.
     //
     public void update(int index) throws Exception {
-        ArrayList<AITuple> tuples= new ArrayList<AITuple>();
+        ArrayList<AITuple> tuples = new ArrayList<AITuple>();
         ArrayList<AITuple> inputFacts = new ArrayList<AITuple>();
         String token, argument;
-        ArrayList<AITuple> recommendations = new ArrayList<AITuple>();
+        AITuple recommendation = null;
         Scanner in;
         int result;
 
         // For all the autonimous objects in the world, make them move.
 
-        for(WorldObject o : wm.objects) {
+        for (WorldObject o : wm.objects) {
 
             //
             // Handling Robot objects
@@ -104,60 +105,49 @@ public class WorldView {
                 //THIS IS THE ONE BEING TESTED ON . ONLY USE THIS ONE.
                 if (o.robot.aiType.equals("prometheus")) {
                     // System.out.println("in World view: prometheus case");
-                    recommendations = o.robot.prometheus.think(0, wm, o);
+                    recommendation = o.robot.prometheus.think(0, wm, o);
                 }
                 //else if (o.robot.aiType.equals("knn")) {}
 
-/*
+
                 // Step 3: Move
                 // Change robot state in the model based on their thinking
 
-                for (String rec : recommendations) {
+                System.out.println(recommendation.toString());
+                if (recommendation.type == 'x') {
+                    if (recommendation.tag.startsWith("#PLUG") || recommendation.tag.startsWith("#UNPLUG")) {
+                        wm.plug_or_unplug(o);
+                    } else if (recommendation.tag.startsWith("#CHARGE")) {
+                        wm.charge(o);
+                    } else System.out.println("No such cmd defined!");
 
+                } else {
+                    int value = recommendation.iValue;
+                    if (recommendation.tag.startsWith("#FORWARD")) wm.forward(o, value);
+                    else if (recommendation.tag.startsWith("#REVERSE")) wm.reverse(o, value);
+                    else if (recommendation.tag.startsWith("#TURN")) wm.turn(o, value);
+                    else System.out.println("No such cmd defined!");
 
-                    if (tuple.type == 'x') {
-                        in = new Scanner(tuple.tag);
-                        token = in.next();
-                        if (in.hasNext()) {
-                            argument = in.next();
-                            tuple.iValue = Integer.parseInt(argument.substring(1,argument.length()-1));
-                        }
-                        else tuple.iValue = 10;
-                        tuple.tag = token;
-                    }
+                }
 
-
-                    System.out.println("this is the battery");
-                    System.out.println(wm.batteryLevel(o));
-                    if (rec.equals("#FORWARD [10]"))         wm.forward(o, 10);
-                    else if (rec.equals("#REVERSE"))    wm.reverse(o, 10);
-                    else if (rec.equals("#TURN [90]"))       wm.turn(o, 90);
+                    /*
                     else if (rec.equals("#INFRARED"))  {System.out.println("sensoring"); wm.infrared(o);}
                     else if (rec.equals("#ULTRASOUND")) {System.out.println("sensoring"); wm.ultrasound(o);}
                     else if (rec.equals("#TOUCH"))    {System.out.println("sensoring"); wm.touch(o);}
-                    else if (rec.equals("#PLUG []") || rec.equals("#UNPLUG []"))       wm.plug_or_unplug(o);
-                    else if (rec.equals("#CHARGE []"))     wm.charge(o);
-                    else System.out.println("No such cmd defined!");
-                }
 
-
- */
+                     */
 
             }
 
+        }
 
+        // Step 4: Update the screen for the user
+        // Modify the view based on the new model
 
-
-                //
-                // Step 4: Update the screen for the user
-                // Modify the view based on the new model
-
-                wm.setModelBackground(Color.gray);
-                c.repaint();
-                if (this.displayModel) wm.displayModel();
-            }
+        wm.setModelBackground(Color.gray);
+        c.repaint();
+        if (this.displayModel) wm.displayModel();
     }
-
 
 
     // ==============================================================================
@@ -169,6 +159,7 @@ public class WorldView {
     // -- The paint() function that draws the objects to the window
     class MyCanvas extends Canvas {
         Color aColor;
+
         public MyCanvas(int width, int height, Color aColor) {
             this.aColor = aColor;
             setBackground(this.aColor);
@@ -206,13 +197,13 @@ public class WorldView {
 
                     // Front indicator
                     if (wo.direction.equals("north")) {
-                        g.fillOval(wo.xCoord+4, wo.yCoord, 3, 3);
+                        g.fillOval(wo.xCoord + 4, wo.yCoord, 3, 3);
                     } else if (wo.direction.equals("south")) {
-                        g.fillOval(wo.xCoord+4, wo.yCoord+10, 3, 3);
+                        g.fillOval(wo.xCoord + 4, wo.yCoord + 10, 3, 3);
                     } else if (wo.direction.equals("east")) {
-                        g.fillOval(wo.xCoord+8, wo.yCoord+4, 3, 3);
+                        g.fillOval(wo.xCoord + 8, wo.yCoord + 4, 3, 3);
                     } else if (wo.direction.equals("west")) {
-                        g.fillOval(wo.xCoord, wo.yCoord+4, 3, 3);
+                        g.fillOval(wo.xCoord, wo.yCoord + 4, 3, 3);
                     }
 
                     // Sensing emitter pulse
@@ -236,17 +227,18 @@ public class WorldView {
                         if (wo.robot.displayType.equals("chargeStation") && !wo.robot.testAndSetSensorDisplayFlag()) {
                             g.setColor(Color.yellow);
                             int radius = wo.robot.endX;
-                            g.drawOval(wo.robot.startX-radius, wo.robot.startY-radius, radius*2, radius*2);
+                            g.drawOval(wo.robot.startX - radius, wo.robot.startY - radius, radius * 2, radius * 2);
                         }
 
                     }
 
                 } else {
-                    System.out.println("WordView Error: "+wo.shape);
+                    System.out.println("WordView Error: " + wo.shape);
                 }
             }
         }
     }
-
 }
+
+
 

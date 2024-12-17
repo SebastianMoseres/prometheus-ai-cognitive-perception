@@ -15,7 +15,6 @@ public class Score {
     public ArrayList<Score> allScores; //all scores in the knn
     public String main_operation;
     public ArrayList<String> add_terms;
-    private oldMap localmap;
 
     public Score(String name, String correspondingFormula) throws Exception {
         this.allGoals = new ArrayList<>();
