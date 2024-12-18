@@ -98,6 +98,11 @@ public class AImemoryParser {
                 data2 = fileReader.next();
                 data3 = fileReader.next(); //color of the charging station, put in ID
                 objects.add(new MemorizedObject(token, data3, Integer.parseInt(data1), Integer.parseInt(data2) ));
+            } else if (token.equals("nurseStation=")) {
+                data1 = fileReader.next();
+                data2 = fileReader.next();
+                data3 = fileReader.next(); //color of the nurs station, put in ID
+                objects.add(new MemorizedObject(token, data3, Integer.parseInt(data1), Integer.parseInt(data2)));
             } else if (token.equals("battery=")){
                 data1 = fileReader.next();
                 for (MemorizedObject obj : objects) {

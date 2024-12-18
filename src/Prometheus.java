@@ -138,6 +138,19 @@ public class Prometheus {
         tuples.add(new AITuple("robotinfo","YCOORD", YCoord));
 
 
+        boolean holding_delivery = wm.isdeliveryheld(this.o);
+        if (holding_delivery==true) {
+            tuples.add(new AITuple("taskinfo", "HOLDING_DELIVERY", "true"));
+        } else {
+            tuples.add(new AITuple("taskinfo", "HOLDING_DELIVERY", "false"));
+        }
+
+        int room_delivery = wm.getroomtodeliver(this.o);
+        //if (room_delivery != -1) {
+            tuples.add(new AITuple("taskinfo", "ROOM", room_delivery));
+        //}
+
+
 
         //temporary, just to check if tuples printing correctly. next step is checking if getting classified
         //System.out.println(tuples);

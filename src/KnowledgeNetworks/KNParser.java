@@ -28,6 +28,7 @@ public class KNParser {
         node = getNode();
         while (node != null) {
             nodes.add(node);
+            node.toString();
             node = getNode();
         }
 

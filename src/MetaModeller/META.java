@@ -15,20 +15,30 @@ public class META {
     int battery;
     int current_closest_obstacle;
     Goal interrupted_goal;
+    int room;
+    boolean holding_delivery;
+    boolean deliver_next;
 
     public META(ArrayList<Goal> goals) throws Exception {
         this.all_goals=goals;
         this.map = new Map();
-        this.current_closest_obstacle = -1; //will be set to a value if obstacle visible
+        this.current_closest_obstacle = 999; //will be set to a value if obstacle visible
         this.interrupted_goal=null;
+        this.room = -1;
+        this.deliver_next=false;
         //TODO: INITIALIZE WITH A GOAL
-        this.active_goal = goal_finder("#GOAL(CHARGE)");
+        this.active_goal = goal_finder("#GOAL(NURSE)");
     }
     public void modeler(ArrayList<AITuple> classifications) {
+        this.room = -1;
         String robot_direction = null;
         int robot_x = -1;
         int robot_y = -1;
         this.current_closest_obstacle = -1;
+        int charge_x=-1;
+        int charge_y=-1;
+        int nurse_x=-1;
+        int nurse_y=-1;
         ArrayList<int[]> all_obstacles = new ArrayList<>();
 
         //Print initial status
@@ -54,6 +64,11 @@ public class META {
                 this.battery = Integer.parseInt(batteryValue);  // Convert to an integer
                 System.out.println("Battery updated to: " + this.battery);
             }
+            else if (fact.startsWith("ROOM(") && fact.endsWith(")")) {
+                String roomValue = fact.substring(5, fact.length() - 1);  // Get the content inside BATTERY and strip the parentheses
+                this.room = Integer.parseInt(roomValue);  // Convert to an integer
+                System.out.println("Delivering to room updated to: " + this.room);
+            }
 
             // Case 3: $PLUGGED or $!PLUGGED
             else if (fact.equals("$PLUGGED")) {
@@ -64,6 +79,14 @@ public class META {
                 this.plugged = false;  // Set plugged to false
                 System.out.println("Plugged status updated to: " + this.plugged);
             }
+            else if (fact.equals("$HOLDING_DELIVERY")) {
+                this.holding_delivery = true;
+                System.out.println("Holding delivery status updated to: " + this.plugged);
+            }
+            else if (fact.equals("$!HOLDING_DELIVERY")) {
+                this.holding_delivery = false;  // Set plugged to false
+                System.out.println("Holding delivery status updated to: " + this.plugged);
+            }
 
             // Case 4: ROBOTCOORD(X,Y)
             else if (fact.startsWith("ROBOTCOORD(") && fact.endsWith(")")) {
@@ -72,10 +95,19 @@ public class META {
                 robot_x = Integer.parseInt(coords[0].trim());  // Convert X to int
                 robot_y = Integer.parseInt(coords[1].trim());  // Convert Y to int
                 System.out.println("Robot coordinates updated to: (" + robot_x + ", " + robot_y + ")");
-            }
-
-            // Case 5: OBSTACLECOORD(X,Y)
-            else if (fact.startsWith("OBSTACLECOORD(") && fact.endsWith(")")) {
+            } else if (fact.startsWith("CHARGESTATIONCOORD(") && fact.endsWith(")")) {
+                String coordinates = fact.substring(19, fact.length() - 1);  // Get content inside ROBOTCOORD
+                String[] coords = coordinates.split(",");  // Split by comma
+                charge_x = Integer.parseInt(coords[0].trim());  // Convert X to int
+                charge_y = Integer.parseInt(coords[1].trim());  // Convert Y to int
+                System.out.println("Charge station spotted at: (" + charge_x + ", " + charge_y + ")");
+            } else if (fact.startsWith("NURSECOORD(") && fact.endsWith(")")) {
+                String coordinates = fact.substring(11, fact.length() - 1);  // Get content inside ROBOTCOORD
+                String[] coords = coordinates.split(",");  // Split by comma
+                nurse_x = Integer.parseInt(coords[0].trim());  // Convert X to int
+                nurse_y = Integer.parseInt(coords[1].trim());  // Convert Y to int
+                System.out.println("Nurse coordinates updated to: (" + nurse_x + ", " + nurse_y + ")");
+            } else if (fact.startsWith("OBSTACLECOORD(") && fact.endsWith(")")) {
                 String coordinates = fact.substring(14, fact.length() - 1);  // Get content inside OBSTACLECOORD
                 String[] coords = coordinates.split(",");  // Split by comma
                 int x = Integer.parseInt(coords[0].trim());  // Convert X to int
@@ -86,18 +118,26 @@ public class META {
             }
 
             // Case 6: OBSTACLE(some integer)
-            else if (fact.startsWith("OBSTACLE(") && fact.endsWith(")")) {
+            else if (fact.startsWith("$OBSTACLE(") && fact.endsWith(")")) {
                 String distanceValue = fact.substring(10, fact.length() - 1);  // Get content inside OBSTACLE
                 this.current_closest_obstacle = Integer.parseInt(distanceValue);  // Convert to an integer
                 System.out.println("Current closest obstacle distance updated to: " + this.current_closest_obstacle);
-
-                if (this.current_closest_obstacle < 10 && this.battery > 30) {
-                    Goal obstacle_prevention = goal_finder("#GOAL(AVOID_OBSTACLE)");
-                    this.interrupted_goal = this.active_goal;
-                    this.active_goal = obstacle_prevention;
-                    System.out.println("Obstacle too close, changing active goal to AVOID_OBSTACLE.");
-                    System.out.println("Interrupted goal: " + this.interrupted_goal.getname());
-                }
+                goal_interrupter_for_obstacle('O', Integer.parseInt(distanceValue));
+            } else if (fact.startsWith("$CHARGESTATION(") && fact.endsWith(")")) {
+                String distanceValue = fact.substring(15, fact.length() - 1);  // Get content inside OBSTACLE
+                this.current_closest_obstacle = Integer.parseInt(distanceValue);  // Convert to an integer
+                System.out.println("Current closest obstacle distance updated to: " + this.current_closest_obstacle);
+                goal_interrupter_for_obstacle('C', Integer.parseInt(distanceValue));
+            } else if (fact.startsWith("$WALL(") && fact.endsWith(")")) {
+                String distanceValue = fact.substring(6, fact.length() - 1);  // Get content inside OBSTACLE
+                this.current_closest_obstacle = Integer.parseInt(distanceValue);  // Convert to an integer
+                System.out.println("Current closest obstacle distance updated to: " + this.current_closest_obstacle);
+                goal_interrupter_for_obstacle('X', Integer.parseInt(distanceValue));
+            } else if (fact.startsWith("$NURSE(") && fact.endsWith(")")) {
+                String distanceValue = fact.substring(7, fact.length() - 1);  // Get content inside OBSTACLE
+                this.current_closest_obstacle = Integer.parseInt(distanceValue);  // Convert to an integer
+                System.out.println("Current closest obstacle distance updated to: " + this.current_closest_obstacle);
+                goal_interrupter_for_obstacle('N', Integer.parseInt(distanceValue));
             }
         }
 
@@ -105,18 +145,42 @@ public class META {
             System.out.println("Obstacle at: (" + obstacle[0] + ", " + obstacle[1] + ")");
         }
 
-        // Update the map with robot's position and obstacles
-        this.map.updatemap(robot_x, robot_y, robot_direction, all_obstacles);
+        // Update the map with robot's position and obstacles and fills room to deliver to with D characters
+        this.map.updatemap(robot_x, robot_y, robot_direction, all_obstacles, this.room, charge_x, charge_y, nurse_x,nurse_y);
+        //this.map.printmap(this.map.worldArray);
 
         System.out.println("Robot status from map:");
         this.map.printRobotStatus();
     }
+
+    public void goal_interrupter_for_obstacle(char detected, int distance) {
+        if (distance < 10) {
+            String currentGoal = this.active_goal.getname();
+            if ((detected == 'N' && !currentGoal.equals("#GOAL(NURSE)")) ||
+                    (detected == 'C' && !currentGoal.equals("#GOAL(CHARGE)")) ||
+                    detected == 'O' || detected == 'X') {
+                Goal obstacle_prevention = goal_finder("#GOAL(AVOID_OBSTACLE)");
+                this.interrupted_goal = this.active_goal;
+                this.active_goal = obstacle_prevention;
+                System.out.println("Obstacle too close, changing active goal to AVOID_OBSTACLE.");
+                System.out.println("Interrupted goal: " + this.interrupted_goal.getname());
+            }
+        }
+    }
+
 
 
     public ArrayList<String[]> evaluator(ArrayList<String> commands) throws Exception {
         //lists to store the results of the evaluation.
         ArrayList<String> state_based_commands = new ArrayList<>();  //state-based
         ArrayList<String[]> distance_based_tuples = new ArrayList<>();  //distance-based scores
+
+        if (this.deliver_next==true) {
+            ArrayList<String[]> absolute_command = new ArrayList<>();
+            absolute_command.add(new String[]{"#DELIVER"});
+            this.deliver_next=false;
+            return absolute_command;
+        }
 
         System.out.println("Reached evaluator");
 
@@ -183,8 +247,13 @@ public class META {
             }else {
                 return false;
             }
+        } else if (this.active_goal.getname().equals("#GOAL(NURSE)")) {
+            if (command.startsWith("#PICK_DELIVERY")){
+                return true;
+            }else {
+                return false;
+            }
         }
-        //else if (this.active_goal.getname().equals("#GOAL(DELIVER)")){}
         return false;
     }
 
@@ -192,38 +261,49 @@ public class META {
     public int distance_based_scoring(String command) throws Exception {
         //e score name corresponding to the active goal
         String scorename = this.active_goal.getCorrespondingScoreName();
-
         //object to score based on the score name
         String object_to_score = extractScoreObject(scorename);
 
         if (object_to_score.equals("OBSTACLE")) {
+            ArrayList<Integer> distances = new ArrayList<>();
             // distance to 'X' and 'O' after the move
             int dist_to_x = this.map.distance_to_char_after_move(command, 'X');
             int dist_to_o = this.map.distance_to_char_after_move(command, 'O');
-
+            int dist_to_h = this.map.distance_to_char_after_move(command, 'H');
+            int dist_to_c = this.map.distance_to_char_after_move(command, 'C');
+            int dist_to_n = this.map.distance_to_char_after_move(command, 'N');
+            distances.add(dist_to_x);
+            distances.add(dist_to_h);
+            distances.add(dist_to_o);
             //distance is -1, return -1 (invalid move)
-            if (dist_to_x == -1 || dist_to_o == -1) {
+            if (dist_to_x == -1 || dist_to_o == -1 || dist_to_h == -1 ||dist_to_c==-1 || dist_to_n==-1) {
                 return -1;
             }
-
             //not the "#GOAL(CHARGE)" goal, check distance to 'C'
-            if (!(this.active_goal.getname().equals("#GOAL(CHARGE)"))) {
-
-                int dist_to_c = this.map.distance_to_char_after_move(command, 'C');
-                if (dist_to_c == -1) {
-                    return -1;
-                }
-
-                int minDist = Math.min(dist_to_x, Math.min(dist_to_o, dist_to_c));
-                return minDist;
+            if (!(this.interrupted_goal.getname().equals("#GOAL(CHARGE)"))) {
+                distances.add(dist_to_c);
+            }
+            if (!(this.interrupted_goal.getname().equals("#GOAL(NURSE)"))) {
+                distances.add(dist_to_n);
             }
 
-            int minDist = Math.min(dist_to_x, dist_to_o);
+            int minDist = Collections.min(distances);
             return minDist;
 
         } else if (object_to_score.equals("C")) {
             int dist_to_c = this.map.distance_to_char_after_move(command, 'C');
             return dist_to_c;
+
+        } else if (object_to_score.equals("ROOM")) {
+            int dist_to_D = this.map.distance_to_char_after_move(command, 'D');
+            if (dist_to_D==0) this.deliver_next= true;
+            return dist_to_D;
+
+
+        } else if (object_to_score.equals("N")) {
+            int dist_to_n = this.map.distance_to_char_after_move(command, 'N');
+            return dist_to_n;
+
         }
 
         //no smatches, return -1
@@ -245,11 +325,10 @@ public class META {
             String[] firstTuple = evaluated_commands.get(0);
             //state based command case
             if (firstTuple.length == 1) {
-                //TODO: DELIVERY CASES LATER
-                if (this.battery >= 80 && this.plugged==true) {
+                if (this.battery >= 90 && this.plugged==true) {
                     if (containsCommand(evaluated_commands, "#UNPLUG")) {final_command="#UNPLUG";}
                     else {final_command = "#CHARGE";}
-                } else if (this.battery < 80 && this.plugged==true){
+                } else if (this.battery < 90 && this.plugged==true){
                     if (containsCommand(evaluated_commands, "#CHARGE")) {final_command="#CHARGE";}
                     else {final_command = "#UNPLUG";}
                 } else {
@@ -268,7 +347,6 @@ public class META {
             }
         }
         //Part 2: adjusting goal
-        //TODO: later do the whole dlivery thing
         //case where was previously interrupted
         if (this.interrupted_goal!=null) {
             this.active_goal=this.interrupted_goal;
@@ -276,18 +354,29 @@ public class META {
         }
         //DELIVERING SET AS A STANDARD GOAL AS THIS IS THE ROBOTS MAIN GOAL
         if (this.active_goal.getname().equals("#GOAL(CHARGE)") && final_command.startsWith("#UNPLUG")) {
-            this.active_goal = goal_finder("#GOAL(DELIVER)");
-        } else if (this.battery < 30) { //predicting that will need to charge later
+            if (this.holding_delivery==true) this.active_goal = goal_finder("#GOAL(DELIVER)");
+            if (this.holding_delivery==false && this.room != -1) this.active_goal = goal_finder("#GOAL(NURSE)");
+            if (this.holding_delivery==false && this.room == -1)this.active_goal = goal_finder("#GOAL(AVOID_OBSTACLE)");
+        } else if (this.battery < 25) { //predicting that will need to charge later
             this.active_goal = goal_finder("#GOAL(CHARGE)");
-        } //todo: the whole delivery thing later
+            //returning here since charging is therefore a priority now
+            AITuple command = string_to_tuple(final_command);
+            return command;
+        } else if (this.holding_delivery==true && this.room != -1) {
+            this.active_goal = goal_finder("#GOAL(DELIVER)");
+        } else if (this.holding_delivery==false && this.room != -1){
+            this.active_goal = goal_finder("#GOAL(NURSE)");
+        } else if (this.active_goal.getname().equals("#GOAL(DELIVER)") && this.room==-1 && this.holding_delivery==false) {
+            this.active_goal=goal_finder("#GOAL(AVOID_OBSTACLE");
+        }
+
 
         //Part 3: converting final_command to return to AITuple and returning
         AITuple command = string_to_tuple(final_command);
         return command;
     }
 
-    //TO DO: find out return type to return a command
-    //so that it is compatible with the worldmodel
+
     public AITuple think(ArrayList<AITuple>   classifications, ArrayList<String> commands) throws Exception {
         System.out.println(commands);
         modeler(classifications);

@@ -43,15 +43,15 @@ object= rect 0 275 150 20
 object= rect 150 75 20 80
 object= rect 150 200 20 150
 
+object= circle 200 220 10 10
+
 # charge station
 chargeStation= 50 50 yellow
 
-object= circle 200 220 10 10
+nurseStation= 120 50 green
 
-#state and goal related info: battery state, active goal, direction, plugged state
-#for later: goal=
-#for later: deliveries=
-#for later: nurseStation=
+
+#state and goal related info: battery state, plugged state, delivery
 
 battery= 100
 plugged= false

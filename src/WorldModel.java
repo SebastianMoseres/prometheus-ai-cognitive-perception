@@ -378,7 +378,13 @@ public class WorldModel {
     public String Orientation(WorldObject o) {return o.direction;}
     public void setrobotplugged(WorldObject o, boolean plugged_state) {o.robot.setpluggledState(plugged_state);}
     public void setrobotbattery(WorldObject o, int battery) {o.robot.setbatteryLevel(battery);}
-    //public void setrobotX(WorldObject o, int XCoord) {o.robot.setXCoord(XCoord);}
-    //public void setrobotY(WorldObject o, int YCoord) {o.robot.setYCoord(YCoord);}
+
+
+    public void setdelivery(WorldObject o, boolean holding_del) {o.robot.setHoldingDelivery(holding_del);}
+    public boolean isdeliveryheld(WorldObject o) {return o.robot.isHoldingDelivery();}
+    public int getroomtodeliver(WorldObject o) {return o.robot.getRoomToDeliver();}
+
+    public void setroomtodeliver(WorldObject o, int num) {o.robot.setRoomToDeliver(num);}
+
 
 }

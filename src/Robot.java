@@ -18,6 +18,7 @@ public class Robot {
     //State parameters
     private int battery = 100;
     private boolean plugged = false;
+    private boolean holding_delivery;
 
     private ArrayList<String> delivery_list = null;
 
@@ -29,6 +30,7 @@ public class Robot {
     AIProcedure ai;
     private String knowledgeBaseFilename;
     public String aiType;
+    public int room_to_deliver;
 
     // Methods
 
@@ -40,6 +42,7 @@ public class Robot {
         this.endY = 0;
         this.painted = false;
         this.aiType = aiType;
+        this.room_to_deliver=-1;
 
 
         if (aiType.equals("sometimesRandom")) {
@@ -322,6 +325,8 @@ public class Robot {
             return "black";
         } else if (color.equals(Color.gray)) {
             return "gray";
+        }else if (color.equals(Color.green)) {
+            return "green";
         }
         return null;
     }
@@ -360,6 +365,23 @@ public class Robot {
 
 
 
-    // TODO: Future - picture method
-    // TODO: Future - depth-array method
+    public boolean isHoldingDelivery() {
+        return holding_delivery;
+    }
+
+    public void setHoldingDelivery(boolean holding_delivery) {
+        this.holding_delivery = holding_delivery;
+    }
+
+    public int getRoomToDeliver() {
+        return room_to_deliver;
+    }
+
+    public void setRoomToDeliver(int roomToDeliver) {
+        this.room_to_deliver = roomToDeliver;
+    }
+
+
+
+
 }

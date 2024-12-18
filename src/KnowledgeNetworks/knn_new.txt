@@ -47,6 +47,21 @@ KN:
   RULE_FILE: src/KnowledgeNetworks/charging.txt :END
 :ENDKN
 
+KN:
+  TAG: DELIVERY
+  ACT: 0
+  THR: 1
+  TAGS: OBSTACLE SAVE_STATE DONE_DELIVERY :END
+  RULE_FILE: src/KnowledgeNetworks/delivering.txt :END
+:ENDKN
+
+KN:
+  TAG: NURSE
+  ACT: 0
+  THR: 1
+  TAGS: OBSTACLE SAVE_STATE :END
+  RULE_FILE: src/KnowledgeNetworks/nurse.txt :END
+:ENDKN
 
 KN:
   TAG: #GOAL(DELIVER)
@@ -88,6 +103,20 @@ KN:
   ACT: 0
   THR: 1
   TAGS: DIST(OBSTACLE) :END
+:ENDKN
+
+KN:
+  TAG: #GOAL(NURSE)
+  ACT: 0
+  THR: 1
+  TAGS: MIN(#SCORE(N)) :END
+:ENDKN
+
+KN:
+  TAG: #SCORE(N)
+  ACT: 0
+  THR: 1
+  TAGS: DIST(N) :END
 :ENDKN
 
 

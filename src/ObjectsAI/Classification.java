@@ -17,16 +17,11 @@ public class Classification {
     private int sensed_object_dist; //stores the distance of the detected object by sensor
     private boolean object_being_touched;
     private boolean plugged;
-    private String delivery; //"O" or "-"
     private boolean turned_on; //unless turned false by user or battery at 0, is true
+    private boolean holding_delivery;
+    private int room;
 
-    /*fields taken from deliveries getters and concerning the state of the tasks queues and current deliveries*/
-    //private Tasks deliveries;
-    /*
-    private LinkedList<Character> emergency_queue; //queue of tasks that the robot has to accomplish that are urgent
-    private LinkedList<Character> priority_regular_queue; //queue of tasks that the robot has to accomplish; not urgent
-    private boolean current_emergency; //true if the current task to accomplish is an emergency
-    */
+
     private String destination; // position of the destination if currently delivering or "-" otherwise
 
     public Classification(ArrayList<AITuple> simulator_output) {
@@ -35,9 +30,10 @@ public class Classification {
         this.robot_row = -1;
         //this.deliveries = deliveries; // old implementation of tasks : load a list of tasks from file
         this.destination = "-";
-        this.delivery = "-";
         this.turned_on = true;
         this.plugged = false;
+        this.room=-1;
+        this.holding_delivery=false;
     }
 
 
@@ -99,13 +95,11 @@ public class Classification {
             } else if ("sensor".equals(t.category)) {
                 switch (t.tag){
 
-                                        /*
-
                     case "ULTRASOUND": // Detected Object Distance to robot
                         if (t.type == 'i' && t.iValue != 0) {
-                            this.north_distances.add(t.iValue);
+                            this.sensed_object_dist = t.iValue;
                         } break;
-                     */
+
                     case "INFRARED": // Detected Object Distance to robot
                         if (t.type == 'i') {
                             this.sensed_object_dist = t.iValue;
@@ -132,24 +126,27 @@ public class Classification {
                         System.out.println("Unknown tag: " + t.tag);
                         break;
                 }
-            } //TODO: LATER IMPLEMENT DELIVERY STUFF AND CORRECT
-             /* else if ("task".equals(t.category)){
+            }else if ("taskinfo".equals(t.category)){
                 switch (t.tag) {
-                    case "DESTINATION":
-                        if (t.type == 's' && t.sValue != null) { // this string has syntax: "x,y" where x and y are integers representing position
-                            this.destination = t.sValue;
-                        }
-                        break;
+                    case "ROOM":
+                        if (t.type == 'i') {
+                            this.room= t.iValue;
+                        } break;
 
-                    case "DELIVERY": // delivery being carried
+                    case "HOLDING_DELIVERY": // delivery being carried
                         if (t.type == 's' && t.sValue != null) {
-                            if ("O".equals(t.sValue) || "-".equals(t.sValue)) {
-                                this.delivery = t.sValue;
-                            } else {
-                                System.out.println("Classification Error - Invalid delivery.");
+                            switch (t.sValue) {
+                                case "true":
+                                    this.holding_delivery = true;
+                                    break;
+                                case "false":
+                                    this.holding_delivery = false;
+                                    break;
+                                default:
+                                    System.out.println("Classification Error - Invalid holding delivery.");
+                                    break;
                             }
-                        }
-                        break;
+                        } break;
 
                     default:
                         System.out.println("Unknown tag: " + t.tag);
@@ -157,7 +154,6 @@ public class Classification {
                 }
 
             }
-             */
         }
     }
 
@@ -192,13 +188,35 @@ public class Classification {
                     break;
                 case "YELLOW":
                     mvmt_classifications.add("$AT(C)");
+                    mvmt_classifications.add("$!AT(N)");
+                    mvmt_classifications.add("$!TOUCHING(OBSTACLE)");
+                    mvmt_classifications.add("$!TOUCHING(WALL)");
                     break;
-                case "BLACK", "RED": //Wall color
+                case "RED":
                     mvmt_classifications.add("$TOUCHING(OBSTACLE)");
                     mvmt_classifications.add("OBSTACLE");
+                    mvmt_classifications.add("$!AT(N)");
+                    mvmt_classifications.add("$!TOUCHING(WALL)");
+                    mvmt_classifications.add("$!AT(C)");
+
                     break;
+                case "BLACK":
+                    mvmt_classifications.add("$TOUCHING(WALL)");
+                    mvmt_classifications.add("OBSTACLE");
+                    mvmt_classifications.add("$!TOUCHING(OBSTACLE)");
+                    mvmt_classifications.add("$!AT(N)");
+                    mvmt_classifications.add("$!AT(C)");
+
+                case "GREEN":
+                    mvmt_classifications.add("$AT(N)");
+                    mvmt_classifications.add("NURSE");
+                    mvmt_classifications.add("$!TOUCHING(OBSTACLE)");
+                    mvmt_classifications.add("$!TOUCHING(WALL)");
+                    mvmt_classifications.add("$!AT(C)");
+
                 default:
-                    break;
+                    mvmt_classifications.add("$!TOUCHING(OBSTACLE)");
+                    mvmt_classifications.add("$!TOUCHING(WALL)");
             }
         }
 
@@ -206,24 +224,71 @@ public class Classification {
             mvmt_classifications.add("$!TOUCHING(OBSTACLE)");
         }
 
+        if (!mvmt_classifications.contains("$TOUCHING(WALL)")) {
+            mvmt_classifications.add("$!TOUCHING(WALL)");
+        }
+
+        if (!mvmt_classifications.contains("$AT(N)")) {
+            mvmt_classifications.add("$!AT(N)");
+        }
+
         if (this.sensed_object_dist < 100) {
             switch (this.sensed_object_color) {
                 case "GREY": //this is the background, nothing was sensed
                     mvmt_classifications.add("$!DETECT(OBSTACLE)");
                     mvmt_classifications.add("$!DETECT(C)");
+                    mvmt_classifications.add("$!DETECT(N)");
+                    mvmt_classifications.add("$!DETECT(WALL)");
+
                     break;
                 case "YELLOW":
                     mvmt_classifications.add("$CHARGESTATION(" + String.valueOf(this.sensed_object_dist) + ")");
+                    mvmt_classifications.add("$DETECT(C)");
+                    mvmt_classifications.add("$!DETECT(N)");
+                    mvmt_classifications.add("$!DETECT(WALL)");
                     mvmt_classifications.add("$!DETECT(OBSTACLE)");
                     break;
-                case "BLACK", "RED": //Wall color, MAYBE LATER DISTINGUISH BETWEEN THE TWO
+                case "RED":
                     mvmt_classifications.add("$OBSTACLE(" + String.valueOf(this.sensed_object_dist) + ")");
                     mvmt_classifications.add("$!DETECT(C)");
+                    mvmt_classifications.add("$!DETECT(N)");
+                    mvmt_classifications.add("$DETECT(OBSTACLE)");
+                    mvmt_classifications.add("$!DETECT(WALL)");
                     break;
+                case "BLACK":
+                    mvmt_classifications.add("$WALL(" + String.valueOf(this.sensed_object_dist) + ")");
+                    mvmt_classifications.add("$!DETECT(C)");
+                    mvmt_classifications.add("$!DETECT(N)");
+                    mvmt_classifications.add("$!DETECT(OBSTACLE)");
+                    mvmt_classifications.add("$DETECT(WALL)");
+                    break;
+                case "GREEN": //Nurse color
+                    mvmt_classifications.add("$NURSE(" + String.valueOf(this.sensed_object_dist) + ")");
+                    mvmt_classifications.add("$!DETECT(C)");
+                    mvmt_classifications.add("$DIR(N)");
+                    mvmt_classifications.add("NURSE");
+                    mvmt_classifications.add("$!DETECT(OBSTACLE)");
+                    mvmt_classifications.add("$!DETECT(WALL)");
+
                 default:
-                    break;
+                    mvmt_classifications.add("$!DETECT(OBSTACLE)");
+                    mvmt_classifications.add("$!DETECT(WALL)");
+                    mvmt_classifications.add("$!DETECT(N)");
+
             }
         }
+        if (!mvmt_classifications.contains("$DETECT(OBSTACLE)")) {
+            mvmt_classifications.add("$!DETECT(OBSTACLE)");
+        }
+
+        if (!mvmt_classifications.contains("$DETECT(WALL)")) {
+            mvmt_classifications.add("$!DETECT(WALL)");
+        }
+
+        if (!mvmt_classifications.contains("$DETECT(N)")) {
+            mvmt_classifications.add("$!DETECT(N)");
+        }
+
 
         switch (this.direction) {
             case 0:
@@ -239,7 +304,6 @@ public class Classification {
                 mvmt_classifications.add("DIR(SOUTH)");
                 break;
         }
-        //TODO: NURSING STATION AND ROOM DELVERY AND SUCH LATER
         return mvmt_classifications;
     }
 
@@ -252,7 +316,7 @@ public class Classification {
         } else {
             state_classifications.add("$!BATTERY(EMPTY)");
         }
-        if (this.battery >= 100) {
+        if (this.battery >= 90) {
             state_classifications.add("$BATTERY(FULL)");
         } else {
             state_classifications.add("$!BATTERY(FULL)");
@@ -274,6 +338,22 @@ public class Classification {
             state_classifications.add("SAVE_STATE");
 
         }
+
+        if (this.holding_delivery==true) {
+            state_classifications.add("$HOLDING_DELIVERY");
+            state_classifications.add("DELIVERY");
+        } else {
+            state_classifications.add("$!HOLDING_DELIVERY");
+            state_classifications.add("DONE_DELIVERY");
+
+        }
+
+
+        state_classifications.add("ROOM("+ String.valueOf(this.room)+")");
+        state_classifications.add("NURSE");
+
+
+
         return state_classifications;
     }
 
@@ -315,6 +395,9 @@ public class Classification {
                 break;
             case "RED": //objects color
                 distance_classifications.add("OBSTACLECOORD(" + String.valueOf(obj_x_coord) + "," + String.valueOf(obj_y_coord) + ")");
+                break;
+            case "GREEN":
+                distance_classifications.add("NURSECOORD(" + String.valueOf(obj_x_coord) + "," + String.valueOf(obj_y_coord) + ")");
                 break;
             default:
                 break;

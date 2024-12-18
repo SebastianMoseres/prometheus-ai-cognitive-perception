@@ -70,9 +70,14 @@ public class Map {
                 if (wo.xCoord < maxWidth && wo.yCoord < maxHeight) {
                     worldArray[wo.yCoord][wo.xCoord] = 'C';  // Charge station
                 }
+            } else if (wo.shape.equals("nurseStation=") || wo.shape.equals("nurseStation")) {
+                // Charge stations become 'C'
+                if (wo.xCoord < maxWidth && wo.yCoord < maxHeight) {
+                    worldArray[wo.yCoord][wo.xCoord] = 'N';  // Nharge station
+                }
             } else if (wo.shape.equals("robot=")) {
                 // Robots become 'R'
-                this.robot_width= wo.xEnd;
+                this.robot_width = wo.xEnd;
                 this.robot_height = wo.yEnd;
                 for (int i = wo.yCoord; i < wo.yCoord + wo.yEnd; i++) {
                     for (int j = wo.xCoord; j < wo.xCoord + wo.xEnd; j++) {
@@ -90,8 +95,8 @@ public class Map {
 
     public void setRobot(int x, int y, String dir) {
         int i, j;
-        for(j=y; j<y+this.robot_height; j++) {
-            for(i=x; i<x+this.robot_width; i++) {
+        for (j = y; j < y + this.robot_height; j++) {
+            for (i = x; i < x + this.robot_width; i++) {
                 this.worldArray[j][i] = 'R';
             }
         }
@@ -106,16 +111,15 @@ public class Map {
 
         if (robot != null) {
             robot.xCoord = x;
-            robot.yCoord=y;
-            robot.direction=dir;
+            robot.yCoord = y;
+            robot.direction = dir;
         }
     }
 
 
-
     //modify so that it works according to tuple classifications, should
     //also take them as input
-    public void updatemap(int robot_x, int robot_y, String direction, ArrayList<int[]> obstacles_coords) {
+    public void updatemap(int robot_x, int robot_y, String direction, ArrayList<int[]> obstacles_coords, int room_num, int charge_x, int charge_y, int nurse_x, int nurse_y) {
 
         //First removing objects from list except for robot since not visible anymore
         Iterator<MemorizedObject> iterator = this.objects.iterator();
@@ -125,6 +129,11 @@ public class Map {
                 iterator.remove(); // Remove the object unless robot
             }
         }
+
+        //adding new spotted nurse and charge stations coordinates
+        if (charge_x!=-1 && charge_y!=1) this.staticmap[charge_x][charge_y] = 'C';
+        if (nurse_x!=-1 && nurse_y!=1) this.staticmap[nurse_x][nurse_y] = 'N';
+
 
         //Second, making worldarray into static empty to fill it out later
         this.worldArray = new char[worldHeight][worldWidth];
@@ -144,9 +153,15 @@ public class Map {
 
                 //walls are memorized in static map, and obstacles are marked by O
                 if (x >= 0 && x < worldHeight && y >= 0 && y < worldWidth) {
-                    worldArray[x][y] = 'O';
+                    if (worldArray[x][y] != 'X') worldArray[x][y] = 'O';
                 }
             }
+        }
+
+        if (room_num != -1) { fillRoom(room_num, 'D');
+        }else {
+            fillRoom(1, 'H');
+            fillRoom(2, 'H');
         }
 
     }
@@ -159,7 +174,7 @@ public class Map {
         for (int i = 0; i < map.length; i++) {
             for (int j = 0; j < map[i].length; j++) {
                 // If the map element is not 'X', set it to a space (' ')
-                if (map[i][j] != 'X' && map[i][j] != 'C' && map[i][j] != 'N' ) {
+                if (map[i][j] != 'X' && map[i][j] != 'C' && map[i][j] != 'N') {
                     newMap[i][j] = ' ';
                 } else {
                     newMap[i][j] = map[i][j]; // Preserve 'X' values
@@ -309,7 +324,6 @@ public class Map {
     // Function to move all Rs by a given x and y displacement with checks
     public int moveAllRs(int xDisplacement, int yDisplacement) {
         int return_val = 1;
-
         // Step 1: Collect coordinates of all 'R' positions
         ArrayList<int[]> rCoordinates = new ArrayList<>();
 
@@ -322,14 +336,14 @@ public class Map {
         }
 
 
-        // Step 3: Add displacement to each coordinate and check target positions
+        // Step 2: Add displacement to each coordinate and check target positions
         ArrayList<int[]> newRCoordinates = new ArrayList<>();
 
         for (int[] coords : rCoordinates) {
             int oldX = coords[0];
             int oldY = coords[1];
-            int newY = oldY + yDisplacement;
-            int newX = oldX + xDisplacement;
+            int newY = oldY + yDisplacement +4; //TODO: REMOVE LATER IF NOT OKAY
+            int newX = oldX + xDisplacement +4; //TODO: REMOVE LATER IF NOT OKAY
 
 
             //new coordinates are within bounds of the world array
@@ -346,16 +360,30 @@ public class Map {
                     newRCoordinates.add(new int[]{newX, newY});
                     return_val = 2;  // Return 2 for successful movement to 'D'
                 } else {
+                    System.out.println("thouching stuff");
                     //invalid position (any character other than ' ', 'R', or 'D')
-                    return 0;  // 0 if invalid position
+                    return -1;  // 0 if invalid position
                 }
             } else {
                 //out of bounds, return 0
-                return 0;
+                return -1;
             }
         }
 
-        // At this point, all 'R' positions have been checked
+        //Step 3: removing old robot from map
+        for (int[] coords : rCoordinates) {
+            int oldX = coords[0];
+            int oldY = coords[1];
+            this.evaluation_map[oldX][oldY] = ' ';
+        }
+
+        //Step 4: adding robot after move to map
+        for (int[] coords : newRCoordinates) {
+            int newX = coords[0];
+            int newY = coords[1];
+            this.evaluation_map[newX][newY] = 'R';
+        }
+
         return return_val;
     }
 
@@ -499,11 +527,12 @@ public class Map {
     }
 
     public int distance_to_char_after_move(String command, char obj) throws Exception {
-        //TODO: err_code 2 means entering room, use when implementing tasks
         int err_code = execute_move(command);
         String direction = find_robot_direction();
         //this means the move is out of bounds or something
-        if (err_code == 0) return -1; //negative value means error
+        if (err_code == -1) return -1; //negative value means error
+        //err_code 2 means entering room, use when implementing tasks
+        if (err_code == 2 && obj=='D') return 0;
         if (command.startsWith("#TURN")) {
             int turn_index = parse_move(command);
             String current_direction = find_robot_direction();
@@ -561,6 +590,71 @@ public class Map {
         } else {
             System.out.println("No robot found in the world.");
         }
+    }
+
+    public void fillRoom(int roomNumber, char room) {
+        int currentRoom = -1;
+        int starting_index_room=0;
+        int ending_index_room=0;
+        char previous_char = 'X';
+
+        for (int i=0; i< worldHeight; i++) {
+            if (this.worldArray[i][40] == 'X' && previous_char == 'X') {
+                previous_char = 'X';
+            } else if (this.worldArray[i][40]==' ' && previous_char == 'X') {
+                currentRoom+=1;
+                previous_char = ' ';
+                if (currentRoom == roomNumber) {starting_index_room = i;}
+            } else if (this.worldArray[i][40]==' ' && previous_char == ' '){
+                previous_char = ' ';
+
+            } else if (this.worldArray[i][40]=='X' && previous_char == ' '){
+                previous_char = 'X';
+                if (currentRoom == roomNumber) {ending_index_room = i-1; break;}
+
+            }
+        }
+
+        int first_starting_width_room = -1;
+        int first_ending_width_room = -1;
+
+        // Scan the first row of the room (starting_index_room) to find the width
+        for (int j = 0; j < worldWidth; j++) {
+            if (this.worldArray[starting_index_room][j] == ' ' && first_starting_width_room == -1) {
+                first_starting_width_room = j;
+            }
+            if (this.worldArray[starting_index_room][j] == 'X' && first_starting_width_room != -1) {
+                first_ending_width_room = j - 1;
+                break;
+            }
+        }
+        int last_starting_width_room = -1;
+        int last_ending_width_room = -1;
+
+        for (int j = 0; j < worldWidth; j++) {
+            if (this.worldArray[ending_index_room][j] == ' ' && last_starting_width_room == -1) {
+                last_starting_width_room = j; // First non-wall character
+            }
+            if (this.worldArray[ending_index_room][j] == 'X' && last_starting_width_room != -1) {
+                last_ending_width_room = j - 1; // First wall after the room starts
+                break;
+            }
+        }
+
+        int starting_width_room = Math.max(first_starting_width_room, last_starting_width_room);
+        int ending_width_room = Math.min(first_ending_width_room, last_ending_width_room);
+
+
+
+        for (int i = starting_index_room; i <= ending_index_room; i++) {
+            for (int j = starting_width_room; j <= ending_width_room; j++) {
+                if (this.worldArray[i][j] == ' ') {
+                    this.worldArray[i][j] = room;
+                }
+            }
+        }
+
+
     }
 }
 

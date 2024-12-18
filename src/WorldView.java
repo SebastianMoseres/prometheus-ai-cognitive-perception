@@ -121,11 +121,17 @@ public class WorldView {
                         wm.charge(o);
                     } else System.out.println("No such cmd defined!");
 
-                } else {
+                } else { //TODO: IMPLEMENT SAVE STATE AND TURNING OFF
                     int value = recommendation.iValue;
                     if (recommendation.tag.startsWith("#FORWARD")) wm.forward(o, value);
                     else if (recommendation.tag.startsWith("#REVERSE")) wm.reverse(o, value);
                     else if (recommendation.tag.startsWith("#TURN")) wm.turn(o, value);
+                    else if (recommendation.tag.startsWith("#DELIVER")) {
+                        wm.setroomtodeliver(o,-1);
+                        wm.setdelivery(o, false);
+                    } else if (recommendation.tag.startsWith("#PICK_DELIVERY")) {
+                        wm.setdelivery(o,true);
+                    } else if (recommendation.tag.startsWith("$WAIT")) continue;
                     else System.out.println("No such cmd defined!");
 
                 }
@@ -183,6 +189,14 @@ public class WorldView {
 
                 } else if (wo.shape.equals("chargeStation=") || wo.shape.equals("chargeStation")) {
                     g.setColor(Color.yellow);
+
+                    // Colour in top of charging Station
+                    g.fillRect(wo.xCoord, wo.yCoord, 10, 10);
+
+                    wm.fillChargeStation(Color.yellow, wo.xCoord, wo.yCoord, 10, 10);
+
+                }else if (wo.shape.equals("nurseStation=") || wo.shape.equals("nurseStation")) {
+                    g.setColor(Color.green);
 
                     // Colour in top of charging Station
                     g.fillRect(wo.xCoord, wo.yCoord, 10, 10);

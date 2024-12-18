@@ -96,6 +96,11 @@ public class ConfigFileReader {
                 data2 = fileReader.next();
                 data3 = fileReader.next(); //color of the charging station, put in ID
                 objects.add(new WorldObject(token, data3, Integer.parseInt(data1), Integer.parseInt(data2) ));
+            } else if (token.equals("nurseStation=")) {
+                data1 = fileReader.next();
+                data2 = fileReader.next();
+                data3 = fileReader.next(); //color of the nurs station, put in ID
+                objects.add(new WorldObject(token, data3, Integer.parseInt(data1), Integer.parseInt(data2)));
             } else if (token.equals("battery=")){
                 data1 = fileReader.next();
                 for (WorldObject obj : objects) {
@@ -116,8 +121,15 @@ public class ConfigFileReader {
                         obj.robot.setpluggledState(plugged_state);
                     }
                 }
-            }
-            else {
+            } else if (token.equals("delivery=")){
+                data1 = fileReader.next();
+
+                for (WorldObject obj : objects) {
+                    if (obj.robot != null) {
+                        obj.robot.setRoomToDeliver(Integer.parseInt(data1));
+                    }
+                }
+            } else {
                 System.out.println("Config file token error: "+token);
             }
 
