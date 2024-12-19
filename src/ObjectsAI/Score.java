@@ -62,7 +62,7 @@ public class Score {
     }
 
     public boolean check(String correspondingScoreName) throws FileNotFoundException {
-        KNParser kp = new KNParser("src/KnowledgeNetworks/knn_new.txt");
+        KNParser kp = new KNParser("src/KnowledgeNetworks/knn.txt");
         ArrayList<KnowledgeNode> allNodes = kp.getAllKnowledgeNodes();
 
         for (KnowledgeNode node: allNodes){

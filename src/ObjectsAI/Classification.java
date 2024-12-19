@@ -320,6 +320,9 @@ public class Classification {
     private ArrayList<String> state_fn() {
         ArrayList<String> state_classifications = new ArrayList<String>();
         //classifying battery into full, half, empty
+        if (this.battery <2) {
+            this.turned_on=false;
+        }
         if (this.battery < 20) {
             state_classifications.add("$BATTERY(EMPTY)");
             state_classifications.add("BATTERY");
@@ -342,7 +345,6 @@ public class Classification {
             state_classifications.add("BATTERY");
 
         }
-        //TODO: if manually turned off, to send turn off state
         if (this.turned_on == false) {
             state_classifications.add("$TURNING_OFF");
             state_classifications.add("SAVE_STATE");

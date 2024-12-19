@@ -12,7 +12,7 @@ public class TesterKNN {
             ArrayList<AITuple> inputs      = new ArrayList<>();
             ArrayList<KnowledgeNode> nodes;
             ArrayList<Rule> results;
-            KNN knn = new KNN("src/KnowledgeNetworks/knn_new.txt");
+            KNN knn = new KNN("src/KnowledgeNetworks/knn.txt");
 
             //testing that it is capable of returning goals
             ArrayList<Goal> goals= knn.think("$NIL");

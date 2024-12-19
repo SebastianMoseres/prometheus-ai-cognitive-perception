@@ -27,19 +27,12 @@ public class Prometheus {
     WorldModel wm;
     WorldObject o;
 
-    // TODO: Next steps for Prometheus
-    //    1. Need to make AI config file
-    //    2. Need to create code to process AI config file
-    //    3. Build avatar and attach AI from config
-    //    4. Test that it works by having avatar move around
-    //    5. Next step: avatar configuration file
-    //    6. Directory structure for testing config files & experiments
 
     public Prometheus() throws Exception {
         this.wm = null;
         this.o = null;
 
-        this.knn = new KNN("src/KnowledgeNetworks/knn_new.txt");
+        this.knn = new KNN("src/KnowledgeNetworks/knn.txt");
         this.es = new ES(new ArrayList<>());
 
         this.starting = 0;
@@ -146,17 +139,13 @@ public class Prometheus {
         }
 
         int room_delivery = wm.getroomtodeliver(this.o);
-        //if (room_delivery != -1) {
-            tuples.add(new AITuple("taskinfo", "ROOM", room_delivery));
-        //}
+        tuples.add(new AITuple("taskinfo", "ROOM", room_delivery));
 
 
 
-        //temporary, just to check if tuples printing correctly. next step is checking if getting classified
-        //System.out.println(tuples);
 
-        //TODO: Later deal with case of reading again from saved before shutting down file, although should
-        //happen in META, and not here I think???
+
+
 
         if (this.starting == 0){
             this.classification = new Classification(tuples);

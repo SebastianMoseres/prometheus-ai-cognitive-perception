@@ -129,7 +129,9 @@ public class WorldView {
                     } else if (recommendation.tag.startsWith("#PICK_DELIVERY")) {
                         wm.setdelivery(o,true);
                     } else if (recommendation.tag.startsWith("$WAIT")) {continue;
-                    } else System.out.println("No such cmd defined!");
+                    } else if (recommendation.tag.startsWith("#SAVE_STATE")) {
+                        this.done = true;
+                    }else System.out.println("No such cmd defined!");
 
                 } else {
                     int value = recommendation.iValue;

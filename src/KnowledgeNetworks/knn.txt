@@ -64,6 +64,14 @@ KN:
 :ENDKN
 
 KN:
+  TAG: SAVE_STATE
+  ACT: 0
+  THR: 1
+  TAGS:  :END
+  RULE_FILE: src/KnowledgeNetworks/save_state.txt :END
+:ENDKN
+
+KN:
   TAG: #GOAL(DELIVER)
   ACT: 0
   THR: 1

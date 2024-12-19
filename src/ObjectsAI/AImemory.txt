@@ -1,10 +1,11 @@
 Robot State:
 Plugged: false
-Holding Delivery: true
-Battery: 65
-X Coord: 150
-Y Coord: 161
+Holding Delivery: false
+Battery: 2
+X Coord: 51
+Y Coord: 60
 Height: 10
 Width: 10
-Room to Deliver: 1
+Room to Deliver: 2
 Direction: west
+Deliver next: false

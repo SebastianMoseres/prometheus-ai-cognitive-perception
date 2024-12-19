@@ -21,7 +21,6 @@ public class META {
     int room;
     boolean holding_delivery;
     boolean deliver_next;
-    int immediate_last_turn_count;
     int robot_x;
     int robot_y;
     int robot_height;
@@ -29,15 +28,37 @@ public class META {
     String direction;
 
     public META(ArrayList<Goal> goals) throws Exception {
+        //Initial bootup. Loads goals
         this.all_goals=goals;
+        //Loading AImemory from file
         loadRobotFromFile("src/ObjectsAI/AImemory.txt");
+        //Map method loads map from file AImap
         this.map = new Map(this.robot_height,this.robot_width);
         this.current_closest_obstacle = 999; //will be set to a value if obstacle visible
-        this.interrupted_goal=null;
-        this.room = -1;
-        this.deliver_next=false;
-        //TODO: INITIALIZE WITH A GOAL
-        this.active_goal = goal_finder("#GOAL(NURSE)");}
+        //initalizing with a goal
+        this.active_goal = initial_goal();
+    }
+
+  public Goal initial_goal() {
+        Goal init_goal;
+        if (this.battery<20 || this.plugged==true) {
+            init_goal = goal_finder("#GOAL(CHARGE)");
+            return init_goal;
+        }
+        if (this.holding_delivery==true && this.room != -1) {
+            init_goal = goal_finder("#GOAL(DELIVER)");
+            return init_goal;
+        }
+        if (this.room!=-1 && this.holding_delivery==false) {
+            init_goal = goal_finder("#GOAL(NURSE)");
+            return init_goal;
+        }
+        //standard would be to wait at nurse if charged and nothing to do
+        init_goal = goal_finder("#GOAL(NURSE)");
+        return init_goal;
+  }
+
+
     public void modeler(ArrayList<AITuple> classifications) {
         this.room=-1;
         this.current_closest_obstacle = -1;
@@ -189,11 +210,11 @@ public class META {
         System.out.println("Reached evaluator");
 
         for (String command: commands) {
-            System.out.println("Evaluating command: " + command);
+            //System.out.println("Evaluating command: " + command);
 
             //case of mvmt based commands
             if (command.startsWith("#FORWARD") || command.startsWith("#TURN") || command.startsWith("#REVERSE")) {
-                System.out.println("Movement command detected: " + command);
+                //System.out.println("Movement command detected: " + command);
 
                 //distance based score for the command
                 int distance_based_score = distance_based_scoring(command);
@@ -211,7 +232,7 @@ public class META {
                 }
             } else {
                 //State-based command that is not one of the movement commands (forward, turn, reverse)
-                System.out.println("Sate command detected: " + command);
+                //System.out.println("Sate command detected: " + command);
 
                 // Check if the command aligns with a goal (command_goal_concordance returns true or false)
                 boolean appropriate_command = command_goal_concordance(command);
@@ -227,7 +248,7 @@ public class META {
 
         // Case 3: After processing all commands, decide what to return
         if (!state_based_commands.isEmpty()) {
-            System.out.println("State-based commands found, priority so returning them.");
+            System.out.println("State-based commands found, given priority");
 
             // If there are state-based commands, create and return a list of these commands
             ArrayList<String[]> result = new ArrayList<>();
@@ -311,7 +332,7 @@ public class META {
         }
 
         //no smatches, return -1
-        System.out.println("Object to score does not match any known types. Returning -1.");
+        //System.out.println("Object to score does not match any known types. Returning -1.");
         return -1;
     }
 
@@ -340,14 +361,6 @@ public class META {
                 }
 
             } else { //distance based command case
-                /*
-                if (this.immediate_last_turn_count>=4) {
-                    evaluated_commands = removeTurnCommands(evaluated_commands);
-                    this.immediate_last_turn_count=0;
-                }
-
-                 */
-
 
                 String ruleformula = this.active_goal.getRuleFormula();
                 if (ruleformula.equals("MAX")) {
@@ -360,11 +373,6 @@ public class META {
             }
         }
 
-        if (final_command.startsWith("#TURN")){
-            this.immediate_last_turn_count+=1;
-        } else {
-            this.immediate_last_turn_count=0;
-        }
         //Part 2: adjusting goal
         //case where was previously interrupted
         if (this.interrupted_goal!=null) {
@@ -376,7 +384,7 @@ public class META {
             if (this.holding_delivery==true) this.active_goal = goal_finder("#GOAL(DELIVER)");
             if (this.holding_delivery==false && this.room != -1) this.active_goal = goal_finder("#GOAL(NURSE)");
             if (this.holding_delivery==false && this.room == -1)this.active_goal = goal_finder("#GOAL(AVOID_OBSTACLE)");
-        } else if (this.battery < 20) { //predicting that will need to charge later
+        } else if (this.battery < 20 || this.plugged==true) { //predicting that will need to charge later
             this.active_goal = goal_finder("#GOAL(CHARGE)");
             //returning here since charging is therefore a priority now
             AITuple command = string_to_tuple(final_command);
@@ -398,6 +406,17 @@ public class META {
 
     public AITuple think(ArrayList<AITuple>   classifications, ArrayList<String> commands) throws Exception {
         System.out.println(commands);
+        //If there is a save state command, it takes priority, immediately turn off
+        for (String cmd: commands) {
+            if (cmd.startsWith("#SAVE_STATE")){
+                //saving AI info into AImemory file
+                saveRobotToFile();
+                //saving map into AImap file
+                this.map.savemap();
+                return string_to_tuple("#SAVE_STATE");
+            }
+        }
+
         modeler(classifications);
         ArrayList<String[]> evaluated_commands = evaluator(commands);
         AITuple final_cmd = planner(commands,evaluated_commands);
@@ -485,8 +504,8 @@ public class META {
         return evaluatedCommands;
     }
 
-    public void saveRobotToFile(String filename) {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filename))) {
+    public void saveRobotToFile() {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter("src/objectsAI/AImemory.txt"))) {
             writer.write("Robot State:");
             writer.newLine();
             writer.write("Plugged: " + this.plugged);
@@ -506,6 +525,8 @@ public class META {
             writer.write("Room to Deliver: " + this.room);
             writer.newLine();
             writer.write("Direction: " + this.direction);
+            writer.newLine();
+            writer.write("Deliver next: " + this.deliver_next);
 
         } catch (IOException e) {
             System.err.println("Error saving robot state to file: " + e.getMessage());
@@ -513,7 +534,7 @@ public class META {
     }
 
     public void loadRobotFromFile(String filename) {
-        try (BufferedReader reader = new BufferedReader(new FileReader(filename))) {
+        try (BufferedReader reader = new BufferedReader(new FileReader("src/objectsAI/AImemory.txt"))) {
             // Skip the header line
             reader.readLine();
 
@@ -527,6 +548,7 @@ public class META {
             int width = Integer.parseInt(reader.readLine().split(": ")[1]);
             int room_to_deliver = Integer.parseInt(reader.readLine().split(": ")[1]);
             String dir = reader.readLine().split(": ")[1];
+            boolean deliver_next_cmd = Boolean.parseBoolean(reader.readLine().split(": ")[1]);
 
 
             // Reconstruct the robot object
@@ -539,6 +561,7 @@ public class META {
             this.robot_width = width;
             this.room= room_to_deliver;
             this.direction =dir;
+            this.deliver_next=deliver_next_cmd;
 
         } catch (IOException e) {
             System.err.println("Error loading robot state from file: " + e.getMessage());
