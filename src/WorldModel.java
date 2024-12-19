@@ -209,11 +209,10 @@ public class WorldModel {
             if (isColorEqual(this.model[xNext+xBoundBox][yNext+yBoundBox],this.background)) {
                 o.xCoord = xNext;
                 o.yCoord = yNext;
-                int current_battery = batteryLevel(o);
-                setrobotbattery(o, current_battery-1);
             }
         }
-
+        int current_battery = batteryLevel(o);
+        setrobotbattery(o, current_battery-1);
     }
 
     public void reverse(WorldObject o, int distance) throws Exception {
@@ -254,10 +253,11 @@ public class WorldModel {
             if (isColorEqual(this.model[xNext+xBoundBox][yNext+yBoundBox],this.background)) {
                 o.xCoord = xNext;
                 o.yCoord = yNext;
-                int current_battery = batteryLevel(o);
-                setrobotbattery(o, current_battery-1);
             }
         }
+        int current_battery = batteryLevel(o);
+        setrobotbattery(o, current_battery-1);
+
 
     }
 
@@ -271,6 +271,7 @@ public class WorldModel {
     public void turn(WorldObject o, int degrees) throws Exception {
         int absoluteDegree = 0; // measured from true North
         int current_battery = batteryLevel(o);
+        setrobotbattery(o, current_battery-1);
 
         if (degrees % 90 != 0) throw new Exception("TURN: degrees not a multiple of 90 - "+degrees);
 
@@ -291,19 +292,15 @@ public class WorldModel {
         switch(absoluteDegree) {
             case 0:
                 o.direction = "north";
-                setrobotbattery(o, current_battery-1);
                 break;
             case 90:
                 o.direction = "east";
-                setrobotbattery(o, current_battery-1);
                 break;
             case 180:
                 o.direction = "south";
-                setrobotbattery(o, current_battery-1);
                 break;
             case 270:
                 o.direction = "west";
-                setrobotbattery(o, current_battery-1);
                 break;
             default:
                 throw new Exception("TURN: absoluteDegrees not a multiple of 90 - "+absoluteDegree);
@@ -333,32 +330,24 @@ public class WorldModel {
     // Note: infrared and ultrasound are similar except for parameters & noise coefficients
 
     public int infrared(WorldObject o) {
-        int current_battery = batteryLevel(o);
-        setrobotbattery(o, current_battery-1);
+
         return o.robot.infraredSensor(this, o);
     }
 
     public String camera(WorldObject o) {
-        int current_battery = batteryLevel(o);
-        setrobotbattery(o, current_battery-1);
+
         return o.robot.camera(this, o);
     }
 
     public int ultrasound(WorldObject o) {
-        int current_battery = batteryLevel(o);
-        setrobotbattery(o, current_battery-1);
         return o.robot.ultrasoundSensor(this, o);
     }
 
     public int touch(WorldObject o) {
-        int current_battery = batteryLevel(o);
-        setrobotbattery(o, current_battery-1);
         return o.robot.touchSensor(this, o);
     }
 
     public int chargeStation(WorldObject o){
-        int current_battery = batteryLevel(o);
-        setrobotbattery(o, current_battery-1);
         return o.robot.chargeStationSensor(this,o);
     }
 
@@ -368,11 +357,8 @@ public class WorldModel {
 
     public boolean OnorOff(WorldObject o){return o.robot.getOnorOff(); }
 
-    //public int robotXCoord(WorldObject o) {return o.robot.getXCoord();}
     public int XCoord(WorldObject o) {return o.xCoord;}
     public int YCoord(WorldObject o) {return o.yCoord;}
-
-    //public int robotYCoord(WorldObject o) {return o.robot.getYCoord();}
 
     public ArrayList<String> Delivery_list(WorldObject o) {return o.robot.getDelivery_list(); }
     public String Orientation(WorldObject o) {return o.direction;}

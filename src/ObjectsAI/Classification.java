@@ -167,18 +167,22 @@ public class Classification {
         }
         if (this.chargestn_detec_val == 0) {
             mvmt_classifications.add("$!DETECT(C)");
+            mvmt_classifications.add("$!DIR(C)");
         }
         if (this.chargestn_detec_val == 4) {
             mvmt_classifications.add("$DIR(C)");
         }
         if (this.chargestn_detec_val == 3) {
             mvmt_classifications.add("$TO_LEFT(C)");
+            mvmt_classifications.add("$!DIR(C)");
         }
         if (this.chargestn_detec_val == 1) {
             mvmt_classifications.add("$TO_RIGHT(C)"); //means chargin station is to the right
+            mvmt_classifications.add("$!DIR(C)");
         }
         if (this.chargestn_detec_val == 2) {
             mvmt_classifications.add("$BEHIND(C)");
+            mvmt_classifications.add("$!DIR(C)");
         }
         //consider touching first, then IR, since they use the same emitter procedure
         //so if touching something, same thing returned by IR
@@ -206,17 +210,18 @@ public class Classification {
                     mvmt_classifications.add("$!TOUCHING(OBSTACLE)");
                     mvmt_classifications.add("$!AT(N)");
                     mvmt_classifications.add("$!AT(C)");
-
+                    break;
                 case "GREEN":
                     mvmt_classifications.add("$AT(N)");
                     mvmt_classifications.add("NURSE");
                     mvmt_classifications.add("$!TOUCHING(OBSTACLE)");
                     mvmt_classifications.add("$!TOUCHING(WALL)");
                     mvmt_classifications.add("$!AT(C)");
-
+                    break;
                 default:
                     mvmt_classifications.add("$!TOUCHING(OBSTACLE)");
                     mvmt_classifications.add("$!TOUCHING(WALL)");
+                    break;
             }
         }
 
@@ -269,12 +274,12 @@ public class Classification {
                     mvmt_classifications.add("NURSE");
                     mvmt_classifications.add("$!DETECT(OBSTACLE)");
                     mvmt_classifications.add("$!DETECT(WALL)");
-
+                    break;
                 default:
                     mvmt_classifications.add("$!DETECT(OBSTACLE)");
                     mvmt_classifications.add("$!DETECT(WALL)");
                     mvmt_classifications.add("$!DETECT(N)");
-
+                    break;
             }
         }
         if (!mvmt_classifications.contains("$DETECT(OBSTACLE)")) {
@@ -310,7 +315,7 @@ public class Classification {
     private ArrayList<String> state_fn() {
         ArrayList<String> state_classifications = new ArrayList<String>();
         //classifying battery into full, half, empty
-        if (this.battery <= 20) {
+        if (this.battery < 20) {
             state_classifications.add("$BATTERY(EMPTY)");
             state_classifications.add("BATTERY");
         } else {
@@ -367,22 +372,20 @@ public class Classification {
         }
         switch (this.direction) {
             case 0: //facing east
-                obj_y_coord = this.robot_col;
-                offSet = offSet + 10;
-                obj_x_coord = this.robot_row + offSet;
+                obj_y_coord = this.robot_col+ offSet;
+                obj_x_coord = this.robot_row;
                 break;
             case 1: //facing north
-                obj_x_coord = this.robot_row;
-                obj_y_coord = this.robot_col - offSet;
+                obj_x_coord = this.robot_row - offSet;
+                obj_y_coord = this.robot_col;
                 break;
             case 2: //facing west
-                obj_y_coord = this.robot_col;
-                obj_x_coord = this.robot_row - offSet;
+                obj_y_coord = this.robot_col- offSet;
+                obj_x_coord = this.robot_row ;
                 break;
             case 3: //facing south
-                obj_x_coord = this.robot_row;
-                offSet = offSet + 10;
-                obj_y_coord = this.robot_col + offSet;
+                obj_x_coord = this.robot_row+ offSet;
+                obj_y_coord = this.robot_col ;
                 break;
         }
         switch (this.sensed_object_color) {

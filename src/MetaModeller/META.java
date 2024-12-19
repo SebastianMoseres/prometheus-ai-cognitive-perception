@@ -145,7 +145,7 @@ public class META {
             System.out.println("Obstacle at: (" + obstacle[0] + ", " + obstacle[1] + ")");
         }
 
-        // Update the map with robot's position and obstacles and fills room to deliver to with D characters
+        //update the map with robot's position and obstacles and fills room to deliver to with Ds
         this.map.updatemap(robot_x, robot_y, robot_direction, all_obstacles, this.room, charge_x, charge_y, nurse_x,nurse_y);
         //this.map.printmap(this.map.worldArray);
 
@@ -154,7 +154,7 @@ public class META {
     }
 
     public void goal_interrupter_for_obstacle(char detected, int distance) {
-        if (distance < 10) {
+        if (distance < 6) {
             String currentGoal = this.active_goal.getname();
             if ((detected == 'N' && !currentGoal.equals("#GOAL(NURSE)")) ||
                     (detected == 'C' && !currentGoal.equals("#GOAL(CHARGE)")) ||
@@ -336,6 +336,7 @@ public class META {
                 }
 
             } else { //distance based command case
+
                 String ruleformula = this.active_goal.getRuleFormula();
                 if (ruleformula.equals("MAX")) {
                     String[] lastTuple = evaluated_commands.get(evaluated_commands.size() - 1);
@@ -357,7 +358,7 @@ public class META {
             if (this.holding_delivery==true) this.active_goal = goal_finder("#GOAL(DELIVER)");
             if (this.holding_delivery==false && this.room != -1) this.active_goal = goal_finder("#GOAL(NURSE)");
             if (this.holding_delivery==false && this.room == -1)this.active_goal = goal_finder("#GOAL(AVOID_OBSTACLE)");
-        } else if (this.battery < 25) { //predicting that will need to charge later
+        } else if (this.battery < 20) { //predicting that will need to charge later
             this.active_goal = goal_finder("#GOAL(CHARGE)");
             //returning here since charging is therefore a priority now
             AITuple command = string_to_tuple(final_command);

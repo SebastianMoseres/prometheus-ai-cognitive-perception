@@ -5,6 +5,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.Scanner;
+import java.util.*;
 
 public class Map {
     int worldHeight;
@@ -131,8 +132,8 @@ public class Map {
         }
 
         //adding new spotted nurse and charge stations coordinates
-        if (charge_x!=-1 && charge_y!=1) this.staticmap[charge_x][charge_y] = 'C';
-        if (nurse_x!=-1 && nurse_y!=1) this.staticmap[nurse_x][nurse_y] = 'N';
+        if (charge_x!=-1 && charge_y!=-1) this.staticmap[charge_x][charge_y] = 'C';
+        if (nurse_x!=-1 && nurse_y!=-1) this.staticmap[nurse_x][nurse_y] = 'N';
 
 
         //Second, making worldarray into static empty to fill it out later
@@ -293,7 +294,7 @@ public class Map {
     public int calculateDistance(int[] point1, int[] point2) {
         return Math.abs(point1[0] - point2[0]) + Math.abs(point1[1] - point2[1]);
     }
-
+/*
     // Function to find the closest targetChar to a list of perpendicular Rs
     public int findClosestTargetCharacter(ArrayList<int[]> perpendicularRs, char targetChar) {
         int[] closestCoords = null;
@@ -321,7 +322,70 @@ public class Map {
         return minDistance;
     }
 
-    // Function to move all Rs by a given x and y displacement with checks
+ */
+public int findClosestTargetCharacter(ArrayList<int[]> perpendicularRs, char targetChar) {
+    int minDistance = Integer.MAX_VALUE;
+
+    //check for every perpendicular R bc rerpesents direction it is heading
+    for (int[] perpendicularR : perpendicularRs) {
+        int distance = bfsDistance(perpendicularR, targetChar);
+        if (distance != -1 && distance < minDistance) {
+            minDistance = distance;
+        }
+    }
+
+    return minDistance;
+}
+
+
+    private int bfsDistance(int[] start, char targetChar) {
+        //invaliad start
+        if (evaluation_map[start[0]][start[1]] == 'X') {
+            return -1;
+        }
+
+        Queue<int[]> queue = new LinkedList<>();
+        boolean[][] visited = new boolean[worldHeight][worldWidth];
+        int[][] directions = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+
+        //adding starting position ot queeu
+        queue.add(new int[]{start[0], start[1], 0}); //{x, y, distance}
+        visited[start[0]][start[1]] = true;
+
+        while (!queue.isEmpty()) {
+            int[] current = queue.poll();
+            int row = current[0];
+            int col = current[1];
+            int distance = current[2];
+
+            //looking for the target haracter
+            if (evaluation_map[row][col] == targetChar) {
+                return distance;
+            }
+
+            //neighboring positoins
+            for (int[] dir : directions) {
+                int newRow = row + dir[0];
+                int newCol = col + dir[1];
+
+                //not visited cell
+                if (newRow >= 0 && newRow < worldHeight && newCol >= 0 && newCol < worldWidth &&
+                        !visited[newRow][newCol]) {
+
+                    if (evaluation_map[newRow][newCol] == ' ' || evaluation_map[newRow][newCol] == targetChar) {
+                        //adding paths to the queue when they dont cross X since cant cross  a wall
+                        visited[newRow][newCol] = true;
+                        queue.add(new int[]{newRow, newCol, distance + 1});
+                    }
+                }
+            }
+        }
+
+        return -1;
+    }
+
+
+    //move all Rs by a given x and y displacement
     public int moveAllRs(int xDisplacement, int yDisplacement) {
         int return_val = 1;
         // Step 1: Collect coordinates of all 'R' positions
@@ -342,8 +406,8 @@ public class Map {
         for (int[] coords : rCoordinates) {
             int oldX = coords[0];
             int oldY = coords[1];
-            int newY = oldY + yDisplacement +4; //TODO: REMOVE LATER IF NOT OKAY
-            int newX = oldX + xDisplacement +4; //TODO: REMOVE LATER IF NOT OKAY
+            int newY = oldY + yDisplacement ;
+            int newX = oldX + xDisplacement ;
 
 
             //new coordinates are within bounds of the world array
@@ -352,16 +416,16 @@ public class Map {
                 char target = this.evaluation_map[newX][newY];
 
 
-                if (target == ' ' || target == 'R') {
+                if (target == ' ' || target == 'R' ) {
                     //Empty space or another 'R', move 'R' here
                     newRCoordinates.add(new int[]{newX, newY});
                 } else if (target == 'D') {
                     // Position contains 'D', move 'R' here
                     newRCoordinates.add(new int[]{newX, newY});
-                    return_val = 2;  // Return 2 for successful movement to 'D'
+                    return_val = 2;  //2 for successfully entering room
                 } else {
                     System.out.println("thouching stuff");
-                    //invalid position (any character other than ' ', 'R', or 'D')
+                    //invalid position
                     return -1;  // 0 if invalid position
                 }
             } else {
@@ -455,6 +519,30 @@ public class Map {
         }
     }
 
+    public int validate_turn(String direction) {
+    int new_y=0;
+    int new_x=0;
+        switch (direction) {
+            case "north":
+                new_y = 0;
+                new_x = -6;
+                break;
+            case "south":
+                new_y = 0;
+                new_x = 6;
+                break;
+            case "east":
+                new_y = 6;
+                new_x = 0;
+                break;
+            case "west":
+                new_y = -6;
+                new_x = 0;
+                break;
+        }
+        int result = moveAllRs(new_x, new_y);
+        return result;
+    }
     public int execute_move(String command) throws Exception {
 
         // Initialize evaluation_map as a copy of worldArray
@@ -479,18 +567,18 @@ public class Map {
             switch (current_direction) {
                 case "north":
                     new_y = 0;
-                    new_x = -(advance_index);
+                    new_x = -(advance_index+5);
                     break;
                 case "south":
                     new_y = 0;
-                    new_x = advance_index;
+                    new_x = advance_index+5;
                     break;
                 case "east":
-                    new_y = advance_index;
+                    new_y = advance_index+5;
                     new_x = 0;
                     break;
                 case "west":
-                    new_y = -(advance_index);
+                    new_y = -(advance_index+5);
                     new_x = 0;
                     break;
             }
@@ -537,6 +625,11 @@ public class Map {
             int turn_index = parse_move(command);
             String current_direction = find_robot_direction();
             direction = turn(current_direction, turn_index);
+            //to prevent entering infinite loop of turning
+            if (obj != 'N' && obj != 'C') {
+                int result = validate_turn(direction);
+                if (result == -1) return -1;
+            }
         }
         ArrayList<int[]> R_for_distance = findPerpendicularRs(direction);
         int distance = findClosestTargetCharacter(R_for_distance, obj);
