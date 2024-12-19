@@ -6,6 +6,7 @@ import ObjectsAI.Map;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Iterator;
 
 public class META {
     Map map;
@@ -18,6 +19,7 @@ public class META {
     int room;
     boolean holding_delivery;
     boolean deliver_next;
+    int immediate_last_turn_count;
 
     public META(ArrayList<Goal> goals) throws Exception {
         this.all_goals=goals;
@@ -27,8 +29,7 @@ public class META {
         this.room = -1;
         this.deliver_next=false;
         //TODO: INITIALIZE WITH A GOAL
-        this.active_goal = goal_finder("#GOAL(NURSE)");
-    }
+        this.active_goal = goal_finder("#GOAL(NURSE)");}
     public void modeler(ArrayList<AITuple> classifications) {
         this.room = -1;
         String robot_direction = null;
@@ -40,7 +41,6 @@ public class META {
         int nurse_x=-1;
         int nurse_y=-1;
         ArrayList<int[]> all_obstacles = new ArrayList<>();
-
         //Print initial status
         System.out.println("Starting modeler...");
         System.out.println("Initial battery: " + this.battery);
@@ -147,10 +147,10 @@ public class META {
 
         //update the map with robot's position and obstacles and fills room to deliver to with Ds
         this.map.updatemap(robot_x, robot_y, robot_direction, all_obstacles, this.room, charge_x, charge_y, nurse_x,nurse_y);
-        //this.map.printmap(this.map.worldArray);
+        this.map.printmap(this.map.worldArray);
 
-        System.out.println("Robot status from map:");
-        this.map.printRobotStatus();
+        //System.out.println("Robot status from map:");
+        //this.map.printRobotStatus();
     }
 
     public void goal_interrupter_for_obstacle(char detected, int distance) {
@@ -336,6 +336,14 @@ public class META {
                 }
 
             } else { //distance based command case
+                /*
+                if (this.immediate_last_turn_count>=4) {
+                    evaluated_commands = removeTurnCommands(evaluated_commands);
+                    this.immediate_last_turn_count=0;
+                }
+
+                 */
+
 
                 String ruleformula = this.active_goal.getRuleFormula();
                 if (ruleformula.equals("MAX")) {
@@ -346,6 +354,12 @@ public class META {
                     final_command=firstTuple[0];
                 }
             }
+        }
+
+        if (final_command.startsWith("#TURN")){
+            this.immediate_last_turn_count+=1;
+        } else {
+            this.immediate_last_turn_count=0;
         }
         //Part 2: adjusting goal
         //case where was previously interrupted
@@ -453,6 +467,20 @@ public class META {
         }
         return false; // Command not found
     }
+
+    public ArrayList<String[]> removeTurnCommands(ArrayList<String[]> evaluatedCommands) {
+        Iterator<String[]> iterator = evaluatedCommands.iterator();
+
+        while (iterator.hasNext()) {
+            String[] command = iterator.next();
+            if (command.length > 0 && command[0].startsWith("#TURN")) {
+                iterator.remove();
+            }
+        }
+
+        return evaluatedCommands;
+    }
+
 
 
 }

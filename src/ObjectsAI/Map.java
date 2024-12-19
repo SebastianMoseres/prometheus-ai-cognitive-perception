@@ -372,7 +372,7 @@ public int findClosestTargetCharacter(ArrayList<int[]> perpendicularRs, char tar
                 if (newRow >= 0 && newRow < worldHeight && newCol >= 0 && newCol < worldWidth &&
                         !visited[newRow][newCol]) {
 
-                    if (evaluation_map[newRow][newCol] == ' ' || evaluation_map[newRow][newCol] == targetChar) {
+                    if (evaluation_map[newRow][newCol] == ' ' || evaluation_map[newRow][newCol] == targetChar || evaluation_map[newRow][newCol] == 'D' ) {
                         //adding paths to the queue when they dont cross X since cant cross  a wall
                         visited[newRow][newCol] = true;
                         queue.add(new int[]{newRow, newCol, distance + 1});
@@ -386,7 +386,10 @@ public int findClosestTargetCharacter(ArrayList<int[]> perpendicularRs, char tar
 
 
     //move all Rs by a given x and y displacement
-    public int moveAllRs(int xDisplacement, int yDisplacement) {
+    public int moveAllRs(int xDisplacement, int yDisplacement, char validation_char) {
+        if (validation_char=='X' || validation_char=='O'){
+            validation_char = ' ';
+        }
         int return_val = 1;
         // Step 1: Collect coordinates of all 'R' positions
         ArrayList<int[]> rCoordinates = new ArrayList<>();
@@ -416,7 +419,7 @@ public int findClosestTargetCharacter(ArrayList<int[]> perpendicularRs, char tar
                 char target = this.evaluation_map[newX][newY];
 
 
-                if (target == ' ' || target == 'R' ) {
+                if (target == ' ' || target == 'R' || target == validation_char) {
                     //Empty space or another 'R', move 'R' here
                     newRCoordinates.add(new int[]{newX, newY});
                 } else if (target == 'D') {
@@ -519,28 +522,28 @@ public int findClosestTargetCharacter(ArrayList<int[]> perpendicularRs, char tar
         }
     }
 
-    public int validate_turn(String direction) {
+    public int validate_turn(String direction, char validation_char) {
     int new_y=0;
     int new_x=0;
         switch (direction) {
             case "north":
                 new_y = 0;
-                new_x = -6;
+                new_x = -15;
                 break;
             case "south":
                 new_y = 0;
-                new_x = 6;
+                new_x = 15;
                 break;
             case "east":
-                new_y = 6;
+                new_y = 15;
                 new_x = 0;
                 break;
             case "west":
-                new_y = -6;
+                new_y = -15;
                 new_x = 0;
                 break;
         }
-        int result = moveAllRs(new_x, new_y);
+        int result = moveAllRs(new_x, new_y, validation_char);
         return result;
     }
     public int execute_move(String command) throws Exception {
@@ -582,7 +585,7 @@ public int findClosestTargetCharacter(ArrayList<int[]> perpendicularRs, char tar
                     new_x = 0;
                     break;
             }
-            int result = moveAllRs(new_x, new_y);
+            int result = moveAllRs(new_x, new_y, ' ');
             return result;
         } else if (command.startsWith("#REVERSE")) {
             int new_x = 0;
@@ -607,7 +610,7 @@ public int findClosestTargetCharacter(ArrayList<int[]> perpendicularRs, char tar
                     new_x = 0;
                     break;
             }
-            int result = moveAllRs(new_x, new_y);
+            int result = moveAllRs(new_x, new_y, ' ');
             return result;
 
         }
@@ -626,10 +629,9 @@ public int findClosestTargetCharacter(ArrayList<int[]> perpendicularRs, char tar
             String current_direction = find_robot_direction();
             direction = turn(current_direction, turn_index);
             //to prevent entering infinite loop of turning
-            if (obj != 'N' && obj != 'C') {
-                int result = validate_turn(direction);
-                if (result == -1) return -1;
-            }
+            int result = validate_turn(direction, obj);
+            if (result == -1) return -1;
+
         }
         ArrayList<int[]> R_for_distance = findPerpendicularRs(direction);
         int distance = findClosestTargetCharacter(R_for_distance, obj);

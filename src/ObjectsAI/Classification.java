@@ -34,10 +34,15 @@ public class Classification {
         this.plugged = false;
         this.room=-1;
         this.holding_delivery=false;
+        this.sensed_object_dist=-1; //resetting everytime
+        this.object_being_touched=false;
+
     }
 
 
     private void getInfo(ArrayList<AITuple> simulator_output) {
+        this.sensed_object_dist=-1; //resetting everytime
+        this.object_being_touched=false;
         for (AITuple t : simulator_output) {
             if ("robotinfo".equals(t.category)) {
                 switch (t.tag){
@@ -237,7 +242,7 @@ public class Classification {
             mvmt_classifications.add("$!AT(N)");
         }
 
-        if (this.sensed_object_dist < 100) {
+        if (this.sensed_object_dist <= 100 && this.sensed_object_dist!=-1) {
             switch (this.sensed_object_color) {
                 case "GREY": //this is the background, nothing was sensed
                     mvmt_classifications.add("$!DETECT(OBSTACLE)");
@@ -364,46 +369,48 @@ public class Classification {
 
     public ArrayList<String> distance_fn() {
         ArrayList<String> distance_classifications = new ArrayList<String>();
-        int obj_x_coord = -1;
-        int obj_y_coord = -1;
+        int obj_x_coord = 0;
+        int obj_y_coord = 0;
         int offSet = 0;
         while (offSet <= this.sensed_object_dist) {
             offSet++;
         }
         switch (this.direction) {
             case 0: //facing east
-                obj_y_coord = this.robot_col+ offSet;
-                obj_x_coord = this.robot_row;
+                obj_y_coord = this.robot_row+ offSet + 11;
+                obj_x_coord = this.robot_col;
                 break;
             case 1: //facing north
-                obj_x_coord = this.robot_row - offSet;
-                obj_y_coord = this.robot_col;
+                obj_x_coord = this.robot_col - offSet-1;
+                obj_y_coord = this.robot_row;
                 break;
             case 2: //facing west
-                obj_y_coord = this.robot_col- offSet;
-                obj_x_coord = this.robot_row ;
+                obj_y_coord = this.robot_row- offSet-1;
+                obj_x_coord = this.robot_col ;
                 break;
             case 3: //facing south
-                obj_x_coord = this.robot_row+ offSet;
-                obj_y_coord = this.robot_col ;
+                obj_x_coord = this.robot_col+ offSet+11;
+                obj_y_coord = this.robot_row ;
                 break;
         }
-        switch (this.sensed_object_color) {
-            case "GREY": //this is the background, nothing was sensed
-                break;
-            case "YELLOW":
-                distance_classifications.add("CHARGESTATIONCOORD(" + String.valueOf(obj_x_coord) + "," + String.valueOf(obj_y_coord) + ")");
-                break;
-            case "BLACK": //Wall color
-                break;
-            case "RED": //objects color
-                distance_classifications.add("OBSTACLECOORD(" + String.valueOf(obj_x_coord) + "," + String.valueOf(obj_y_coord) + ")");
-                break;
-            case "GREEN":
-                distance_classifications.add("NURSECOORD(" + String.valueOf(obj_x_coord) + "," + String.valueOf(obj_y_coord) + ")");
-                break;
-            default:
-                break;
+        if (this.sensed_object_dist !=-1) {
+            switch (this.sensed_object_color) {
+                case "GREY": //this is the background, nothing was sensed
+                    break;
+                case "YELLOW":
+                    distance_classifications.add("CHARGESTATIONCOORD(" + String.valueOf(obj_x_coord) + "," + String.valueOf(obj_y_coord) + ")");
+                    break;
+                case "BLACK": //Wall color
+                    break;
+                case "RED": //objects color
+                    distance_classifications.add("OBSTACLECOORD(" + String.valueOf(obj_x_coord) + "," + String.valueOf(obj_y_coord) + ")");
+                    break;
+                case "GREEN":
+                    distance_classifications.add("NURSECOORD(" + String.valueOf(obj_x_coord) + "," + String.valueOf(obj_y_coord) + ")");
+                    break;
+                default:
+                    break;
+            }
         }
         distance_classifications.add("ROBOTCOORD(" + String.valueOf(this.robot_row) + "," + String.valueOf(this.robot_col) + ")");
         return distance_classifications;
