@@ -163,7 +163,7 @@ public class Prometheus {
             ArrayList<Goal> goals = this.knn.think("$NIL");
             this.meta = new META(goals);
             this.starting =1;
-            //tuples.add(this.classification.addInitialInfo(tuples, "src/ObjectsAI/AIconfig.txt"));
+            //tuples.add(this.classification.addInitialInfo(tuples, "src/ObjectsAI/oldconfig.txt"));
         }
 
         // Step 2: Call the neural networks to classify the sensor data

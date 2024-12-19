@@ -1,7 +1,7 @@
 package ObjectsAI;
 
 import java.awt.*;
-import java.io.File;
+import java.io.*;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.Scanner;
@@ -15,83 +15,22 @@ public class Map {
     public char[][] worldArray;
     char[][] staticmap;
     char[][] evaluation_map;
-    ArrayList<MemorizedObject> objects;
-    char occupied_room;
+
+    private int xCoord;
+    int yCoord;
+    String direction;
+
 
     // Constructor to initialize the map
-    public Map() throws Exception {
+    public Map(int height, int width) throws Exception {
         try {
-            AImemoryParser mem = new AImemoryParser("src/ObjectsAI/AImemory.txt");
-            this.worldHeight = mem.maxHeight;
-            this.worldWidth = mem.maxWidth;
-            this.objects = mem.objects;
-            char[][] filled_array = fillWorldArray(this.worldWidth, this.worldHeight);
-            this.worldArray = filled_array;
-            char[][] stat_array = clear(filled_array);
-            this.staticmap = stat_array;
-
+            this.robot_height=height;
+            this.robot_width=width;
+            loadmap();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
 
-    }
-
-
-    // Function to fill a 2D array representing the world with object shapes
-    public char[][] fillWorldArray(int maxWidth, int maxHeight) {
-        // Initialize a 2D array with empty spaces
-        char[][] worldArray = new char[maxHeight][maxWidth];
-        for (int i = 0; i < maxHeight; i++) {
-            for (int j = 0; j < maxWidth; j++) {
-                worldArray[i][j] = ' ';  // Empty space
-            }
-        }
-        // Iterate over all objects in the world model and update the array
-        for (MemorizedObject wo : this.objects) {
-            if (wo.shape.equals("rect")) {
-                // Rectangular objects become 'X'
-                for (int i = wo.yCoord; i < wo.yCoord + wo.yEnd; i++) {
-                    for (int j = wo.xCoord; j < wo.xCoord + wo.xEnd; j++) {
-                        if (i < maxHeight && j < maxWidth) {
-                            worldArray[i][j] = 'X';  // Rectangular object
-                        }
-                    }
-                }
-            } else if (wo.shape.equals("circle")) {
-                // Circular objects become 'O'
-                for (int i = wo.yCoord; i < wo.yCoord + wo.yEnd; i++) {
-                    for (int j = wo.xCoord; j < wo.xCoord + wo.xEnd; j++) {
-                        if (i < maxHeight && j < maxWidth) {
-                            worldArray[i][j] = 'O';  // Circular object
-                        }
-                    }
-                }
-            } else if (wo.shape.equals("chargeStation=") || wo.shape.equals("chargeStation")) {
-                // Charge stations become 'C'
-                if (wo.xCoord < maxWidth && wo.yCoord < maxHeight) {
-                    worldArray[wo.yCoord][wo.xCoord] = 'C';  // Charge station
-                }
-            } else if (wo.shape.equals("nurseStation=") || wo.shape.equals("nurseStation")) {
-                // Charge stations become 'C'
-                if (wo.xCoord < maxWidth && wo.yCoord < maxHeight) {
-                    worldArray[wo.yCoord][wo.xCoord] = 'N';  // Nharge station
-                }
-            } else if (wo.shape.equals("robot=")) {
-                // Robots become 'R'
-                this.robot_width = wo.xEnd;
-                this.robot_height = wo.yEnd;
-                for (int i = wo.yCoord; i < wo.yCoord + wo.yEnd; i++) {
-                    for (int j = wo.xCoord; j < wo.xCoord + wo.xEnd; j++) {
-                        if (i < maxHeight && j < maxWidth) {
-                            worldArray[i][j] = 'R';  // Robot
-                        }
-                    }
-                }
-            }
-        }
-
-        // Return the populated 2D array
-        return worldArray;
     }
 
     public void setRobot(int x, int y, String dir) {
@@ -101,37 +40,18 @@ public class Map {
                 this.worldArray[j][i] = 'R';
             }
         }
-        //updating the robot object itself with new info
-        MemorizedObject robot = null;
-        for (MemorizedObject obj : objects) {
-            if (obj.robot) {  // Robot has robot=true
-                robot = obj;
-                break;
-            }
+
+            this.xCoord = x;
+            this.yCoord = y;
+            this.direction = dir;
         }
 
-        if (robot != null) {
-            robot.xCoord = x;
-            robot.yCoord = y;
-            robot.direction = dir;
-        }
-    }
 
 
     //modify so that it works according to tuple classifications, should
     //also take them as input
     public void updatemap(int robot_x, int robot_y, String direction, ArrayList<int[]> obstacles_coords, int room_num, int charge_x, int charge_y, int nurse_x, int nurse_y) {
-
-        //First removing objects from list except for robot since not visible anymore
-        Iterator<MemorizedObject> iterator = this.objects.iterator();
-        while (iterator.hasNext()) {
-            MemorizedObject obj = iterator.next();
-            if (!obj.robot) {
-                iterator.remove(); // Remove the object unless robot
-            }
-        }
-
-        //adding new spotted nurse and charge stations coordinates
+       //adding new spotted nurse and charge stations coordinates
         if (charge_x!=-1 && charge_y!=-1) this.staticmap[charge_x][charge_y] = 'C';
         if (nurse_x!=-1 && nurse_y!=-1) this.staticmap[nurse_x][nurse_y] = 'N';
 
@@ -290,55 +210,23 @@ public class Map {
         return perpendicularRs; // Return the ArrayList of coordinates
     }
 
-    // Helper function to calculate Manhattan distance between two points
-    public int calculateDistance(int[] point1, int[] point2) {
-        return Math.abs(point1[0] - point2[0]) + Math.abs(point1[1] - point2[1]);
-    }
-/*
-    // Function to find the closest targetChar to a list of perpendicular Rs
-    public int findClosestTargetCharacter(ArrayList<int[]> perpendicularRs, char targetChar) {
-        int[] closestCoords = null;
-        int minDistance = 9999999;
 
-        // Iterate through the list of perpendicular Rs
+    public int findClosestTargetCharacter(ArrayList<int[]> perpendicularRs, char targetChar) {
+        int minDistance = Integer.MAX_VALUE;
+
+        //check for every perpendicular R bc rerpesents direction it is heading
         for (int[] perpendicularR : perpendicularRs) {
-            // For each perpendicular R, search for the closest targetChar in the worldArray
-            for (int i = 0; i < worldHeight; i++) {
-                for (int j = 0; j < worldWidth; j++) {
-                    if (this.evaluation_map[i][j] == targetChar) {
-                        // Calculate the distance between the perpendicular R and the target character
-                        int distance = calculateDistance(perpendicularR, new int[]{i, j});
-                        // If the distance is smaller than the current minDistance, update
-                        if (distance < minDistance) {
-                            minDistance = distance;
-                            closestCoords = new int[]{i, j};
-                        }
-                    }
-                }
+            int distance = bfsDistance(perpendicularR, targetChar);
+            if (distance != -1 && distance < minDistance) {
+                minDistance = distance;
             }
         }
-
 
         return minDistance;
     }
 
- */
-public int findClosestTargetCharacter(ArrayList<int[]> perpendicularRs, char targetChar) {
-    int minDistance = Integer.MAX_VALUE;
 
-    //check for every perpendicular R bc rerpesents direction it is heading
-    for (int[] perpendicularR : perpendicularRs) {
-        int distance = bfsDistance(perpendicularR, targetChar);
-        if (distance != -1 && distance < minDistance) {
-            minDistance = distance;
-        }
-    }
-
-    return minDistance;
-}
-
-
-    private int bfsDistance(int[] start, char targetChar) {
+    public int bfsDistance(int[] start, char targetChar) {
         //invaliad start
         if (evaluation_map[start[0]][start[1]] == 'X') {
             return -1;
@@ -558,7 +446,7 @@ public int findClosestTargetCharacter(ArrayList<int[]> perpendicularRs, char tar
 
         if (command.startsWith("#TURN")) {
             int turn_index = parse_move(command);
-            String current_direction = find_robot_direction();
+            String current_direction = this.direction;
             String new_direction = turn(current_direction, turn_index);
             return 1;
 
@@ -566,7 +454,7 @@ public int findClosestTargetCharacter(ArrayList<int[]> perpendicularRs, char tar
             int new_x = 0;
             int new_y = 0;
             int advance_index = parse_move(command);
-            String current_direction = find_robot_direction();
+            String current_direction = this.direction;
             switch (current_direction) {
                 case "north":
                     new_y = 0;
@@ -591,7 +479,7 @@ public int findClosestTargetCharacter(ArrayList<int[]> perpendicularRs, char tar
             int new_x = 0;
             int new_y = 0;
             int reverse_index = parse_move(command);
-            String current_direction = find_robot_direction();
+            String current_direction = this.direction;
             switch (current_direction) {
                 case "north":
                     new_y = 0;
@@ -619,14 +507,14 @@ public int findClosestTargetCharacter(ArrayList<int[]> perpendicularRs, char tar
 
     public int distance_to_char_after_move(String command, char obj) throws Exception {
         int err_code = execute_move(command);
-        String direction = find_robot_direction();
+        String direction = this.direction;
         //this means the move is out of bounds or something
         if (err_code == -1) return -1; //negative value means error
         //err_code 2 means entering room, use when implementing tasks
         if (err_code == 2 && obj=='D') return 0;
         if (command.startsWith("#TURN")) {
             int turn_index = parse_move(command);
-            String current_direction = find_robot_direction();
+            String current_direction = this.direction;
             direction = turn(current_direction, turn_index);
             //to prevent entering infinite loop of turning
             int result = validate_turn(direction, obj);
@@ -639,27 +527,7 @@ public int findClosestTargetCharacter(ArrayList<int[]> perpendicularRs, char tar
         return distance;
     }
 
-    public String find_robot_direction() {
-        MemorizedObject robot = null;
-        for (MemorizedObject obj : objects) {
-            if (obj.robot) {  // Robot has robot=true
-                robot = obj;
-                break;
-            }
-        }
-
-        if (robot == null) {
-            System.out.println("No robot found in the world.");
-            return null;
-        }
-
-        // Determine the direction of the robot
-        String direction = robot.direction;  // 'east', 'west', 'north', 'south'
-        return direction;
-    }
-
-
-    // Function to print the 2D array for visualization
+     // Function to print the 2D array for visualization
     public void printmap(char[][] map) {
         for (int i = 0; i < map.length; i++) {
             for (int j = 0; j < map[i].length; j++) {
@@ -670,21 +538,10 @@ public int findClosestTargetCharacter(ArrayList<int[]> perpendicularRs, char tar
     }
 
     public void printRobotStatus() {
-        // Find the robot object in the objects list
-        MemorizedObject robot = null;
-        for (MemorizedObject obj : objects) {
-            if (obj.robot) {  // Robot has robot=true
-                robot = obj;
-                break;
-            }
-        }
-        if (robot != null) {
-            // Print the robot's coordinates and direction
-            System.out.println("Robot Coordinates: (" + robot.xCoord + ", " + robot.yCoord + ")");
-            System.out.println("Robot Direction: " + robot.direction);
-        } else {
-            System.out.println("No robot found in the world.");
-        }
+        // Print the robot's coordinates and direction
+        System.out.println("Robot Coordinates: (" + this.xCoord + ", " + this.yCoord + ")");
+        System.out.println("Robot Direction: " + this.direction);
+
     }
 
     public void fillRoom(int roomNumber, char room) {
@@ -749,8 +606,53 @@ public int findClosestTargetCharacter(ArrayList<int[]> perpendicularRs, char tar
             }
         }
 
-
     }
+
+    public void savemap() {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter("src/ObjectsAI/AImap.txt"))) {
+            // Write metadata (dimensions)
+            writer.write("World Dimensions: " + worldWidth + "x" + worldHeight);
+            writer.newLine();
+
+            // Write the world array
+            for (char[] row : staticmap) {
+                writer.write(new String(row));
+                writer.newLine();
+            }
+        } catch (IOException e) {
+            System.err.println("Error saving world to file: " + e.getMessage());
+        }
+    }
+
+    public void loadmap() {
+        try (BufferedReader reader = new BufferedReader(new FileReader("src/ObjectsAI/AImap.txt"))) {
+            // Read metadata for dimensions
+            String dimensionsLine = reader.readLine();
+            String[] dimensions = dimensionsLine.split(":")[1].trim().split("x");
+            int width = Integer.parseInt(dimensions[0]);
+            int height = Integer.parseInt(dimensions[1]);
+
+            // Initialize the worldArray with new dimensions
+            char[][] loadedWorldArray = new char[height][width];
+
+            // Read and populate the array
+            for (int i = 0; i < height; i++) {
+                String line = reader.readLine();
+                loadedWorldArray[i] = line.toCharArray();
+            }
+
+            // Update map attributes
+            this.worldWidth = width;
+            this.worldHeight = height;
+            this.staticmap = loadedWorldArray;
+
+        } catch (IOException e) {
+            System.err.println("Error loading world from file: " + e.getMessage());
+        }
+    }
+
+
+
 }
 
 

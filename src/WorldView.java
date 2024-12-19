@@ -25,12 +25,14 @@ public class WorldView {
 
     private int worldWidth, worldHeight;
     private boolean displayModel;
+    private boolean done;
     char[][] map;
 
     // ==========================================================================
     // ======================== CONSTRUCTOR =====================================
     // ==========================================================================
     public WorldView(ConfigFileReader config) {
+        this.done=false;
         this.worldHeight = config.maxHeight;
         this.worldWidth = config.maxWidth;
         ;
@@ -123,6 +125,7 @@ public class WorldView {
                     } else if (recommendation.tag.startsWith("#DELIVER")) {
                         wm.setroomtodeliver(o,-1);
                         wm.setdelivery(o, false);
+                        this.done=true;
                     } else if (recommendation.tag.startsWith("#PICK_DELIVERY")) {
                         wm.setdelivery(o,true);
                     } else if (recommendation.tag.startsWith("$WAIT")) {continue;
@@ -137,12 +140,6 @@ public class WorldView {
 
                 }
 
-                    /*
-                    else if (rec.equals("#INFRARED"))  {System.out.println("sensoring"); wm.infrared(o);}
-                    else if (rec.equals("#ULTRASOUND")) {System.out.println("sensoring"); wm.ultrasound(o);}
-                    else if (rec.equals("#TOUCH"))    {System.out.println("sensoring"); wm.touch(o);}
-
-                     */
 
             }
 
@@ -154,6 +151,10 @@ public class WorldView {
         wm.setModelBackground(Color.gray);
         c.repaint();
         if (this.displayModel) wm.displayModel();
+    }
+
+    public boolean isDone() {
+        return done;
     }
 
 

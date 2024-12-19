@@ -354,8 +354,6 @@ public class Classification {
             state_classifications.add("DELIVERY");
         } else {
             state_classifications.add("$!HOLDING_DELIVERY");
-            state_classifications.add("DONE_DELIVERY");
-
         }
 
 

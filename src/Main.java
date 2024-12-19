@@ -35,7 +35,7 @@ public class Main {
 
             // Main simulation loop
             i = 0 ;
-            while(!done) {
+            while(!wv.isDone()) {
                 // Display run-time information
                 if (config.displayIteration) System.out.print("..." + (i + 1));
                 //temporarily waiting just  to check whats going on. delete later
@@ -44,16 +44,11 @@ public class Main {
                 // Perform simulation step
                 if (config.delay > 0) Thread.sleep(config.delay);
                 wv.update(i);
-
-                // Update to next step and stop condition
-                if (config.maxIterations == 0) {
-                    // TODO: Future - Finish infinite simulation case
-                    done = true;
-                } else if (i < config.maxIterations) {
-                    i++;
-                } else {
-                    done = true;
+                i++;
+                if (config.maxIterations != 0) {
+                    if (i > config.maxIterations) break;
                 }
+
             }
 
             if (config.displayIteration) System.out.println("...Done.");

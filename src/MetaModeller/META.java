@@ -3,6 +3,8 @@ package MetaModeller;
 import BasicAI.AITuple;
 import ObjectsAI.Goal;
 import ObjectsAI.Map;
+
+import java.io.*;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -20,10 +22,16 @@ public class META {
     boolean holding_delivery;
     boolean deliver_next;
     int immediate_last_turn_count;
+    int robot_x;
+    int robot_y;
+    int robot_height;
+    int robot_width;
+    String direction;
 
     public META(ArrayList<Goal> goals) throws Exception {
         this.all_goals=goals;
-        this.map = new Map();
+        loadRobotFromFile("src/ObjectsAI/AImemory.txt");
+        this.map = new Map(this.robot_height,this.robot_width);
         this.current_closest_obstacle = 999; //will be set to a value if obstacle visible
         this.interrupted_goal=null;
         this.room = -1;
@@ -31,10 +39,7 @@ public class META {
         //TODO: INITIALIZE WITH A GOAL
         this.active_goal = goal_finder("#GOAL(NURSE)");}
     public void modeler(ArrayList<AITuple> classifications) {
-        this.room = -1;
-        String robot_direction = null;
-        int robot_x = -1;
-        int robot_y = -1;
+        this.room=-1;
         this.current_closest_obstacle = -1;
         int charge_x=-1;
         int charge_y=-1;
@@ -54,8 +59,8 @@ public class META {
 
             // Case 1: DIR(NORTH), DIR(SOUTH), etc.
             if (fact.startsWith("DIR(") && fact.endsWith(")")) {
-                robot_direction = fact.substring(4, fact.length() - 1).toLowerCase();  // Get content inside DIR and make it lowercase
-                System.out.println("Robot direction updated to: " + robot_direction);
+                direction = fact.substring(4, fact.length() - 1).toLowerCase();  // Get content inside DIR and make it lowercase
+                System.out.println("Robot direction updated to: " + direction);
             }
 
             // Case 2: BATTERY(some integer)
@@ -92,8 +97,8 @@ public class META {
             else if (fact.startsWith("ROBOTCOORD(") && fact.endsWith(")")) {
                 String coordinates = fact.substring(11, fact.length() - 1);  // Get content inside ROBOTCOORD
                 String[] coords = coordinates.split(",");  // Split by comma
-                robot_x = Integer.parseInt(coords[0].trim());  // Convert X to int
-                robot_y = Integer.parseInt(coords[1].trim());  // Convert Y to int
+                this.robot_x = Integer.parseInt(coords[0].trim());  // Convert X to int
+                this.robot_y = Integer.parseInt(coords[1].trim());  // Convert Y to int
                 System.out.println("Robot coordinates updated to: (" + robot_x + ", " + robot_y + ")");
             } else if (fact.startsWith("CHARGESTATIONCOORD(") && fact.endsWith(")")) {
                 String coordinates = fact.substring(19, fact.length() - 1);  // Get content inside ROBOTCOORD
@@ -140,14 +145,13 @@ public class META {
                 goal_interrupter_for_obstacle('N', Integer.parseInt(distanceValue));
             }
         }
-
         for (int[] obstacle : all_obstacles) {
             System.out.println("Obstacle at: (" + obstacle[0] + ", " + obstacle[1] + ")");
         }
 
         //update the map with robot's position and obstacles and fills room to deliver to with Ds
-        this.map.updatemap(robot_x, robot_y, robot_direction, all_obstacles, this.room, charge_x, charge_y, nurse_x,nurse_y);
-        this.map.printmap(this.map.worldArray);
+        this.map.updatemap(robot_x, robot_y, direction, all_obstacles, this.room, charge_x, charge_y, nurse_x,nurse_y);
+        // this.map.printmap(this.map.worldArray);
 
         //System.out.println("Robot status from map:");
         //this.map.printRobotStatus();
@@ -480,6 +484,68 @@ public class META {
 
         return evaluatedCommands;
     }
+
+    public void saveRobotToFile(String filename) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filename))) {
+            writer.write("Robot State:");
+            writer.newLine();
+            writer.write("Plugged: " + this.plugged);
+            writer.newLine();
+            writer.write("Holding Delivery: " + this.holding_delivery);
+            writer.newLine();
+            writer.write("Battery: " + this.battery);
+            writer.newLine();
+            writer.write("X Coord: " + this.robot_x);
+            writer.newLine();
+            writer.write("Y Coord: " + this.robot_y);
+            writer.newLine();
+            writer.write("Height: " + this.robot_height);
+            writer.newLine();
+            writer.write("Width: " + this.robot_width);
+            writer.newLine();
+            writer.write("Room to Deliver: " + this.room);
+            writer.newLine();
+            writer.write("Direction: " + this.direction);
+
+        } catch (IOException e) {
+            System.err.println("Error saving robot state to file: " + e.getMessage());
+        }
+    }
+
+    public void loadRobotFromFile(String filename) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(filename))) {
+            // Skip the header line
+            reader.readLine();
+
+            // Parse each line
+            boolean plugged = Boolean.parseBoolean(reader.readLine().split(": ")[1]);
+            boolean holding_delivery = Boolean.parseBoolean(reader.readLine().split(": ")[1]);
+            int battery = Integer.parseInt(reader.readLine().split(": ")[1]);
+            int x_coord = Integer.parseInt(reader.readLine().split(": ")[1]);
+            int y_coord = Integer.parseInt(reader.readLine().split(": ")[1]);
+            int height = Integer.parseInt(reader.readLine().split(": ")[1]);
+            int width = Integer.parseInt(reader.readLine().split(": ")[1]);
+            int room_to_deliver = Integer.parseInt(reader.readLine().split(": ")[1]);
+            String dir = reader.readLine().split(": ")[1];
+
+
+            // Reconstruct the robot object
+            this.plugged = plugged;
+            this.holding_delivery = holding_delivery;
+            this.battery = battery;
+            this.robot_x = x_coord;
+            this.robot_y = y_coord;
+            this.robot_height= height;
+            this.robot_width = width;
+            this.room= room_to_deliver;
+            this.direction =dir;
+
+        } catch (IOException e) {
+            System.err.println("Error loading robot state from file: " + e.getMessage());
+        }
+    }
+
+
 
 
 

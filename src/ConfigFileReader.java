@@ -121,12 +121,25 @@ public class ConfigFileReader {
                         obj.robot.setpluggledState(plugged_state);
                     }
                 }
-            } else if (token.equals("delivery=")){
+            } else if (token.equals("roomtodeliver=")){
                 data1 = fileReader.next();
 
                 for (WorldObject obj : objects) {
                     if (obj.robot != null) {
                         obj.robot.setRoomToDeliver(Integer.parseInt(data1));
+                    }
+                }
+            }  else if (token.equals("delivery=")){
+                data1 = fileReader.next();
+                boolean holding_delivery;
+                if (data1.equals("false")) {
+                    holding_delivery=false;
+                } else {
+                    holding_delivery=true;
+                }
+                for (WorldObject obj : objects) {
+                    if (obj.robot != null) {
+                        obj.robot.setHoldingDelivery(holding_delivery);
                     }
                 }
             } else {

@@ -3,7 +3,7 @@
 # ***********************************************************************
 
 delay= 1000
-maxIteration= 200
+maxIteration= 0
 maxHeight= 400
 maxWidth= 400
 displayModel= no
@@ -15,13 +15,12 @@ displayIteration= yes
 #         es                 knowledgeBaseFilename
 # *****************************************************************************
 
-robot= robot1 250 301 10 10 north prometheus src/ExpertSystem/ruleBase3.txt
+robot= robot1 50 90 10 10 north prometheus src/ExpertSystem/ruleBase3.txt
 # robot= robot2 200 150 10 10 north es src/ExpertSystem/ruleBase3.txt
 # robot= name1 70 70 10 10 south es src/ExpertSystem/rulebase.txt
 # robot= name2 90 90 10 10 east sometimesRandom N/A
 # robot= name3 200 70 10 10 north es src/ExpertSystem/ruleBase2.txt
 # robot= name4 200 70 10 10 east prometheus src/KnowledgeNetworks/file.txt src/NeuralNetworks/file2.txt
-
 # robot= name x_start y_start x_length y_length direction AI_type rulebase_path
 
 # ********************* Objects *****************************************
@@ -51,11 +50,11 @@ chargeStation= 50 50 yellow
 nurseStation= 120 50 green
 
 
-#state and goal related info: battery state, plugged state, delivery
 
 battery= 100
 plugged= false
-delivery= 1
+roomtodeliver= 1
+delivery=false
 
 
 
