@@ -22,7 +22,6 @@ public class Main {
         int i;
         boolean done = false;
 
-        // Welcome & get configuration filename
         System.out.println("Prometheus BasicAI.AI Simulator vr 0.1");
         System.out.println("Simulation configuration filename: ");
         simConfigFilename = userInput.nextLine();
@@ -36,12 +35,12 @@ public class Main {
             // Main simulation loop
             i = 0 ;
             while(!wv.isDone()) {
-                // Display run-time information
+                //Display run-time information
                 if (config.displayIteration) System.out.print("..." + (i + 1));
                 //temporarily waiting just  to check whats going on. delete later
                 Thread.sleep(30);
 
-                // Perform simulation step
+                //Perform simulation step
                 if (config.delay > 0) Thread.sleep(config.delay);
                 wv.update(i);
                 i++;
@@ -59,7 +58,6 @@ public class Main {
             e.printStackTrace();
         }
 
-        // Ending the simulation & housekeeping
         System.out.println("Simulation Ended.");
     }
 }

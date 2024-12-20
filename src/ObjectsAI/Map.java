@@ -21,7 +21,7 @@ public class Map {
     String direction;
 
 
-    // Constructor to initialize the map
+    //map loaded from a file
     public Map(int height, int width) throws Exception {
         try {
             this.robot_height=height;
@@ -33,6 +33,7 @@ public class Map {
 
     }
 
+    //placing the robot in the map
     public void setRobot(int x, int y, String dir) {
         int i, j;
         for (j = y; j < y + this.robot_height; j++) {
@@ -40,31 +41,46 @@ public class Map {
                 this.worldArray[j][i] = 'R';
             }
         }
-
             this.xCoord = x;
             this.yCoord = y;
             this.direction = dir;
         }
 
 
+    //to print the 2D array for visualisation
+    public void printmap(char[][] map) {
+        for (int i = 0; i < map.length; i++) {
+            for (int j = 0; j < map[i].length; j++) {
+                System.out.print(map[i][j]);
+            }
+            System.out.println();
+        }
+    }
 
-    //modify so that it works according to tuple classifications, should
-    //also take them as input
+    //print info about robot
+    public void printRobotStatus() {
+        // Print the robot's coordinates and direction
+        System.out.println("Robot Coordinates: (" + this.xCoord + ", " + this.yCoord + ")");
+        System.out.println("Robot Direction: " + this.direction);
+
+    }
+
+    //updates robot positions, nurse and charging station positions
     public void updatemap(int robot_x, int robot_y, String direction, ArrayList<int[]> obstacles_coords, int room_num, int charge_x, int charge_y, int nurse_x, int nurse_y) {
        //adding new spotted nurse and charge stations coordinates
         if (charge_x!=-1 && charge_y!=-1) this.staticmap[charge_x][charge_y] = 'C';
         if (nurse_x!=-1 && nurse_y!=-1) this.staticmap[nurse_x][nurse_y] = 'N';
 
 
-        //Second, making worldarray into static empty to fill it out later
+        //emptying worldarray of non static stuff
         this.worldArray = new char[worldHeight][worldWidth];
         for (int i = 0; i < worldHeight; i++) {
             for (int j = 0; j < worldWidth; j++) {
-                this.worldArray[i][j] = staticmap[i][j];  // Copy the state of worldArray to evaluation_map
+                this.worldArray[i][j] = staticmap[i][j];
             }
         }
 
-        //Adding the robot position
+        //adding the robot position
         setRobot(robot_x, robot_y, direction);
         if (obstacles_coords != null && !obstacles_coords.isEmpty()) {
             //Adding the obstacles that were detected
@@ -79,6 +95,7 @@ public class Map {
             }
         }
 
+        //filling the room to deliver to with D's
         if (room_num != -1) { fillRoom(room_num, 'D');
         }else {
             fillRoom(1, 'H');
@@ -87,35 +104,19 @@ public class Map {
 
     }
 
-    public char[][] clear(char[][] map) {
-        // Create a new array of the same size as the original map
-        char[][] newMap = new char[map.length][map[0].length];
-
-        // Copy the content of the original map to the new map, clearing it as needed
-        for (int i = 0; i < map.length; i++) {
-            for (int j = 0; j < map[i].length; j++) {
-                // If the map element is not 'X', set it to a space (' ')
-                if (map[i][j] != 'X' && map[i][j] != 'C' && map[i][j] != 'N') {
-                    newMap[i][j] = ' ';
-                } else {
-                    newMap[i][j] = map[i][j]; // Preserve 'X' values
-                }
-            }
-        }
-        // Return the new map (cleared)
-        return newMap;
-    }
-
-
+    //given a direction (ex: north), finds the row of Rs of the robot
+    //that are most to the north. if it was west for exemple, would find the westmost
+    //column of R's
     public ArrayList<int[]> findPerpendicularRs(String direction) {
-        // Depending on the direction, we will start from different edges
+        //starting from different edges depending on the direction
         int startX = -1, startY = -1;
         ArrayList<int[]> perpendicularRs = new ArrayList<>();
 
-        // Scan based on direction
+        //the direction of the scan is based on the direction, it is perpendicular to the
+        //direction given as input
         switch (direction) {
             case "east":
-                // Start from the rightmost column (eastmost) and scan left
+                //from the rightmost column (eastmost) and scan left
                 for (int j = worldWidth - 1; j >= 0; j--) {
                     for (int i = 0; i < worldHeight; i++) {
                         if (this.evaluation_map[i][j] == 'R') {
@@ -124,42 +125,34 @@ public class Map {
                             break;
                         }
                     }
-                    if (startX != -1) break; // Break outer loop when first R is found
+                    if (startX != -1) break;
                 }
-                // After finding the first 'R', scan vertically (north-south) in the same column
+                //after first R, scan vertically to find the entire column
                 if (startX != -1) {
                     for (int i = 0; i < worldHeight; i++) {
                         if (this.evaluation_map[i][startX] == 'R') {
-                            perpendicularRs.add(new int[]{i, startX});
-                        }
-                    }
-                }
+                            perpendicularRs.add(new int[]{i, startX});}}}
                 break;
 
             case "west":
-                // Start from the leftmost column and scan right
+                //from leftmost (westmost) column and scan right
                 for (int j = 0; j < worldWidth; j++) {
                     for (int i = 0; i < worldHeight; i++) {
                         if (this.evaluation_map[i][j] == 'R') {
                             startX = j;
                             startY = i;
-                            break;
-                        }
-                    }
-                    if (startX != -1) break; // Break outer loop when first R is found
-                }
-                // After finding the first 'R', scan vertically (north-south) in the same column
+                            break;}}
+                    if (startX != -1) break;}
                 if (startX != -1) {
                     for (int i = 0; i < worldHeight; i++) {
                         if (this.evaluation_map[i][startX] == 'R') {
                             perpendicularRs.add(new int[]{i, startX});
                         }
                     }
-                }
-                break;
+                } break;
 
             case "north":
-                // Start from the topmost row and scan downward (south)
+                //from north and downwards
                 for (int i = 0; i < worldHeight; i++) {
                     for (int j = 0; j < worldWidth; j++) {
                         if (this.evaluation_map[i][j] == 'R') {
@@ -168,9 +161,8 @@ public class Map {
                             break;
                         }
                     }
-                    if (startY != -1) break; // Break outer loop when first R is found
+                    if (startY != -1) break;
                 }
-                // After finding the first 'R', scan horizontally (east-west) in the same row
                 if (startY != -1) {
                     for (int j = 0; j < worldWidth; j++) {
                         if (this.evaluation_map[startY][j] == 'R') {
@@ -181,7 +173,6 @@ public class Map {
                 break;
 
             case "south":
-                // Start from the bottommost row and scan upward (north)
                 for (int i = worldHeight - 1; i >= 0; i--) {
                     for (int j = 0; j < worldWidth; j++) {
                         if (this.evaluation_map[i][j] == 'R') {
@@ -190,9 +181,8 @@ public class Map {
                             break;
                         }
                     }
-                    if (startY != -1) break; // Break outer loop when first R is found
+                    if (startY != -1) break;
                 }
-                // After finding the first 'R', scan horizontally (east-west) in the same row
                 if (startY != -1) {
                     for (int j = 0; j < worldWidth; j++) {
                         if (this.evaluation_map[startY][j] == 'R') {
@@ -201,20 +191,19 @@ public class Map {
                     }
                 }
                 break;
-
             default:
-                System.out.println("Invalid direction. Use 'east', 'west', 'north', or 'south'.");
+                System.out.println("direction is not valid");
                 return null;
         }
-
-        return perpendicularRs; // Return the ArrayList of coordinates
+         //returning the arraylist of coordinates of the Rs chosen
+        return perpendicularRs;
     }
 
 
     public int findClosestTargetCharacter(ArrayList<int[]> perpendicularRs, char targetChar) {
         int minDistance = Integer.MAX_VALUE;
 
-        //check for every perpendicular R bc rerpesents direction it is heading
+        //Given a list of Rs, for each does BFS to get to a character and returns the minimal distance
         for (int[] perpendicularR : perpendicularRs) {
             int distance = bfsDistance(perpendicularR, targetChar);
             if (distance != -1 && distance < minDistance) {
@@ -226,6 +215,7 @@ public class Map {
     }
 
 
+    //from a starting coordinate to a target character
     public int bfsDistance(int[] start, char targetChar) {
         //invaliad start
         if (evaluation_map[start[0]][start[1]] == 'X') {
@@ -279,60 +269,53 @@ public class Map {
             validation_char = ' ';
         }
         int return_val = 1;
-        // Step 1: Collect coordinates of all 'R' positions
+        //Finding coordinates of all the current R's
         ArrayList<int[]> rCoordinates = new ArrayList<>();
 
         for (int i = 0; i < worldHeight; i++) {
             for (int j = 0; j < worldWidth; j++) {
                 if (this.evaluation_map[i][j] == 'R') {
-                    rCoordinates.add(new int[]{i, j});
-                }
-            }
-        }
+                    rCoordinates.add(new int[]{i, j});}}}
 
-
-        // Step 2: Add displacement to each coordinate and check target positions
+        //Adding the displacement to every R and checking if it is valid
         ArrayList<int[]> newRCoordinates = new ArrayList<>();
 
         for (int[] coords : rCoordinates) {
             int oldX = coords[0];
             int oldY = coords[1];
-            int newY = oldY + yDisplacement ;
+            int newY = oldY + yDisplacement;
             int newX = oldX + xDisplacement ;
-
 
             //new coordinates are within bounds of the world array
             if (newX >= 0 && newX < worldHeight && newY >= 0 && newY < worldWidth) {
                 //he target position in worldArray
                 char target = this.evaluation_map[newX][newY];
 
-
+                //the validation character is used for moves that are double validated
+                //further explained in anoother function, ignore for now
+                //for most cases, the validation character will simply be ' '
                 if (target == ' ' || target == 'R' || target == validation_char) {
-                    //Empty space or another 'R', move 'R' here
                     newRCoordinates.add(new int[]{newX, newY});
                 } else if (target == 'D') {
-                    // Position contains 'D', move 'R' here
+                    //if a position contains D, means entering a room a success,so allowed and special return for it
                     newRCoordinates.add(new int[]{newX, newY});
-                    return_val = 2;  //2 for successfully entering room
+                    return_val = 2;
                 } else {
-                    System.out.println("thouching stuff");
-                    //invalid position
-                    return -1;  // 0 if invalid position
-                }
-            } else {
-                //out of bounds, return 0
+                    return -1;}
+
+            }else{
                 return -1;
             }
         }
 
-        //Step 3: removing old robot from map
+        //removing old robot from map
         for (int[] coords : rCoordinates) {
             int oldX = coords[0];
             int oldY = coords[1];
             this.evaluation_map[oldX][oldY] = ' ';
         }
 
-        //Step 4: adding robot after move to map
+        //adding robot after move to map
         for (int[] coords : newRCoordinates) {
             int newX = coords[0];
             int newY = coords[1];
@@ -343,6 +326,7 @@ public class Map {
     }
 
 
+    //Finds a robots new direction after a move and returns it
     public String turn(String current_direction, int degrees) throws Exception {
         int absoluteDegree = 0; // measured from true North
         if (degrees % 90 != 0) throw new Exception("TURN: degrees not a multiple of 90 - " + degrees);
@@ -371,45 +355,42 @@ public class Map {
                 return "west";
             default:
                 throw new Exception("TURN: absoluteDegrees not a multiple of 90 - " + absoluteDegree);
-        }
-    }
+        } }
 
+    //checks when moving, what the value is
     public static int parse_move(String command) {
-        // Trim any leading or trailing whitespace
         command = command.trim();
-        // Check if the command matches #TURN, #FORWARD, or #REVERSE with value in square brackets
         if (command.startsWith("#TURN") && command.contains("[")) {
-            // Extract the value inside the square brackets
             String value = command.substring(command.indexOf("[") + 1, command.indexOf("]"));
             try {
-                // Return the parsed integer value
                 return Integer.parseInt(value);
             } catch (NumberFormatException e) {
-                return -1; // Return -1 for invalid number format
+                return -1;
             }
         } else if (command.startsWith("#FORWARD") && command.contains("[")) {
-            // Extract the value inside the square brackets
             String value = command.substring(command.indexOf("[") + 1, command.indexOf("]"));
             try {
-                // Return the parsed integer value
                 return Integer.parseInt(value);
             } catch (NumberFormatException e) {
-                return -1; // Return -1 for invalid number format
+                return -1;
             }
         } else if (command.startsWith("#REVERSE") && command.contains("[")) {
-            // Extract the value inside the square brackets
             String value = command.substring(command.indexOf("[") + 1, command.indexOf("]"));
             try {
-                // Return the parsed integer value
                 return Integer.parseInt(value);
             } catch (NumberFormatException e) {
-                return -1; // Return -1 for invalid number format
+                return -1;
             }
         } else {
-            return -1; // Return -1 for unknown command
-        }
-    }
+            return -1;}}
 
+    //this is the reason why there is a validation character in moveAllRs
+    //this function is used to prevent useless turns (ie, to prevent the robot for turning
+    //and then finding itself facing a wall). so after a turn, it checks if it is possible
+    //to move forward by 15, and only allows turns for which it is possible
+    //however, it takes as input validation_char since for exemple turning
+    //to touch a charging station is okay if the goal is to charge, so in this
+    //case the validation character would be C
     public int validate_turn(String direction, char validation_char) {
     int new_y=0;
     int new_x=0;
@@ -434,22 +415,19 @@ public class Map {
         int result = moveAllRs(new_x, new_y, validation_char);
         return result;
     }
-    public int execute_move(String command) throws Exception {
 
-        // Initialize evaluation_map as a copy of worldArray
+    public int execute_move(String command) throws Exception {
+        //deep copy of worldarray into evaluation move
+        //to not alter the actual local map
         this.evaluation_map = new char[worldHeight][worldWidth];
         for (int i = 0; i < worldHeight; i++) {
             for (int j = 0; j < worldWidth; j++) {
-                this.evaluation_map[i][j] = worldArray[i][j];  // Copy the state of worldArray to evaluation_map
-            }
-        }
-
+                this.evaluation_map[i][j] = worldArray[i][j];}}
         if (command.startsWith("#TURN")) {
             int turn_index = parse_move(command);
             String current_direction = this.direction;
             String new_direction = turn(current_direction, turn_index);
             return 1;
-
         } else if (command.startsWith("#FORWARD")) {
             int new_x = 0;
             int new_y = 0;
@@ -458,18 +436,18 @@ public class Map {
             switch (current_direction) {
                 case "north":
                     new_y = 0;
-                    new_x = -(advance_index+5);
+                    new_x = -(advance_index + 5);
                     break;
                 case "south":
                     new_y = 0;
-                    new_x = advance_index+5;
+                    new_x = advance_index + 5;
                     break;
                 case "east":
-                    new_y = advance_index+5;
+                    new_y = advance_index + 5;
                     new_x = 0;
                     break;
                 case "west":
-                    new_y = -(advance_index+5);
+                    new_y = -(advance_index + 5);
                     new_x = 0;
                     break;
             }
@@ -500,18 +478,19 @@ public class Map {
             }
             int result = moveAllRs(new_x, new_y, ' ');
             return result;
+        } return 1;}
 
-        }
-        return 1;
-    }
 
+    //returns the distance to a certain character after a move, used for scoring
     public int distance_to_char_after_move(String command, char obj) throws Exception {
         int err_code = execute_move(command);
         String direction = this.direction;
-        //this means the move is out of bounds or something
-        if (err_code == -1) return -1; //negative value means error
-        //err_code 2 means entering room, use when implementing tasks
+        //this means the move is out of bounds or invalid
+        if (err_code == -1) return -1;
+        //this means that a room was successfully entered
         if (err_code == 2 && obj=='D') return 0;
+        //when it is a turn command, need to validate that the turn is a useful turn
+        //and not simply facing a wall
         if (command.startsWith("#TURN")) {
             int turn_index = parse_move(command);
             String current_direction = this.direction;
@@ -523,27 +502,12 @@ public class Map {
         }
         ArrayList<int[]> R_for_distance = findPerpendicularRs(direction);
         int distance = findClosestTargetCharacter(R_for_distance, obj);
-        //distance of 9999999 means object not found
         return distance;
     }
 
-     // Function to print the 2D array for visualization
-    public void printmap(char[][] map) {
-        for (int i = 0; i < map.length; i++) {
-            for (int j = 0; j < map[i].length; j++) {
-                System.out.print(map[i][j]);
-            }
-            System.out.println();
-        }
-    }
 
-    public void printRobotStatus() {
-        // Print the robot's coordinates and direction
-        System.out.println("Robot Coordinates: (" + this.xCoord + ", " + this.yCoord + ")");
-        System.out.println("Robot Direction: " + this.direction);
 
-    }
-
+    //Fills a room that is meant to be a destination. if no destination, fills both rooms with H
     public void fillRoom(int roomNumber, char room) {
         int currentRoom = -1;
         int starting_index_room=0;
@@ -570,7 +534,6 @@ public class Map {
         int first_starting_width_room = -1;
         int first_ending_width_room = -1;
 
-        // Scan the first row of the room (starting_index_room) to find the width
         for (int j = 0; j < worldWidth; j++) {
             if (this.worldArray[starting_index_room][j] == ' ' && first_starting_width_room == -1) {
                 first_starting_width_room = j;
@@ -585,18 +548,17 @@ public class Map {
 
         for (int j = 0; j < worldWidth; j++) {
             if (this.worldArray[ending_index_room][j] == ' ' && last_starting_width_room == -1) {
-                last_starting_width_room = j; // First non-wall character
+                last_starting_width_room = j; //first non wall character
             }
             if (this.worldArray[ending_index_room][j] == 'X' && last_starting_width_room != -1) {
-                last_ending_width_room = j - 1; // First wall after the room starts
+                last_ending_width_room = j - 1; //first wall after room starts
                 break;
             }
         }
 
+        //case where the room has door, and so every row doesnt have the same length
         int starting_width_room = Math.max(first_starting_width_room, last_starting_width_room);
         int ending_width_room = Math.min(first_ending_width_room, last_ending_width_room);
-
-
 
         for (int i = starting_index_room; i <= ending_index_room; i++) {
             for (int j = starting_width_room; j <= ending_width_room; j++) {
@@ -608,13 +570,11 @@ public class Map {
 
     }
 
+    //save map into a file
     public void savemap() {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter("src/ObjectsAI/AImap.txt"))) {
-            // Write metadata (dimensions)
             writer.write("World Dimensions: " + worldWidth + "x" + worldHeight);
             writer.newLine();
-
-            // Write the world array
             for (char[] row : staticmap) {
                 writer.write(new String(row));
                 writer.newLine();
@@ -626,22 +586,16 @@ public class Map {
 
     public void loadmap() {
         try (BufferedReader reader = new BufferedReader(new FileReader("src/ObjectsAI/AImap.txt"))) {
-            // Read metadata for dimensions
             String dimensionsLine = reader.readLine();
             String[] dimensions = dimensionsLine.split(":")[1].trim().split("x");
             int width = Integer.parseInt(dimensions[0]);
             int height = Integer.parseInt(dimensions[1]);
 
-            // Initialize the worldArray with new dimensions
             char[][] loadedWorldArray = new char[height][width];
-
-            // Read and populate the array
             for (int i = 0; i < height; i++) {
                 String line = reader.readLine();
                 loadedWorldArray[i] = line.toCharArray();
             }
-
-            // Update map attributes
             this.worldWidth = width;
             this.worldHeight = height;
             this.staticmap = loadedWorldArray;
@@ -650,6 +604,8 @@ public class Map {
             System.err.println("Error loading world from file: " + e.getMessage());
         }
     }
+
+
 
 
 

@@ -123,10 +123,8 @@ public class Prometheus {
             tuples.add(new AITuple("robotinfo", "TURNEDON", "false"));
         }
 
-        //int XCoord = wm.robotXCoord(this.o);
         int XCoord = wm.XCoord(this.o);
         tuples.add(new AITuple("robotinfo","XCOORD", XCoord));
-        //int YCoord = wm.robotYCoord(this.o);
         int YCoord = wm.YCoord(this.o);
         tuples.add(new AITuple("robotinfo","YCOORD", YCoord));
 
@@ -143,19 +141,14 @@ public class Prometheus {
 
 
 
-
-
-
-
         if (this.starting == 0){
             this.classification = new Classification(tuples);
             ArrayList<Goal> goals = this.knn.think("$NIL");
             this.meta = new META(goals);
             this.starting =1;
-            //tuples.add(this.classification.addInitialInfo(tuples, "src/ObjectsAI/oldconfig.txt"));
         }
 
-        // Step 2: Call the neural networks to classify the sensor data
+        // Step 2: classify the sensor data
         // (the initial interpretation)
         //tuples = this.nn.think(depth, tuples);
         ai_tuples = this.classification.functions(tuples);

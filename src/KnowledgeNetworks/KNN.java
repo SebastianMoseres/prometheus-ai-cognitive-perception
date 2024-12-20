@@ -84,13 +84,13 @@ public class KNN {
     }
 
 
-    // For first call to think, returns goals and their score functions
+    //first call to think, returns goals and their score functions
     public ArrayList<Goal> think(String starting){
         if (!starting.equals("$NIL")) return null;
         else { return this.goal_nodes;}
     }
 
-    // Fires tags based on thresholds, activation, depth, and sensor input
+    //fires tags based on thresholds, activation, depth, and sensor input
     public ArrayList<Rule> think(int depth, ArrayList<AITuple> inputFacts) throws Exception {
         if (this.starting == 0) {
             this.starting = 1;
@@ -98,14 +98,14 @@ public class KNN {
         ArrayList<Rule> result = new ArrayList<>();
         if (!this.facts.isEmpty()) this.facts.clear();
 
-        // Step 1: Extract facts from inputData
+        //Step 1: Extract facts from inputData
         for (AITuple aiT: inputFacts) {
             this.facts.add(aiT.tag);
         }
 
-        // Step 2: Forward Spread of Activation
+        //Step 2: Forward Spread of Activation
         this.fired = forwardActivation(this.facts);
-        // Step 3: Extract and return rules
+        //Step 3: Extract and return rules
         for(KnowledgeNode node:this.fired) {
             for (Rule r: node.rules) {
                 if (r != null) result.add(r);
@@ -136,7 +136,7 @@ public class KNN {
 
         } while(!quiescence);
 
-        // Extract all the nodes that fired & reset activation since we are iterating
+        //Extract all the nodes that fired & reset activation since we are iterating
         for(KnowledgeNode node: this.network) {
             if (node.activation >= node.threshold)
                 results.add(node);

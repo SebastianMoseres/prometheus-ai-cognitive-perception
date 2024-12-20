@@ -67,116 +67,93 @@ public class META {
         int nurse_x=-1;
         int nurse_y=-1;
         ArrayList<int[]> all_obstacles = new ArrayList<>();
-        //Print initial status
+
         System.out.println("Starting modeler...");
         System.out.println("Initial battery: " + this.battery);
         System.out.println("Initial plugged status: " + this.plugged);
         System.out.println("Initial active goal: " + this.active_goal.getname());
 
-        //iterate over the classifications
+        //iterate over the classifications and using them to update state info and maps
         for (AITuple cur_tuple : classifications) {
             String fact = cur_tuple.tag;
             System.out.println("Processing fact: " + fact);
-
-            // Case 1: DIR(NORTH), DIR(SOUTH), etc.
             if (fact.startsWith("DIR(") && fact.endsWith(")")) {
-                direction = fact.substring(4, fact.length() - 1).toLowerCase();  // Get content inside DIR and make it lowercase
-                System.out.println("Robot direction updated to: " + direction);
-            }
-
-            // Case 2: BATTERY(some integer)
+                direction = fact.substring(4, fact.length() - 1).toLowerCase();
+                System.out.println("Robot direction updated to: " + direction);}
             else if (fact.startsWith("BATTERY(") && fact.endsWith(")")) {
-                String batteryValue = fact.substring(8, fact.length() - 1);  // Get the content inside BATTERY and strip the parentheses
-                this.battery = Integer.parseInt(batteryValue);  // Convert to an integer
-                System.out.println("Battery updated to: " + this.battery);
-            }
+                String batteryValue = fact.substring(8, fact.length() - 1);
+                this.battery = Integer.parseInt(batteryValue);
+                System.out.println("Battery updated to: " + this.battery);}
             else if (fact.startsWith("ROOM(") && fact.endsWith(")")) {
-                String roomValue = fact.substring(5, fact.length() - 1);  // Get the content inside BATTERY and strip the parentheses
-                this.room = Integer.parseInt(roomValue);  // Convert to an integer
-                System.out.println("Delivering to room updated to: " + this.room);
-            }
-
-            // Case 3: $PLUGGED or $!PLUGGED
+                String roomValue = fact.substring(5, fact.length() - 1);
+                this.room = Integer.parseInt(roomValue);
+                System.out.println("Delivering to room updated to: " + this.room);}
             else if (fact.equals("$PLUGGED")) {
-                this.plugged = true;  // Set plugged to true
-                System.out.println("Plugged status updated to: " + this.plugged);
-            }
+                this.plugged = true;
+                System.out.println("Plugged status updated to: " + this.plugged);}
             else if (fact.equals("$!PLUGGED")) {
-                this.plugged = false;  // Set plugged to false
-                System.out.println("Plugged status updated to: " + this.plugged);
-            }
+                this.plugged = false;
+                System.out.println("Plugged status updated to: " + this.plugged);}
             else if (fact.equals("$HOLDING_DELIVERY")) {
                 this.holding_delivery = true;
                 System.out.println("Holding delivery status updated to: " + this.plugged);
             }
             else if (fact.equals("$!HOLDING_DELIVERY")) {
-                this.holding_delivery = false;  // Set plugged to false
-                System.out.println("Holding delivery status updated to: " + this.plugged);
-            }
-
-            // Case 4: ROBOTCOORD(X,Y)
+                this.holding_delivery = false;
+                System.out.println("Holding delivery status updated to: " + this.plugged);}
             else if (fact.startsWith("ROBOTCOORD(") && fact.endsWith(")")) {
-                String coordinates = fact.substring(11, fact.length() - 1);  // Get content inside ROBOTCOORD
-                String[] coords = coordinates.split(",");  // Split by comma
-                this.robot_x = Integer.parseInt(coords[0].trim());  // Convert X to int
-                this.robot_y = Integer.parseInt(coords[1].trim());  // Convert Y to int
+                String coordinates = fact.substring(11, fact.length() - 1);
+                String[] coords = coordinates.split(",");
+                this.robot_x = Integer.parseInt(coords[0].trim());
+                this.robot_y = Integer.parseInt(coords[1].trim());
                 System.out.println("Robot coordinates updated to: (" + robot_x + ", " + robot_y + ")");
             } else if (fact.startsWith("CHARGESTATIONCOORD(") && fact.endsWith(")")) {
-                String coordinates = fact.substring(19, fact.length() - 1);  // Get content inside ROBOTCOORD
-                String[] coords = coordinates.split(",");  // Split by comma
-                charge_x = Integer.parseInt(coords[0].trim());  // Convert X to int
-                charge_y = Integer.parseInt(coords[1].trim());  // Convert Y to int
+                String coordinates = fact.substring(19, fact.length() - 1);
+                String[] coords = coordinates.split(",");
+                charge_x = Integer.parseInt(coords[0].trim());
+                charge_y = Integer.parseInt(coords[1].trim());
                 System.out.println("Charge station spotted at: (" + charge_x + ", " + charge_y + ")");
             } else if (fact.startsWith("NURSECOORD(") && fact.endsWith(")")) {
-                String coordinates = fact.substring(11, fact.length() - 1);  // Get content inside ROBOTCOORD
-                String[] coords = coordinates.split(",");  // Split by comma
-                nurse_x = Integer.parseInt(coords[0].trim());  // Convert X to int
-                nurse_y = Integer.parseInt(coords[1].trim());  // Convert Y to int
+                String coordinates = fact.substring(11, fact.length() - 1);
+                String[] coords = coordinates.split(",");
+                nurse_x = Integer.parseInt(coords[0].trim());
+                nurse_y = Integer.parseInt(coords[1].trim());
                 System.out.println("Nurse coordinates updated to: (" + nurse_x + ", " + nurse_y + ")");
             } else if (fact.startsWith("OBSTACLECOORD(") && fact.endsWith(")")) {
-                String coordinates = fact.substring(14, fact.length() - 1);  // Get content inside OBSTACLECOORD
-                String[] coords = coordinates.split(",");  // Split by comma
-                int x = Integer.parseInt(coords[0].trim());  // Convert X to int
-                int y = Integer.parseInt(coords[1].trim());  // Convert Y to int
+                String coordinates = fact.substring(14, fact.length() - 1);
+                String[] coords = coordinates.split(",");
+                int x = Integer.parseInt(coords[0].trim());
+                int y = Integer.parseInt(coords[1].trim());
                 int[] obstacleCoord = new int[]{x, y};
                 all_obstacles.add(obstacleCoord);
-                System.out.println("Obstacle coordinates added: (" + x + ", " + y + ")");
-            }
+                System.out.println("Obstacle coordinates added: (" + x + ", " + y + ")");}
 
-            // Case 6: OBSTACLE(some integer)
             else if (fact.startsWith("$OBSTACLE(") && fact.endsWith(")")) {
-                String distanceValue = fact.substring(10, fact.length() - 1);  // Get content inside OBSTACLE
-                this.current_closest_obstacle = Integer.parseInt(distanceValue);  // Convert to an integer
+                String distanceValue = fact.substring(10, fact.length() - 1);
+                this.current_closest_obstacle = Integer.parseInt(distanceValue);
                 System.out.println("Current closest obstacle distance updated to: " + this.current_closest_obstacle);
                 goal_interrupter_for_obstacle('O', Integer.parseInt(distanceValue));
             } else if (fact.startsWith("$CHARGESTATION(") && fact.endsWith(")")) {
-                String distanceValue = fact.substring(15, fact.length() - 1);  // Get content inside OBSTACLE
-                this.current_closest_obstacle = Integer.parseInt(distanceValue);  // Convert to an integer
+                String distanceValue = fact.substring(15, fact.length() - 1);
+                this.current_closest_obstacle = Integer.parseInt(distanceValue);
                 System.out.println("Current closest obstacle distance updated to: " + this.current_closest_obstacle);
                 goal_interrupter_for_obstacle('C', Integer.parseInt(distanceValue));
             } else if (fact.startsWith("$WALL(") && fact.endsWith(")")) {
-                String distanceValue = fact.substring(6, fact.length() - 1);  // Get content inside OBSTACLE
-                this.current_closest_obstacle = Integer.parseInt(distanceValue);  // Convert to an integer
+                String distanceValue = fact.substring(6, fact.length() - 1);
+                this.current_closest_obstacle = Integer.parseInt(distanceValue);
                 System.out.println("Current closest obstacle distance updated to: " + this.current_closest_obstacle);
                 goal_interrupter_for_obstacle('X', Integer.parseInt(distanceValue));
             } else if (fact.startsWith("$NURSE(") && fact.endsWith(")")) {
-                String distanceValue = fact.substring(7, fact.length() - 1);  // Get content inside OBSTACLE
-                this.current_closest_obstacle = Integer.parseInt(distanceValue);  // Convert to an integer
+                String distanceValue = fact.substring(7, fact.length() - 1);
+                this.current_closest_obstacle = Integer.parseInt(distanceValue);
                 System.out.println("Current closest obstacle distance updated to: " + this.current_closest_obstacle);
-                goal_interrupter_for_obstacle('N', Integer.parseInt(distanceValue));
-            }
-        }
+                goal_interrupter_for_obstacle('N', Integer.parseInt(distanceValue));}}
         for (int[] obstacle : all_obstacles) {
             System.out.println("Obstacle at: (" + obstacle[0] + ", " + obstacle[1] + ")");
         }
 
         //update the map with robot's position and obstacles and fills room to deliver to with Ds
-        this.map.updatemap(robot_x, robot_y, direction, all_obstacles, this.room, charge_x, charge_y, nurse_x,nurse_y);
-        // this.map.printmap(this.map.worldArray);
-
-        //System.out.println("Robot status from map:");
-        //this.map.printRobotStatus();
-    }
+        this.map.updatemap(robot_x, robot_y, direction, all_obstacles, this.room, charge_x, charge_y, nurse_x,nurse_y);}
 
     public void goal_interrupter_for_obstacle(char detected, int distance) {
         if (distance < 6) {
@@ -195,11 +172,13 @@ public class META {
 
 
 
+    //two types of commands to evaluate: state based and movmenet based
     public ArrayList<String[]> evaluator(ArrayList<String> commands) throws Exception {
         //lists to store the results of the evaluation.
         ArrayList<String> state_based_commands = new ArrayList<>();  //state-based
         ArrayList<String[]> distance_based_tuples = new ArrayList<>();  //distance-based scores
 
+        //if currently at room, simply deliver
         if (this.deliver_next==true) {
             ArrayList<String[]> absolute_command = new ArrayList<>();
             absolute_command.add(new String[]{"#DELIVER"});
@@ -207,55 +186,42 @@ public class META {
             return absolute_command;
         }
 
-        System.out.println("Reached evaluator");
-
         for (String command: commands) {
             //System.out.println("Evaluating command: " + command);
-
             //case of mvmt based commands
             if (command.startsWith("#FORWARD") || command.startsWith("#TURN") || command.startsWith("#REVERSE")) {
-                //System.out.println("Movement command detected: " + command);
-
                 //distance based score for the command
                 int distance_based_score = distance_based_scoring(command);
                 System.out.println("Distance-based score for command '" + command + "': " + distance_based_score);
-
-                //if valid (score != -1), store the command with its score
                 //-1 means the move is invalid
                 if (distance_based_score != -1) {
                     String[] tuple = new String[2];
                     tuple[0] = command;  //command string
-                    tuple[1] = Integer.toString(distance_based_score);  //ddistance score (converted to string)
+                    tuple[1] = Integer.toString(distance_based_score);  //ddistance score
                     distance_based_tuples.add(tuple);
-                } else {
-                    System.out.println("Invalid score for command '" + command + "', not storing it.");
-                }
-            } else {
-                //State-based command that is not one of the movement commands (forward, turn, reverse)
-                //System.out.println("Sate command detected: " + command);
-
-                // Check if the command aligns with a goal (command_goal_concordance returns true or false)
+                } else {System.out.println("Invalid score for command '" + command + "', not storing it.");}
+            }
+            else {
+                //State-based command
+                //verifying if the command aligns with the goal
                 boolean appropriate_command = command_goal_concordance(command);
-                // If the command is appropriate (goal aligns), add it to the state-based list
+                //if the command is appropriate (goal aligns), add it to the state-based list
                 if (appropriate_command) {
                     System.out.println("Command '" + command + "' aligns with the current goal, getting stored");
                     state_based_commands.add(command);
-                } else {
-                    System.out.println("Command '" + command + "' does not align with the goal, not storing it.");
-                }
+                } else { System.out.println("Command '" + command + "' does not align with the goal, not storing it.");}
             }
         }
 
-        // Case 3: After processing all commands, decide what to return
+        //priority to state based commandsdecide what to return
         if (!state_based_commands.isEmpty()) {
-            System.out.println("State-based commands found, given priority");
-
+            //System.out.println("State-based commands found, given priority");
             // If there are state-based commands, create and return a list of these commands
             ArrayList<String[]> result = new ArrayList<>();
             for (String command : state_based_commands) {
-                result.add(new String[]{command});  // Wrap each command in a string array and add to the result list
+                result.add(new String[]{command});
             }
-            return result;  // Return the state-based commands
+            return result;
         } else {
             //no state-based commands, sort and return the distance-based tuples
             ArrayList<String[]> ordered_distance_based_tuples = sortDistanceBasedTuples(distance_based_tuples);
@@ -265,19 +231,16 @@ public class META {
 
 
 
+    //determines wether a command aligns with a goal
     public boolean command_goal_concordance(String command) {
         if (this.active_goal.getname().equals("#GOAL(CHARGE)")){
             if (command.startsWith("#PLUG") || command.startsWith("#CHARGE") || command.startsWith("#UNPLUG")){
                 return true;
-            }else {
-                return false;
-            }
+            }else {return false;}
         } else if (this.active_goal.getname().equals("#GOAL(NURSE)")) {
             if (command.startsWith("#PICK_DELIVERY")){
                 return true;
-            }else {
-                return false;
-            }
+            }else {return false;}
         }
         return false;
     }
@@ -291,7 +254,7 @@ public class META {
 
         if (object_to_score.equals("OBSTACLE")) {
             ArrayList<Integer> distances = new ArrayList<>();
-            // distance to 'X' and 'O' after the move
+            //distance to 'X' and 'O' after the move
             int dist_to_x = this.map.distance_to_char_after_move(command, 'X');
             int dist_to_o = this.map.distance_to_char_after_move(command, 'O');
             int dist_to_h = this.map.distance_to_char_after_move(command, 'H');
@@ -300,7 +263,7 @@ public class META {
             distances.add(dist_to_x);
             distances.add(dist_to_h);
             distances.add(dist_to_o);
-            //distance is -1, return -1 (invalid move)
+
             if (dist_to_x == -1 || dist_to_o == -1 || dist_to_h == -1 ||dist_to_c==-1 || dist_to_n==-1) {
                 return -1;
             }
@@ -308,6 +271,7 @@ public class META {
             if (!(this.interrupted_goal.getname().equals("#GOAL(CHARGE)"))) {
                 distances.add(dist_to_c);
             }
+            //if getting to nurse isnt the goal, check distance to N since N is obstacle
             if (!(this.interrupted_goal.getname().equals("#GOAL(NURSE)"))) {
                 distances.add(dist_to_n);
             }
@@ -339,14 +303,13 @@ public class META {
 
     public AITuple planner(ArrayList<String> commands, ArrayList<String[]> evaluated_commands) {
         String final_command = "#WAIT";
-        //Part 1:  determining one command only
+        //determining one command only
         if (evaluated_commands.isEmpty()) {
             if (commands.isEmpty()) final_command="#WAIT";
-            //deal with case where commands is not empty later
         } else if (evaluated_commands.size() == 1) {
             final_command = (evaluated_commands.get(0))[0];
         } else {
-            // Determine type based on the length of the first tuple
+            //determine type based on the length of the first tuple
             String[] firstTuple = evaluated_commands.get(0);
             //state based command case
             if (firstTuple.length == 1) {
@@ -373,13 +336,13 @@ public class META {
             }
         }
 
-        //Part 2: adjusting goal
+        //chosing new goal
         //case where was previously interrupted
         if (this.interrupted_goal!=null) {
             this.active_goal=this.interrupted_goal;
             this.interrupted_goal=null;
         }
-        //DELIVERING SET AS A STANDARD GOAL AS THIS IS THE ROBOTS MAIN GOAL
+
         if (this.active_goal.getname().equals("#GOAL(CHARGE)") && final_command.startsWith("#UNPLUG")) {
             if (this.holding_delivery==true) this.active_goal = goal_finder("#GOAL(DELIVER)");
             if (this.holding_delivery==false && this.room != -1) this.active_goal = goal_finder("#GOAL(NURSE)");
@@ -398,7 +361,7 @@ public class META {
         }
 
 
-        //Part 3: converting final_command to return to AITuple and returning
+        //converting final_command to return to AITuple and returning
         AITuple command = string_to_tuple(final_command);
         return command;
     }
@@ -406,7 +369,8 @@ public class META {
 
     public AITuple think(ArrayList<AITuple>   classifications, ArrayList<String> commands) throws Exception {
         System.out.println(commands);
-        //If there is a save state command, it takes priority, immediately turn off
+        modeler(classifications);
+        //if there is a save state command, it takes priority, immediately turn off
         for (String cmd: commands) {
             if (cmd.startsWith("#SAVE_STATE")){
                 //saving AI info into AImemory file
@@ -416,8 +380,6 @@ public class META {
                 return string_to_tuple("#SAVE_STATE");
             }
         }
-
-        modeler(classifications);
         ArrayList<String[]> evaluated_commands = evaluator(commands);
         AITuple final_cmd = planner(commands,evaluated_commands);
         return final_cmd;
@@ -451,17 +413,15 @@ public class META {
         }
     }
 
+    //to find what the scoring function is based on
     public static String extractScoreObject(String input) {
         String startDelimiter = "#SCORE(";
         String endDelimiter = ")";
 
-        // Find the start and end indices
         int startIndex = input.indexOf(startDelimiter);
         int endIndex = input.indexOf(endDelimiter, startIndex);
 
-        // If both delimiters are found, return the content between them
         if (startIndex != -1 && endIndex != -1) {
-            // Return the substring between the start and end indices, excluding the delimiters
             return input.substring(startIndex + startDelimiter.length(), endIndex);
         }
         return null;
@@ -479,29 +439,16 @@ public class META {
             }
         });
 
-        return distance_based_tuples;  //return the sorted list
+        return distance_based_tuples;  //sorted list
     }
 
     public boolean containsCommand(ArrayList<String[]> evaluated_commands, String command) {
         for (String[] tuple : evaluated_commands) {
             if (tuple.length > 0 && tuple[0].startsWith(command)) {
-                return true; // Command found
+                return true;
             }
         }
-        return false; // Command not found
-    }
-
-    public ArrayList<String[]> removeTurnCommands(ArrayList<String[]> evaluatedCommands) {
-        Iterator<String[]> iterator = evaluatedCommands.iterator();
-
-        while (iterator.hasNext()) {
-            String[] command = iterator.next();
-            if (command.length > 0 && command[0].startsWith("#TURN")) {
-                iterator.remove();
-            }
-        }
-
-        return evaluatedCommands;
+        return false;
     }
 
     public void saveRobotToFile() {
@@ -535,10 +482,7 @@ public class META {
 
     public void loadRobotFromFile(String filename) {
         try (BufferedReader reader = new BufferedReader(new FileReader("src/objectsAI/AImemory.txt"))) {
-            // Skip the header line
             reader.readLine();
-
-            // Parse each line
             boolean plugged = Boolean.parseBoolean(reader.readLine().split(": ")[1]);
             boolean holding_delivery = Boolean.parseBoolean(reader.readLine().split(": ")[1]);
             int battery = Integer.parseInt(reader.readLine().split(": ")[1]);
@@ -550,8 +494,6 @@ public class META {
             String dir = reader.readLine().split(": ")[1];
             boolean deliver_next_cmd = Boolean.parseBoolean(reader.readLine().split(": ")[1]);
 
-
-            // Reconstruct the robot object
             this.plugged = plugged;
             this.holding_delivery = holding_delivery;
             this.battery = battery;

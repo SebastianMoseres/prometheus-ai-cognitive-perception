@@ -15,8 +15,8 @@ displayIteration= yes
 #         es                 knowledgeBaseFilename
 # *****************************************************************************
 
-robot= atreception 50 90 10 10 north prometheus N/A
-# robot= inhallway 200 150 10 10 north prometheus N/A
+# robot= atreception 50 90 10 10 north prometheus N/A
+robot= inhallway 200 150 10 10 north prometheus N/A
 # robot= inroom1 57 183 10 10 west prometheus N/A
 # robot= inroom2 100 327 10 10 south prometheus N/A
 # robot= facingobstacle 190 220 10 10 east prometheus N/A
@@ -51,10 +51,10 @@ chargeStation= 50 50 yellow
 nurseStation= 120 50 green
 
 # Robot starting state info, used for testing different scenarios
-battery= 30
+battery= 70
 plugged= false
-roomtodeliver= 2
-delivery= false
+roomtodeliver= 1
+delivery= true
 
 
 

@@ -87,31 +87,6 @@ public class WorldModel {
         return false;
     }
 
-    /*
-    public void fillOval(Color aColor, int x, int y, int width, int height) {
-        double PI = 3.1415926535;
-        double angle, r=(double) width; // this is a circle implementation!!;
-        int x1=0, y1=0;
-
-        // circle
-        for(angle = 0; angle < 360; angle += 0.1) {
-            x1 = (int) (r * cos(angle * PI / 180));
-            y1 = (int) (r * sin(angle * PI / 180));
-            model[x+x1][y+y1] = aColor;
-        }
-
-        // fill
-        for (y1=y; y1<y+height; y1++) {
-            for(x1=x  ; !isColorEqual(model[x1][y1],aColor); x1++) model[x1][y1]=aColor;
-            for(x1=x-1; !isColorEqual(model[x1][y1],aColor); x1--) model[x1][y1]=aColor;
-        }
-        for (y1=y-1; y1>y-height; y1--) {
-            for(x1=x  ; !isColorEqual(model[x1][y1],aColor); x1++) model[x1][y1]=aColor;
-            for(x1=x-1; !isColorEqual(model[x1][y1],aColor); x1--) model[x1][y1]=aColor;
-        }
-    }
-
-     */
 
     public void fillOval(Color aColor, int x, int y, int width, int height) {
         double PI = 3.1415926535;

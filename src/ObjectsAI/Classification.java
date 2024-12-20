@@ -46,20 +46,20 @@ public class Classification {
         for (AITuple t : simulator_output) {
             if ("robotinfo".equals(t.category)) {
                 switch (t.tag){
-                    case "BATTERY": // Robot Battery
+                    case "BATTERY": //Robot Battery
                         if (t.type == 'i') {
                             this.battery = t.iValue;
                         } break;
-                    case "XCOORD": // Robot X-Position
+                    case "XCOORD": //Robot X-Position
                         if (t.type == 'i') {
                             this.robot_row = t.iValue;
                         } break;
-                    case "YCOORD": // Robot Y-Position
+                    case "YCOORD": //Robot Y-Position
                         if (t.type == 'i') {
                             this.robot_col = t.iValue;
                         } break;
 
-                    case "ORIENTATION": // Robot Orientation
+                    case "ORIENTATION": //Robot Orientation
                         if (t.type == 'i') {
                             this.direction = t.iValue;
                         } break;
@@ -78,7 +78,7 @@ public class Classification {
                             }
                         } break;
 
-                    case "PLUGGED": // plugged
+                    case "PLUGGED": //plugged
                         if (t.type == 's' && t.sValue != null){
                             switch (t.sValue){
                                 case "true":
@@ -100,17 +100,17 @@ public class Classification {
             } else if ("sensor".equals(t.category)) {
                 switch (t.tag){
 
-                    case "ULTRASOUND": // Detected Object Distance to robot
+                    case "ULTRASOUND":
                         if (t.type == 'i' && t.iValue != 0) {
                             this.sensed_object_dist = t.iValue;
                         } break;
 
-                    case "INFRARED": // Detected Object Distance to robot
+                    case "INFRARED":
                         if (t.type == 'i') {
                             this.sensed_object_dist = t.iValue;
                         } break;
 
-                    case "TOUCH": // Detected if Object is Touching
+                    case "TOUCH":
                         if (t.type == 'i') {
                             if (t.iValue == 1) {
                                 this.object_being_touched = true;
@@ -123,7 +123,7 @@ public class Classification {
                             this.chargestn_detec_val = t.iValue;
                         } break;
                     case "CAMERA":
-                        if (t.type == 's') {
+                        if (t.type == 's' && t.sValue!=null) {
                             this.sensed_object_color = (t.sValue).toUpperCase();
                         } break;
 

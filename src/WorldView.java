@@ -116,7 +116,6 @@ public class WorldView {
                 // Change robot state in the model based on their thinking
 
                 System.out.println(recommendation.toString());
-                //TODO: IMPLEMENT SAVE STATE AND TURNING OFF
                 if (recommendation.type == 'x') {
                     if (recommendation.tag.startsWith("#PLUG") || recommendation.tag.startsWith("#UNPLUG")) {
                         wm.plug_or_unplug(o);
