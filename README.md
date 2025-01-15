@@ -2,6 +2,8 @@
 
 This is the integrated REPO for the final Prometheus Simulator and AI.
 
+![Prometheus high-level flowchart](docs/PrometheusFlowchart.jpg)
+
 At present the project contains:
 * AI Portions
   * Packages for NN, KNN, ES, and META
