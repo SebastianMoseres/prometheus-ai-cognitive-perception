@@ -1,6 +1,9 @@
 package ObjectsAI;
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.PrintWriter;
 import java.io.IOException;
 import java.util.ArrayList;
 import BasicAI.AITuple;
@@ -20,11 +23,14 @@ public class Classification {
     private boolean turned_on; //unless turned false by user or battery at 0, is true
     private boolean holding_delivery;
     private int room;
+    private boolean log;
 
 
     private String destination; // position of the destination if currently delivering or "-" otherwise
 
-    public Classification(ArrayList<AITuple> simulator_output) {
+    private PrintWriter logWriter;
+
+    public Classification(ArrayList<AITuple> simulator_output, boolean log) {
         this.direction = -1;
         this.robot_col = -1;
         this.robot_row = -1;
@@ -36,13 +42,31 @@ public class Classification {
         this.holding_delivery=false;
         this.sensed_object_dist=-1; //resetting everytime
         this.object_being_touched=false;
+        this.log = log;
 
+        try {
+            logWriter = new PrintWriter(new BufferedWriter(new FileWriter("classification_log.txt", true)));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        
+    }
+
+    private void log(String message) {
+        if (logWriter != null) {
+            System.out.println("Message to be added to classification_log.txt: "+ message);
+            logWriter.println(message);
+            logWriter.flush();
+        }
     }
 
 
     private void getInfo(ArrayList<AITuple> simulator_output) {
         this.sensed_object_dist=-1; //resetting everytime
         this.object_being_touched=false;
+        if (this.log) {
+            log("Input: " + simulator_output.toString());
+            }
         for (AITuple t : simulator_output) {
             if ("robotinfo".equals(t.category)) {
                 switch (t.tag){
@@ -438,6 +462,10 @@ public class Classification {
         }
         for (String s : classifications) {
             results.add(new AITuple("Fact", s));
+        }
+
+        if (this.log) {
+            log("Output: " + results.toString());
         }
 
         this.iteration_num++;
