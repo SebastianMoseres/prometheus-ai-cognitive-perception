@@ -15,6 +15,9 @@ import java.lang.Thread;
 // ---------------------------------------------
 // TBD
 
+// /home/2023/smoser4/winter2025
+// ./COGS444/prometheus/src/simconfig.txt
+
 public class Main {
     public static void main(String[] args) {
         Scanner userInput = new Scanner(System.in);
@@ -30,7 +33,21 @@ public class Main {
         try {
             // Extract configuration file and build the world object
             ConfigFileReader config = new ConfigFileReader(simConfigFilename);
+            System.out.println("Current Working Directory:" + System.getProperty("user.dir"));
             WorldView wv = new WorldView(config);
+            boolean interactive = false;
+
+            System.out.println("Do you want to run the simulation in interactive mode? (yes/no): ");
+            String response = userInput.nextLine().trim().toLowerCase();
+            if (response.equals("yes")) {
+                interactive = true;
+                System.out.println("Interactive mode enabled.");
+            } else if (response.equals("no")) {
+                interactive = false;
+            } else {
+                System.out.println("Invalid input. Defaulting to non-interactive mode.");
+                interactive = false;
+            }
 
             // Main simulation loop
             i = 0 ;
@@ -38,11 +55,13 @@ public class Main {
                 //Display run-time information
                 if (config.displayIteration) System.out.print("..." + (i + 1));
                 //temporarily waiting just  to check whats going on. delete later
-                Thread.sleep(30);
+                //Thread.sleep(30);
 
                 //Perform simulation step
                 if (config.delay > 0) Thread.sleep(config.delay);
-                wv.update(i);
+                System.out.println("Got before update");
+                wv.update(i,interactive);
+                System.out.println("Got after update");
                 i++;
                 if (config.maxIterations != 0) {
                     if (i > config.maxIterations) break;
