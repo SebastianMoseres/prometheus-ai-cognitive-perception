@@ -298,11 +298,31 @@ public class WorldModel {
 
     }
 
+    
+
+
     //
     // Sensor Methods *****************************************************
     //
 
     // Note: infrared and ultrasound are similar except for parameters & noise coefficients
+
+    ///// sebs sensors
+    
+    public double[] lidar(WorldObject o) {
+        return o.robot.lidarSensor(this, o);
+    }
+
+    public double[] GPS(WorldObject o) {
+        return o.robot.gpsSensor(o);
+    }
+    
+    public String camera_revamp( WorldObject o) {
+        return o.robot.camera_revamp(this, o);
+    }
+
+    /////
+
 
     public int infrared(WorldObject o) {
 
@@ -314,12 +334,17 @@ public class WorldModel {
         return o.robot.camera(this, o);
     }
 
+
     public int ultrasound(WorldObject o) {
         return o.robot.ultrasoundSensor(this, o);
     }
 
     public int touch(WorldObject o) {
         return o.robot.touchSensor(this, o);
+    }
+
+    public double[] lidarSensor(WorldObject o) {
+        return o.robot.lidarSensor(this, o);
     }
 
     public int chargeStation(WorldObject o){

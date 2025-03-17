@@ -48,6 +48,8 @@ public class Robot {
         this.aiType = aiType;
         this.room_to_deliver = -1;
 
+        this.random = new Random();
+
         if (aiType.equals("sometimesRandom")) {
             // System.out.println("in Robot constructor: sometimesRandom");
             this.ai = new AISometimesRandom(4, "#FORWARD", 10);
@@ -77,6 +79,8 @@ public class Robot {
         return result;
     }
 
+////////////////// Seb Made Changes //////////////////
+
     private double addNoise(double measurement, double noiseStdDev) {
         return measurement + random.nextGaussian() * noiseStdDev;
     }
@@ -85,7 +89,7 @@ public class Robot {
 
     public double[] lidarSensor(WorldModel wm, WorldObject wo) {
         int numBeams = 10; // To be changed
-        int maxDistance = 50; // To be changed
+        int maxDistance = 100; // To be changed
         double[] distances = new double[numBeams];
         // For a small field of view, e.g., 30 degrees
         double fov = 30.0;
@@ -104,26 +108,54 @@ public class Robot {
     private double castRayWithPhysics(WorldModel wm, WorldObject wo, double angle, int maxDistance) {
         double distance = 0;
         double rad = Math.toRadians(angle);
-        double stepSize = 1.0; // step in units per iteration
-
-        int x = wo.xCoord;
-        int y = wo.yCoord;
+        double stepSize = 1.0; // Step in units per iteration
+    
+        // Starting position of the ray (center of the robot)
+        double x = wo.xCoord;
+        double y = wo.yCoord;
+    
+        // Current position of the ray
+        if (angle >= 0 && angle < 90) {
+            x = wo.xCoord + wo.xEnd;
+            y = wo.yCoord;
+        } else if (angle >= 90 && angle < 180) {
+            x = wo.xCoord + wo.xEnd;
+            y = wo.yCoord + wo.yEnd;
+        } else if (angle >= 180 && angle < 270) {
+            x = wo.xCoord;
+            y = wo.yCoord + wo.yEnd;
+        } else if (angle >= 270 && angle < 360) {
+            x = wo.xCoord;
+            y = wo.yCoord;
+        }
+    
         while (distance < maxDistance) {
             // Move the ray a small step
-            x += (int) (stepSize * Math.cos(rad));
-            y -= (int) (stepSize * Math.sin(rad)); // assuming y increases downward
+            
+            x += stepSize * Math.cos(rad);
+            y += stepSize * Math.sin(rad); 
+    
             // Check for bounds
             if (x < 0 || x >= wm.model.length || y < 0 || y >= wm.model[0].length)
                 break;
-            // If hitting a non-background object, assume detection
-            if (!wm.model[x][y].equals(wm.background)) {
-                break;
+    
+            // Check if the ray hits an obstacle
+            if (!wm.model[(int)x][(int)y].equals(wm.background)) {
+                if (!isWithinRobot(wo, x, y)) {
+                    break;
+                }
             }
+    
             distance += stepSize;
         }
+
         // Apply noise that grows with distance (simulate attenuation effects)
         double noiseStdDev = 0.05 * distance; // 5% noise level
         return addNoise(distance, noiseStdDev);
+    }
+
+    private boolean isWithinRobot(WorldObject wo, double x, double y) {
+        return x >= wo.xCoord && x <= wo.xEnd && y >= wo.yCoord && y <= wo.yEnd;
     }
 
     private double getDirectionAngle(String direction) {
@@ -150,7 +182,7 @@ public class Robot {
     }
 
     // Added by Sebastian: Revamped camera sensor for more realistic behavior
-    public String camera(WorldModel wm, WorldObject wo) {
+    public String camera_revamp(WorldModel wm, WorldObject wo) {
         int distanceLimit = 100; // Maximum distance the sensor can "see"
         // Sample a patch by casting multiple rays within a narrow field of view (FOV)
         Color dominantColor = sampleCameraPatch(wm, wo, distanceLimit);
@@ -248,6 +280,9 @@ public class Robot {
         }
         return "unknown";
     }
+
+
+    ////////////// Added by Sebastian: Revamped touch sensor for more realistic behavior //////////////
 
     private int emitterProcedure(WorldModel wm, WorldObject wo, int distanceLimit, boolean charging_station) {
         /**

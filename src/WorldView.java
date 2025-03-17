@@ -1,8 +1,12 @@
 import BasicAI.AITuple;
+import MetaModeller.META;
+import ObjectsAI.Classification;
+import ObjectsAI.Goal;
 
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.Scanner;
+import BasicAI.AITuple;
 
 // ============================================================================
 // Programmer   : Joseph Vybihal
@@ -60,16 +64,18 @@ public class WorldView {
     //
     // Physics is handled in the model.
     //
-    public void update(int index) throws Exception {
+    public void update(int index, boolean interactive) throws Exception {
         ArrayList<AITuple> tuples = new ArrayList<AITuple>();
         ArrayList<AITuple> inputFacts = new ArrayList<AITuple>();
         String token, argument;
         AITuple recommendation = null;
         Scanner in;
         int result;
+        int value1 = 0;
 
-        // For all the autonimous objects in the world, make them move.
+        // For all the autonomous objects in the world, make them move.
 
+        System.out.println("In update");
         for (WorldObject o : wm.objects) {
 
             //
@@ -84,7 +90,7 @@ public class WorldView {
                 // es               needs sensor input
                 // Step 2: Think
                 // Consider next step based on sensor data
-                if (o.robot.aiType.equals("es")) {
+                if (o.robot.aiType.equals("es") && !interactive) {
                     //step 1
                     result = wm.infrared(o);
                     inputFacts.add(new AITuple("sensor", "INFRARED", result));
@@ -105,9 +111,138 @@ public class WorldView {
                     //System.out.println(tuples);
                 }
                 //THIS IS THE ONE BEING TESTED ON . ONLY USE THIS ONE.
-                if (o.robot.aiType.equals("prometheus")) {
+                if (o.robot.aiType.equals("prometheus") && !interactive) {
                     // System.out.println("in World view: prometheus case");
                     recommendation = o.robot.prometheus.think(0, wm, o);
+                }
+                else {
+
+                    //Interactive mode invoke the senors so that I can log the data from them
+                    ArrayList<AITuple> sensor_tuples = new ArrayList<>();
+                    ArrayList<AITuple> ai_tuples = new ArrayList<>();
+
+                    result = this.wm.infrared(o);
+                    tuples.add(new AITuple("sensor","INFRARED",result));
+
+                    String color_seen;
+                    color_seen = this.wm.camera(o);
+                    tuples.add(new AITuple("sensor","CAMERA",color_seen));
+
+                    result = this.wm.touch(o);
+                    tuples.add(new AITuple("sensor","TOUCH",result));
+
+                    result = wm.chargeStation(o);
+                    tuples.add(new AITuple("sensor", "CHARGESTATION", result));
+
+                    result=wm.batteryLevel(o);
+                    tuples.add(new AITuple("robotinfo", "BATTERY", result));
+
+                    //for dir, let 0=east, 1=north, 2=west,3=south
+                    String dir= wm.Orientation(o);
+                    if (dir.equals("north")) {
+                        tuples.add(new AITuple("robotinfo", "ORIENTATION", 1));
+                    } else if (dir.equals("south")) {
+                        tuples.add(new AITuple("robotinfo", "ORIENTATION", 3));
+                    } else if (dir.equals("east")) {
+                        tuples.add(new AITuple("robotinfo", "ORIENTATION", 0));
+                    } else if (dir.equals("west")) {
+                        tuples.add(new AITuple("robotinfo", "ORIENTATION", 2));
+                    }
+
+                    boolean state_info = wm.pluggedState(o);
+                    if (state_info==true) {
+                        tuples.add(new AITuple("robotinfo", "PLUGGED", "true"));
+                    } else {
+                        tuples.add(new AITuple("robotinfo", "PLUGGED", "false"));
+                    }
+                    state_info = wm.OnorOff(o);
+                    if (state_info==true) {
+                        tuples.add(new AITuple("robotinfo", "TURNEDON", "true"));
+                    } else {
+                        tuples.add(new AITuple("robotinfo", "TURNEDON", "false"));
+                    }
+
+                    int XCoord = wm.XCoord(o);
+                    tuples.add(new AITuple("robotinfo","XCOORD", XCoord));
+                    int YCoord = wm.YCoord(o);
+                    tuples.add(new AITuple("robotinfo","YCOORD", YCoord));
+
+
+                    boolean holding_delivery = wm.isdeliveryheld(o);
+                    if (holding_delivery==true) {
+                        tuples.add(new AITuple("taskinfo", "HOLDING_DELIVERY", "true"));
+                    } else {
+                        tuples.add(new AITuple("taskinfo", "HOLDING_DELIVERY", "false"));
+                    }
+
+                    int room_delivery = wm.getroomtodeliver(o);
+                    tuples.add(new AITuple("taskinfo", "ROOM", room_delivery));
+
+
+                    // ArrayList<AITuple> sensors_input = new ArrayList<>();
+
+                    //// Sebs Sensors
+                    
+                    logCreatorSensors log = new logCreatorSensors(wm, o);
+            
+                    // String camera_seb = wm.camera_revamp(o);
+                    // sensors_input.add(new AITuple("sensor", "CAMERA_REVAMP", camera_seb));
+                    
+                    // double[] gps = wm.GPS(o);
+                    // sensors_input.add(new AITuple("sensor", "GPS", gps));
+
+                    // double[] lidar = wm.lidar(o);
+                    // sensors_input.add(new AITuple("sensor", "LIDAR", lidar));
+
+                    
+                    // Idea is to get almost a map of the robot in space in relation to the objects around it, and if
+                    // it is pointing in the direction of it to get the color and thus the identity of the object.
+                    // I want these things to be the labels for the training data
+
+                    
+
+
+
+                    Classification classification = new Classification(tuples, true);
+                        
+
+                    // This is part where I logging the data from the sensors
+                    ai_tuples = classification.functions(tuples);
+
+
+                    System.out.println("Interactive mode is true");
+                    in = new Scanner(System.in);
+                    System.out.println("Enter command for robot (w=up, a=left, s=down, d=right, q=quit): ");
+                    char input = in.next().charAt(0);
+    
+                    if (input == 'w' || input == 's') {
+                        System.out.println("Enter value for command: ");
+                        int input2 = in.nextInt();
+                        value1 = input2;
+                        //value1 = Character.getNumericValue(input2);
+                    }
+                    switch (input) {
+                        case 'w':
+                            recommendation = new AITuple("command","#FORWARD", value1);
+                            break;
+                        case 'a':
+                            recommendation = new AITuple("command","#TURN", 270); // Assuming -90 is left turn
+                            break;
+                        case 's':
+                            recommendation = new AITuple("command","#REVERSE", value1);
+                            break;
+                        case 'd':
+                            recommendation = new AITuple("command","#TURN", 90); // Assuming 90 is right turn
+                            break;
+                        case 'q':
+                            System.out.println("Quitting...");
+                            recommendation = new AITuple("command","#SAVE_STATE");
+                            break;
+                        default:
+                            System.out.println("Invalid input. Use 'w', 'a', 's', 'd'.");
+                            continue;
+                    }
+                    
                 }
                 //else if (o.robot.aiType.equals("knn")) {}
 

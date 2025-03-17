@@ -31,7 +31,9 @@ public class ConfigFileReader {
 
         // Open the configuration file
         System.out.println("Running from path: "+ptr.getAbsolutePath());
+        System.out.println("Current working directory: " + System.getProperty("user.dir"));
         Scanner fileReader = new Scanner(ptr);
+        System.out.println("Got here!");
 
         // Process file token-by-token: key object type ("tag="), "#" as comment
         while(fileReader.hasNext()) {
@@ -75,6 +77,8 @@ public class ConfigFileReader {
                 data6 = fileReader.next();
                 data7 = fileReader.next();
                 data8 = fileReader.next();
+                //# robot= ID x_coord y_coord width height direction aiType knowledgeBaseFilename
+
                 objects.add(new WorldObject(token, data1, Integer.parseInt(data2), Integer.parseInt(data3),Integer.parseInt(data4), Integer.parseInt(data5), data6, data7, data8));
 
             } else if (token.equals("object=")) {

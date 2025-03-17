@@ -8,6 +8,7 @@ import ObjectsAI.Classification;
 import ObjectsAI.Goal;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import static java.lang.System.exit;
 
@@ -26,13 +27,14 @@ public class Prometheus {
     // Sensors and motors
     WorldModel wm;
     WorldObject o;
+    logCreatorSensors sensor_logging;
 
 
     public Prometheus() throws Exception {
         this.wm = null;
         this.o = null;
 
-        this.knn = new KNN("src/KnowledgeNetworks/knn.txt");
+        this.knn = new KNN("KnowledgeNetworks/knn.txt"); //This is like a starting point for the memory - what it has remembered?
         this.es = new ES(new ArrayList<>());
 
         this.starting = 0;
@@ -73,14 +75,45 @@ public class Prometheus {
         ArrayList<String> facts;
         ArrayList<String> recommendations;
         int result;
+        double[] result_double;
 
 
         this.wm = worldModel;
         this.o  = worldObject;
 
-        // Step 1: Invoke sensors
         //result = this.wm.ultrasound(this.o);
         //tuples.add(new AITuple("sensor","ULTRASOUND",result));
+
+        
+
+        // result_double = this.wm.lidarSensor(worldObject);
+
+        // // Convert the lidar data to AITuple objects
+        // ArrayList<AITuple> LidarTuples = new ArrayList<>();
+
+        // for (int i = 0; i < result_double.length; i++) {
+        //     double distance = result_double[i];
+                
+        //     // Create a new AITuple for each lidar distance value
+        //     // Assume category is "LIDAR" and tag is the index or identifier for each ray
+        //     String tag = "Ray" + i;
+
+        //     // Create a float AITuple because lidar distance is a floating-point value
+        //     AITuple tuple = new AITuple("LIDAR", tag, (float) distance);
+        //     tuples.add(tuple);
+        //     LidarTuples.add(tuple);
+        // }
+
+        // Step 1: Invoke sensors
+
+        //Just added
+        if (this.sensor_logging == null) {
+            this.sensor_logging = new logCreatorSensors(wm, o);
+        }
+        else {
+            this.sensor_logging.refresh();
+        }
+        // logCreatorSensors new_sensor_logging = new logCreatorSensors(wm, o);
 
         result = this.wm.infrared(this.o);
         tuples.add(new AITuple("sensor","INFRARED",result));
@@ -97,6 +130,8 @@ public class Prometheus {
 
         result=wm.batteryLevel(this.o);
         tuples.add(new AITuple("robotinfo", "BATTERY", result));
+
+        
 
         //for dir, let 0=east, 1=north, 2=west,3=south
         String dir= wm.Orientation(this.o);
@@ -142,7 +177,7 @@ public class Prometheus {
 
 
         if (this.starting == 0){
-            this.classification = new Classification(tuples);
+            this.classification = new Classification(tuples, true);
             ArrayList<Goal> goals = this.knn.think("$NIL");
             this.meta = new META(goals);
             this.starting =1;
@@ -151,7 +186,8 @@ public class Prometheus {
         // Step 2: classify the sensor data
         // (the initial interpretation)
         //tuples = this.nn.think(depth, tuples);
-        ai_tuples = this.classification.functions(tuples);
+        boolean log = true;
+        ai_tuples = this.classification.functions(tuples);    //This is point I really care about!!!!!
         //temporary, just to check if tuples printing correctly
         System.out.println(ai_tuples);
 
