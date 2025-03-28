@@ -116,8 +116,9 @@ public class WorldView {
                     recommendation = o.robot.prometheus.think(0, wm, o);
                 }
                 else {
+                    //Interactive Mode!!!
 
-                    //Interactive mode invoke the senors so that I can log the data from them
+                    //I invoke the senors so that I can log the data from them
                     ArrayList<AITuple> sensor_tuples = new ArrayList<>();
                     ArrayList<AITuple> ai_tuples = new ArrayList<>();
 
@@ -179,34 +180,31 @@ public class WorldView {
                     tuples.add(new AITuple("taskinfo", "ROOM", room_delivery));
 
 
-                    // ArrayList<AITuple> sensors_input = new ArrayList<>();
 
                     //// Sebs Sensors
                     
-                    logCreatorSensors log = new logCreatorSensors(wm, o);
-            
-                    // String camera_seb = wm.camera_revamp(o);
-                    // sensors_input.add(new AITuple("sensor", "CAMERA_REVAMP", camera_seb));
-                    
-                    // double[] gps = wm.GPS(o);
-                    // sensors_input.add(new AITuple("sensor", "GPS", gps));
+        
 
-                    // double[] lidar = wm.lidar(o);
-                    // sensors_input.add(new AITuple("sensor", "LIDAR", lidar));
+                    // This calls the new sensors (Camera_revamp, Lidar, GPS) and logs the data into sensor_log.txt
 
-                    
                     // Idea is to get almost a map of the robot in space in relation to the objects around it, and if
                     // it is pointing in the direction of it to get the color and thus the identity of the object.
-                    // I want these things to be the labels for the training data
+                    // I want these things (pos of robot, pos of objects, and type of objects) to be the 
+                    // labels for the training data of the Neural Network I am going to use to classify 
+                    // the objects around the robot: Sensor_NN
+
+                    logCreatorSensors log = new logCreatorSensors(wm, o);
 
                     
-
-
-
+                    
+                    // I call classifcation here with the information from the sensors from above so that
+                    // I can log both into the classification_log.txt which is used as 
+                    //dataset to train and test first Neural Network: NN_scratch
                     Classification classification = new Classification(tuples, true);
                         
 
-                    // This is part where I logging the data from the sensors
+                    // This is part where I logging the data from the sensors for the first NN
+                    // So the sensors that were already there
                     ai_tuples = classification.functions(tuples);
 
 
