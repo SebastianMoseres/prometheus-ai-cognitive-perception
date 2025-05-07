@@ -48,7 +48,7 @@ public class NN_Trainer {
         nn.train(inputList, targetList, 1000, 10);
         System.out.println("Training completed!");
 
-        nn.save("trained_model.ser");
+        nn.save("trained_model2.ser");
         System.out.println("Model saved!");
     }
 }

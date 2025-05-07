@@ -54,7 +54,7 @@ public class NN_Scratch implements AIProcedure, Serializable {
     // Updated configuration:
     // 12 features: INFRARED, BATTERY, XCOORD, YCOORD, CAMERA, PLUGGED, TURNEDON, HOLDING_DELIVERY, ORIENTATION, ROOM, TOUCH, CHARGESTATION
     public static final int INPUT_SIZE = 12;
-    public static final int HIDDEN_SIZE = 32; // Increased capacity
+    public static final int HIDDEN_SIZE = 64; // Increased capacity
     public static final int OUTPUT_SIZE = 43; // Based on unique facts in log
 
     // Network parameters
@@ -332,9 +332,10 @@ public class NN_Scratch implements AIProcedure, Serializable {
      * The method prints the average loss for each epoch to monitor training progress.
      */
     public void train(ArrayList<double[]> inputs, ArrayList<double[]> targets, int epochs, int miniBatchSize) {
-        double learningRate = 0.1; // Adjust as needed
+        double learningRate = 0.01; // Adjust as needed
         int n = inputs.size();
         Random shuffleRand = new Random(42);
+        System.out.println(HIDDEN_SIZE);
         
         for (int epoch = 0; epoch < epochs; epoch++) {
             // Create and shuffle indices
@@ -398,13 +399,24 @@ public class NN_Scratch implements AIProcedure, Serializable {
                         outputAct[o] = sigmoid(sum);
                     }
                     
-                    // Compute loss (Mean Squared Error)
+                    // Mean Squared Error
+                    // double loss = 0.0;
+                    // for (int o = 0; o < OUTPUT_SIZE; o++) {
+                    //     double diff = outputAct[o] - target[o];
+                    //     loss += diff * diff;
+                    // }
+                    // totalLoss += loss / OUTPUT_SIZE;
+
+                    // Cross Entropy Loss
                     double loss = 0.0;
+                    double epsilon = 1e-15;
                     for (int o = 0; o < OUTPUT_SIZE; o++) {
-                        double diff = outputAct[o] - target[o];
-                        loss += diff * diff;
+                        double y_hat = outputAct[o];
+                        double y = target[o];
+                        // double diff = y_hat-y;
+                        loss += -(y*Math.log(y_hat + epsilon) + (1-y)*Math.log((1-y_hat)+epsilon));
                     }
-                    totalLoss += loss / OUTPUT_SIZE;
+                    totalLoss += loss/OUTPUT_SIZE;
                     
                     // Backpropagation: output layer delta
                     double[] outputDelta = new double[OUTPUT_SIZE];

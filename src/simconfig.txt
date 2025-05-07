@@ -3,10 +3,10 @@
 # ***********************************************************************
 
 delay= 1000
-maxIteration= 0
+maxIteration= 50
 maxHeight= 400
 maxWidth= 400
-displayModel= no
+displayModel= yes
 displayIteration= yes
 
 # ************ Robot parameters ***********************************************
@@ -53,7 +53,7 @@ nurseStation= 120 50 green
 # Robot starting state info, used for testing different scenarios
 battery= 70
 plugged= false
-roomtodeliver= 1
+roomtodeliver= 2
 delivery= true
 
 
