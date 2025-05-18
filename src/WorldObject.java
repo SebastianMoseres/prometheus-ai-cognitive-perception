@@ -29,6 +29,7 @@ public class WorldObject {
         this.robot     = null;
     }
 
+    //HERE ROBOT HAS A NAME, ASSOCIATE NAME TO TASKS, SPECIFIC DIRECTIONS, ETC.
     public WorldObject(String shape, String ID, int x, int y, int xEnd, int yEnd, String direction, String aiType, String knowledgeBaseFilename) throws Exception {
         this.shape     = shape;
         this.name      = ID;

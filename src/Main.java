@@ -49,6 +49,9 @@ public class Main {
                 interactive = false;
             }
 
+            Thread.sleep(7000);
+
+
             // Main simulation loop
             i = 0 ;
             while(!wv.isDone()) {

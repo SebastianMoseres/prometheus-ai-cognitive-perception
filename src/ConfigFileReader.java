@@ -69,7 +69,7 @@ public class ConfigFileReader {
                 token = fileReader.nextLine();
 
             } else if (token.equals("robot=")) {
-                data1 = fileReader.next();
+                data1 = fileReader.next(); //THIS IS THE ROBOT'S NAME USE AS ID
                 data2 = fileReader.next();
                 data3 = fileReader.next();
                 data4 = fileReader.next();

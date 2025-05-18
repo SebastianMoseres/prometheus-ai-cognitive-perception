@@ -282,7 +282,8 @@ public class Classification {
                     mvmt_classifications.add("$!DETECT(WALL)");
                     mvmt_classifications.add("$!DETECT(OBSTACLE)");
                     break;
-                case "RED":
+                case "RED": //SHOULD ALSO ADD A CASE BLUE IN CASE ROBOT DETECTING ANOTHER BTW 2 ROBOTS CANT MOVE AT
+                    //THE SAME TIME, BUT ALREADY NOT HAPPENING
                     mvmt_classifications.add("$OBSTACLE(" + String.valueOf(this.sensed_object_dist) + ")");
                     mvmt_classifications.add("$!DETECT(C)");
                     mvmt_classifications.add("$!DETECT(N)");
