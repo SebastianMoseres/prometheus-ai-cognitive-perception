@@ -1,12 +1,17 @@
-import BasicAI.AITuple;
-import MetaModeller.META;
-import ObjectsAI.Classification;
-import ObjectsAI.Goal;
-
-import java.awt.*;
+import java.awt.Canvas;
+import java.awt.Color;
+import java.awt.Frame;
+import java.awt.Graphics;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
 import java.util.ArrayList;
+import java.util.Locale;
 import java.util.Scanner;
+
 import BasicAI.AITuple;
+import ObjectsAI.Classification;
 
 // ============================================================================
 // Programmer   : Joseph Vybihal
@@ -31,6 +36,9 @@ public class WorldView {
     private boolean displayModel;
     private boolean done;
     char[][] map;
+    static private PrintWriter lidarDataLogger;
+    static private PrintWriter cameraDataLogger;
+    static private boolean loggersInitialized = false; // Flag to ensure one-time setup
 
     // ==========================================================================
     // ======================== CONSTRUCTOR =====================================
@@ -117,6 +125,9 @@ public class WorldView {
                 }
                 else {
                     //Interactive Mode!!!
+                    if (index == 0){
+                    initializeNnDataLoggers();
+                    }
 
                     //I invoke the senors so that I can log the data from them
                     ArrayList<AITuple> sensor_tuples = new ArrayList<>();
@@ -179,7 +190,42 @@ public class WorldView {
                     int room_delivery = wm.getroomtodeliver(o);
                     tuples.add(new AITuple("taskinfo", "ROOM", room_delivery));
 
+                    // === NEW: Data Generation & Logging for Lidar/Camera NNs ===
+                    if (o.robot != null && loggersInitialized) { // Ensure robot and loggers are ready
+                        // 1. Lidar Data
+                        double[] lidarDistances = this.wm.lidar(o); // Calls WorldModel, which calls Robot's lidarSensor
+                        int numLidarBeams = lidarDistances.length;
+                        if (numLidarBeams > 0) { // Only log if we got valid lidar data
+                            // double[] lidarGroundTruth = this.wm.getLidarGroundTruth(this.o, numLidarBeams); // Calls WorldModel, then Robot
+                            double[] lidarGroundTruth = o.robot.generateLidarGroundTruth(this.wm, o, this.wm.getAllWorldObjects(), lidarDistances);
+                            // Log Lidar Data
+                            // Format: "Input: [d1, d2, ...] Output: [gt1, gt2, ...]"
+                            lidarDataLogger.println("Input: " + formatDoubleArray(lidarDistances) +
+                                                    " Output: " + formatDoubleArray(lidarGroundTruth));
+                            lidarDataLogger.flush(); // <<< ADDed THIS LINE
+                            System.out.println("DEBUG: Flushed lidarDataLogger after println."); // Confirm flush
+                        }
 
+                        // 2. Camera Data
+                        Color dominantColor = this.wm.cameraRevampDominantColor(o);
+                        String perceivedColorLabel = this.wm.cameraRevampLabel(o, dominantColor);
+
+                        double r_norm = dominantColor.getRed() / 255.0;
+                        double g_norm = dominantColor.getGreen() / 255.0;
+                        double b_norm = dominantColor.getBlue() / 255.0;
+                        double[] cameraLabelOneHot = o.robot.createOneHotColorVector(perceivedColorLabel);
+                        double[] cameraNNInputFeatures = combineCameraFeatures(r_norm, g_norm, b_norm, cameraLabelOneHot);
+
+                        double[] cameraGroundTruth = this.wm.getCameraGroundTruth(o); // Calls WorldModel, then Robot
+
+                        // Log Camera Data
+                        // Format: "Input: [r,g,b,oh1..ohN] Output: [gt1, gt2, ...]"
+                        cameraDataLogger.println("Input: " + formatDoubleArray(cameraNNInputFeatures) +
+                                                " Output: " + formatDoubleArray(cameraGroundTruth));
+                        cameraDataLogger.flush(); // <<< ADDed THIS LINE
+                        System.out.println("DEBUG: Flushed cameraDataLogger after println."); // Confirm flush
+                    }
+                    // --- END NEW DATA GENERATION & LOGGING ---
 
                     //// Sebs Sensors
                     
@@ -201,7 +247,7 @@ public class WorldView {
                     // I can log both into the classification_log.txt which is used as 
                     //dataset to train and test first Neural Network: NN_scratch
                     Classification classification = new Classification(tuples, true);
-                        
+
 
                     // This is part where I logging the data from the sensors for the first NN
                     // So the sensors that were already there
@@ -287,8 +333,100 @@ public class WorldView {
         if (this.displayModel) wm.displayModel();
     }
 
+    public void closeLoggers() {
+        // Close the loggers
+        for (WorldObject o : wm.objects) {
+
+            //
+            // Handling Robot objects
+            //
+
+            if (o.shape.equals("robot=")) {
+                if (o.robot.aiType.equals("prometheus")) {
+                    o.robot.prometheus.closeLoggers();
+                }
+            }
+        }
+    }
+
+    private String formatDoubleArray(double[] array) {
+        if (array == null) return "[]";
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < array.length; i++) {
+            // Format to a few decimal places to keep logs cleaner
+            sb.append(String.format(Locale.US, "%.4f", array[i]));
+            if (i < array.length - 1) {
+                sb.append(", ");
+            }
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
+    private double[] combineCameraFeatures(double r, double g, double b, double[] oneHotLabel) {
+        double[] features = new double[3 + oneHotLabel.length];
+        features[0] = r;
+        features[1] = g;
+        features[2] = b;
+        System.arraycopy(oneHotLabel, 0, features, 3, oneHotLabel.length);
+        return features;
+    }
+
     public boolean isDone() {
         return done;
+    }
+
+
+    private void initializeNnDataLoggers() {
+        if (!loggersInitialized) {
+            try {
+                // LIDAR LOG
+                File lidarLogFile = new File("lidar_train_log.txt");
+                boolean isLidarLogNew = !lidarLogFile.exists() || lidarLogFile.length() == 0;
+                // Always open in append mode (true) so we don't lose data if program restarts quickly
+                // Manual deletion is required if you want a completely fresh log.
+                lidarDataLogger = new PrintWriter(new FileWriter(lidarLogFile, true));
+                if (isLidarLogNew) {
+                    // --- Define Lidar Input/Output Meaning ---
+                    // Assuming 8 beams for Lidar, starting East (0 deg) and going CCW by 45 deg
+                    String lidarInputHeader = "Input: [Beam0_Dist(East), Beam1_Dist(NE), Beam2_Dist(North), Beam3_Dist(NW), Beam4_Dist(West), Beam5_Dist(SW), Beam6_Dist(South), Beam7_Dist(SE)]";
+                    // Assuming Lidar NN output is free space probability for each corresponding sector
+                    String lidarOutputHeader = "Output: [Sector0_Free(East), Sector1_Free(NE), Sector2_Free(North), Sector3_Free(NW), Sector4_Free(West), Sector5_Free(SW), Sector6_Free(South), Sector7_Free(SE)]";
+                    lidarDataLogger.println("# Lidar Training Data Log");
+                    lidarDataLogger.println("# " + lidarInputHeader);
+                    lidarDataLogger.println("# " + lidarOutputHeader);
+                    lidarDataLogger.println("# Output values: 1.0 for Free, 0.0 for Blocked");
+                    lidarDataLogger.println("# Input distances are raw from sensor (potentially noisy, capped at maxDistance)");
+                    lidarDataLogger.flush(); // Ensure header is written immediately
+                }
+
+                // CAMERA LOG
+                File cameraLogFile = new File("camera_train_log.txt");
+                boolean isCameraLogNew = !cameraLogFile.exists() || cameraLogFile.length() == 0;
+                cameraDataLogger = new PrintWriter(new FileWriter(cameraLogFile, true)); // Append mode
+                if (isCameraLogNew) {
+                    // --- Define Camera Input/Output Meaning ---
+                    // Assuming 9 input features: 3 RGB + 6 one-hot color labels
+                    // Order of one-hot: "red", "yellow", "green", "black", "gray", "background/unknown"
+                    String cameraInputHeader = "Input: [NormR, NormG, NormB, IsRed_Label, IsYellow_Label, IsGreen_Label, IsBlack_Label, IsGray_Label, IsOther_Label]";
+                    // Assuming 5 output classes for object type
+                    // Order: Wall, Obstacle, Nurse, Chargestation, Background/Other
+                    String cameraOutputHeader = "Output: [IsWall_GT, IsObstacle_GT, IsNurse_GT, IsChargestation_GT, IsBackgroundOrOther_GT]";
+                    cameraDataLogger.println("# Camera Object Identification Training Data Log");
+                    cameraDataLogger.println("# " + cameraInputHeader);
+                    cameraDataLogger.println("# " + cameraOutputHeader);
+                    cameraDataLogger.println("# Output values are one-hot encoded ground truth object type");
+                    cameraDataLogger.println("# Input RGB values are normalized (0-1). Label is one-hot for *perceived* color.");
+                    cameraDataLogger.flush(); // Ensure header is written immediately
+                }
+
+                System.out.println("INFO: Lidar and Camera NN training log files opened (appending).");
+                loggersInitialized = true;
+            } catch (IOException e) {
+                System.err.println("ERROR: Could not initialize NN data loggers: " + e.getMessage());
+                e.printStackTrace();
+            }
+        }
     }
 
 
