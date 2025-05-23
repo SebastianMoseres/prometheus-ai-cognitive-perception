@@ -1,8 +1,7 @@
-import java.awt.*;
-import java.util.ArrayList;
-
+import java.awt.Color;
 import static java.lang.Math.cos;
 import static java.lang.Math.sin;
+import java.util.ArrayList;
 
 // ============================================================================
 // Programmer   : Joseph Vybihal
@@ -372,5 +371,83 @@ public class WorldModel {
 
     public void setroomtodeliver(WorldObject o, int num) {o.robot.setRoomToDeliver(num);}
 
+
+    // --- NEW SENSOR METHODS to add to WorldModel.java ---
+
+    
+
+    /**
+     * Invokes the robot's revamped camera to get the dominant color.
+     * Returns the Color object.
+     */
+    public Color cameraRevampDominantColor(WorldObject o) {
+        if (o != null && o.robot != null) {
+            // Assuming sampleCameraPatch is public in Robot or you have a new public getter
+            return o.robot.sampleCameraPatch(this, o, 50); // 100 is the distanceLimit
+        }
+        return this.background; // Default to background color on error
+    }
+
+    /**
+     * Invokes the robot's revamped camera to get the color label.
+     */
+    public String cameraRevampLabel(WorldObject o, Color dominantColor) {
+        if (o != null && o.robot != null) {
+            return o.robot.mapColorToLabel(dominantColor);
+        }
+        return "unknown";
+    }
+
+
+    /**
+     * Gets the Lidar ground truth vector for the given robot.
+     * Delegates to the Robot instance.
+     * @param robotObject The robot WorldObject (which contains the Robot instance).
+     * @param numLidarBeams The number of beams/sectors for the Lidar GT.
+     * @return The Lidar ground truth vector.
+     */
+    public double[] getLidarGroundTruth(WorldObject robotObject, int numLidarBeams) {
+        if (robotObject != null && robotObject.robot != null) {
+            if (this.objects == null) { // Check if the object list is initialized
+                System.err.println("ERROR in WorldModel.getLidarGroundTruth: wm.objects is null!");
+                return new double[numLidarBeams]; // Return array of zeros
+            }
+            double[] lidarData = new double[numLidarBeams];
+            return robotObject.robot.generateLidarGroundTruth(this, robotObject, this.objects, lidarData);
+        }
+        System.err.println("ERROR in WorldModel.getLidarGroundTruth: robotObject or robotObject.robot is null");
+        return new double[numLidarBeams]; // Return array of zeros on error
+    }
+
+    /**
+     * Gets the Camera ground truth vector for the given robot.
+     * Delegates to the Robot instance.
+     * @param robotObject The robot WorldObject.
+     * @return The Camera ground truth vector.
+     */
+    public double[] getCameraGroundTruth(WorldObject robotObject) {
+        if (robotObject != null && robotObject.robot != null) {
+            if (this.objects == null) { // Check if the object list is initialized
+                System.err.println("ERROR in WorldModel.getCameraGroundTruth: wm.objects is null!");
+                return new double[5]; // Return array of zeros (assuming 5 output classes)
+            }
+            return robotObject.robot.generateCameraGroundTruth(this, robotObject, this.objects);
+        }
+        System.err.println("ERROR in WorldModel.getCameraGroundTruth: robotObject or robotObject.robot is null");
+        return new double[5]; // Return array of zeros (e.g., 5 for camera GT size) on error
+    }
+
+    /**
+     * Helper to get all world objects (ensure this is how you access them).
+     * If wm.objects is public and always initialized, you might call it directly.
+     * This getter provides a safer access point.
+     */
+    public ArrayList<WorldObject> getAllWorldObjects() {
+        if (this.objects == null) {
+            System.err.println("WARNING in WorldModel.getAllWorldObjects: wm.objects is null! Returning empty list.");
+            return new ArrayList<>();
+        }
+        return this.objects;
+    }
 
 }
