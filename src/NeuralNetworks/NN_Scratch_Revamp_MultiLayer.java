@@ -71,17 +71,20 @@ public class NN_Scratch_Revamp_MultiLayer implements AIProcedure, Serializable {
      * @param means            Mean values for input standardization.
      * @param stdDevs          Standard deviation values for input standardization.
      */
-    public NN_Scratch_Revamp_MultiLayer(int[] hiddenLayerSizes, Map<String, Double> means, Map<String, Double> stdDevs) {
-        this.inputSize = INPUT_SIZE;
-        this.outputSize = OUTPUT_SIZE;
+    public NN_Scratch_Revamp_MultiLayer(int[] fullLayerSizes, Map<String, Double> means, Map<String, Double> stdDevs) {
+        if (fullLayerSizes == null || fullLayerSizes.length < 2) {
+            throw new IllegalArgumentException("fullLayerSizes array must have at least input and output layers.");
+        }
+        this.layerSizes = Arrays.copyOf(fullLayerSizes, fullLayerSizes.length);
+
+        this.inputSize = this.layerSizes[0];    // Derived from passed array
+        this.outputSize = this.layerSizes[this.layerSizes.length-1];
         this.indexToFact = new String[this.outputSize];
+        int[] hiddenLayerSizes = Arrays.copyOfRange(this.layerSizes, 1, this.layerSizes.length - 1); // Extract hidden layer sizes
 
         // Build the full layer size array: [input, hidden1, ..., hiddenN, output]
-        if (hiddenLayerSizes == null || hiddenLayerSizes.length == 0) {
-            throw new IllegalArgumentException("hiddenLayerSizes array cannot be null or empty.");
-        }
-        this.numLayers = hiddenLayerSizes.length + 2; // + input + output
-        this.layerSizes = new int[this.numLayers];
+        
+        this.numLayers = this.layerSizes.length; // + input + output
         this.layerSizes[0] = this.inputSize;
         for (int i = 0; i < hiddenLayerSizes.length; i++) {
             if (hiddenLayerSizes[i] <= 0) {
@@ -99,7 +102,10 @@ public class NN_Scratch_Revamp_MultiLayer implements AIProcedure, Serializable {
         System.out.println("Using Means: " + this.featureMeans);
         System.out.println("Using StdDevs: " + this.featureStdDevs);
 
-        initializeMappings();
+        if (this.outputSize == OUTPUT_SIZE) {
+            System.out.println("Output size matches expected size: " + OUTPUT_SIZE);
+            initializeMappings();
+                }
         initializeWeightsAndAdamState();
     }
 
@@ -179,6 +185,60 @@ public class NN_Scratch_Revamp_MultiLayer implements AIProcedure, Serializable {
         double[] outputActivations = calculateLayerOutput(currentActivations, weights.get(numLayers - 2), biases.get(numLayers - 2), false); // isHidden=false for Sigmoid
 
         return postprocessOutput(outputActivations);
+    }
+
+
+    /** This is for Lidar and Camera NN's
+     * Performs a forward pass with an already preprocessed double array input.
+     * @param processedInput The preprocessed feature vector.
+     * @return The raw output activations from the network.
+     */
+    public double[] predictRaw(double[] processedInput) {
+        if (processedInput.length != this.layerSizes[0]) {
+            throw new IllegalArgumentException("Input vector size " + processedInput.length +
+                                               " does not match network input layer size " + this.layerSizes[0]);
+        }
+
+        double[] currentActivations = processedInput;
+
+        // Propagate through hidden layers (ReLU activation)
+        for (int i = 0; i < numLayers - 2; i++) {
+            // The calculateLayerOutput method is private, so we need to replicate its logic
+            // or make it protected / package-private, or call a public wrapper.
+            // For now, let's assume calculateLayerOutput is accessible or its logic is inlined.
+            double[][] W = weights.get(i);
+            double[] b = biases.get(i);
+            int nextLayerSize = layerSizes[i + 1];
+            double[] nextActivations = new double[nextLayerSize];
+
+            for (int j = 0; j < nextLayerSize; j++) {
+                double sum = b[j];
+                for (int k = 0; k < layerSizes[i]; k++) {
+                    sum += currentActivations[k] * W[k][j];
+                }
+                nextActivations[j] = relu(sum);
+            }
+            currentActivations = nextActivations;
+        }
+
+        // Propagate from last hidden layer to output layer (Sigmoid activation)
+        double[][] W_out = weights.get(numLayers - 2);
+        double[] b_out = biases.get(numLayers - 2);
+        double[] outputActivations = new double[this.outputSize]; // this.outputSize is from NN_Scratch_Revamp_MultiLayer's constant
+                                                                 // It should actually be layerSizes[numLayers - 1]
+        
+        int finalOutputLayerSize = layerSizes[numLayers - 1]; // Use the size from the layerSizes array
+        outputActivations = new double[finalOutputLayerSize];
+
+
+        for (int o = 0; o < finalOutputLayerSize; o++) {
+            double sum = b_out[o];
+            for (int h = 0; h < layerSizes[numLayers - 2]; h++) {
+                sum += currentActivations[h] * W_out[h][o];
+            }
+            outputActivations[o] = sigmoid(sum);
+        }
+        return outputActivations;
     }
 
     /** Helper for forward pass calculation of a single layer. */
@@ -419,6 +479,8 @@ public class NN_Scratch_Revamp_MultiLayer implements AIProcedure, Serializable {
             return loadedNN;
         }
     }
+
+
 
     // --- Add getters if needed ---
     public int[] getLayerSizes() { return Arrays.copyOf(layerSizes, layerSizes.length); }
