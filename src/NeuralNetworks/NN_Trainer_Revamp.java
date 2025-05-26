@@ -29,7 +29,7 @@ public class NN_Trainer_Revamp {
     private static final int OUTPUT_LAYER_SIZE = 43; // Must match the number of unique facts defined in NN_Scratch
     private static final int HIDDEN_LAYER_SIZE = 128; // *** CHANGE THIS to train different architectures *** (e.g., 32, 64, 128)
     private static final int[] HIDDEN_LAYER_SIZES = {128, 64, 32, 16}; // Two hidden layers
-    private static final int EPOCHS = 1000;          // Number of training iterations over the dataset
+    private static final int EPOCHS = 2000;          // Number of training iterations over the dataset
     private static final int MINI_BATCH_SIZE = 10;   // Number of samples per weight update
     private static final double LEARNING_RATE = 0.001; // Learning rate for Adam (Adam is less sensitive, but 0.001 is a common starting point)
     // Filename for the saved model - incorporate architecture for clarity
