@@ -415,7 +415,6 @@ public class Robot {
      * @param wm The world model.
      * @param self The robot's own WorldObject.
      * @param allObjects List of all WorldObjects in the simulation.
-     * @param numBeams The number of beams used in the lidarSensor method 
      * @return double[] ground truth vector [Sector1_Free, Sector2_Free, ... SectorN_Free] (1.0 for clear, 0.0 for blocked).
      */
     // public double[] generateLidarGroundTruth(WorldModel wm, WorldObject self, ArrayList<WorldObject> allObjects, int numBeams) {

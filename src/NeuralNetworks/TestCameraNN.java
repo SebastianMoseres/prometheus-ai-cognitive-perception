@@ -1,5 +1,7 @@
 package NeuralNetworks; // Or your chosen package
 
+import org.knowm.xchart.*;
+
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -15,12 +17,15 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+/*
 import org.knowm.xchart.BitmapEncoder;
 import org.knowm.xchart.BitmapEncoder.BitmapFormat;
 import org.knowm.xchart.CategoryChart;
 import org.knowm.xchart.CategoryChartBuilder;
 import org.knowm.xchart.XYChart;
 import org.knowm.xchart.XYChartBuilder;
+
+ */
 
 public class TestCameraNN {
 
@@ -223,7 +228,7 @@ public class TestCameraNN {
 
         List<Integer> xData = IntStream.rangeClosed(1, data.size()).boxed().collect(Collectors.toList());
         chart.addSeries("Data", xData, data);
-        BitmapEncoder.saveBitmap(chart, filename, BitmapFormat.PNG);
+        BitmapEncoder.saveBitmap(chart, filename, BitmapEncoder.BitmapFormat.PNG);
     }
 
     private static void generateAccuracyHistogram(List<Double> accuracies, String title, String filename) throws IOException {
@@ -240,6 +245,6 @@ public class TestCameraNN {
         chart.getStyler().setLegendVisible(false);
         chart.getStyler().setAvailableSpaceFill(.35); // Bar width
 
-        BitmapEncoder.saveBitmap(chart, filename, BitmapFormat.PNG);
+        BitmapEncoder.saveBitmap(chart, filename, BitmapEncoder.BitmapFormat.PNG);
     }
 }

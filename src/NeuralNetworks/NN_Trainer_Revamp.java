@@ -1,12 +1,13 @@
 package NeuralNetworks;
 
+import BasicAI.AITuple;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Collections;
 
 /**
  * NN_Trainer: Trains the NN_Scratch neural network.
@@ -126,9 +127,9 @@ public class NN_Trainer_Revamp {
      * @param outMeans  Map to be populated with feature means.
      * @param outStdDevs Map to be populated with feature standard deviations.
      */
-    private static void calculateNormalizationStats(List<ArrayList<BasicAI.AITuple>> rawInputs,
-                                                   Map<String, Double> outMeans,
-                                                   Map<String, Double> outStdDevs) {
+    private static void calculateNormalizationStats(List<List<AITuple>> rawInputs,
+                                                    Map<String, Double> outMeans,
+                                                    Map<String, Double> outStdDevs) {
 
         // Features to calculate stats for (must match NN_Scratch list)
         List<String> featuresToNormalize = Arrays.asList(
@@ -141,7 +142,7 @@ public class NN_Trainer_Revamp {
         }
 
         // --- Step 1: Extract all numeric values for each feature ---
-        for (ArrayList<BasicAI.AITuple> sample : rawInputs) {
+        for (List<AITuple> sample : rawInputs) {
             for (BasicAI.AITuple tuple : sample) {
                 // Only process features we intend to normalize
                 if (featuresToNormalize.contains(tuple.tag)) {

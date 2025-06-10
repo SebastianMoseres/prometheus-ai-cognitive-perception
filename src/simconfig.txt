@@ -9,22 +9,6 @@ maxWidth= 400
 displayModel= no
 displayIteration= yes
 
-# ************ Robot parameters ***********************************************
-# robot= ID x_coord y_coord width height direction aiType knowledgeBaseFilename
-# aiType: sometimesRandom    N/A
-#         es                 knowledgeBaseFilename
-# *****************************************************************************
-
-# robot= atreception 50 90 10 10 north prometheus N/A
-# robot= inhallway 200 150 10 10 north prometheus N/A
-# robot= inroom1 57 183 10 10 west prometheus N/A
-# robot= inroom2 100 327 10 10 south prometheus N/A
-robot= facingobstacle 190 220 10 10 east prometheus N/A
-# robot= name2 90 90 10 10 east sometimesRandom N/A
-# robot= name1 200 70 10 10 north es src/ExpertSystem/ruleBase2.txt
-# robot= name2 200 70 10 10 east prometheus src/KnowledgeNetworks/file.txt src/NeuralNetworks/file2.txt
-# robot= name x_start y_start x_length y_length direction AI_type rulebase_path
-
 # ********************* Objects *****************************************
 # object= chargeStation 90 40 10 5  <--- not this way.
 # object= rect 21 70 10 5
@@ -50,11 +34,12 @@ object= circle 200 220 10 10
 chargeStation= 50 50 yellow
 nurseStation= 120 50 green
 
-# Robot starting state info, used for testing different scenarios
-battery= 100
-plugged= false
-roomtodeliver= 1
-delivery= false
+#robotfile= src/robots/facingobstacle.txt
+robotfile= src/robots/atreception.txt
+#robotfile= src/robots/inhallway.txt
+robotfile= src/robots/inroom1.txt
+robotfile= src/robots/inroom2.txt
+
 
 
 

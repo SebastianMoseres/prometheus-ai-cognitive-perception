@@ -211,4 +211,7 @@ public class Prometheus {
 
         return final_cmd;
     }
+
+    public void closeLoggers() {
+    }
 }

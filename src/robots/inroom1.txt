@@ -1,0 +1,12 @@
+id= inroom1
+x= 57
+y= 183
+width= 10
+height= 10
+direction= west
+aiType= prometheus
+knowledgeBase= N/A
+battery= 100
+plugged= false
+roomToDeliver= 1
+delivery= false
