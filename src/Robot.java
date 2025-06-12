@@ -33,12 +33,13 @@ public class Robot {
     private String knowledgeBaseFilename;
     public String aiType;
     public int room_to_deliver;
+    public String ID;
 
     private Random random;
 
     // Methods
 
-    Robot(String aiType, String knowledgeBaseFilename) throws Exception {
+    Robot(String aiType, String knowledgeBaseFilename, String ID) throws Exception {
         this.displayType = "n/a";
         this.startX = 0;
         this.startY = 0;
@@ -47,6 +48,7 @@ public class Robot {
         this.painted = false;
         this.aiType = aiType;
         this.room_to_deliver = -1;
+        this.ID = ID;
 
         this.random = new Random();
 
