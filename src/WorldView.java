@@ -34,7 +34,6 @@ public class WorldView {
 
     private int worldWidth, worldHeight;
     private boolean displayModel;
-    private boolean done;
     char[][] map;
     static private PrintWriter lidarDataLogger;
     static private PrintWriter cameraDataLogger;
@@ -44,7 +43,6 @@ public class WorldView {
     // ======================== CONSTRUCTOR =====================================
     // ==========================================================================
     public WorldView(ConfigFileReader config) {
-        this.done=false;
         this.worldHeight = config.maxHeight;
         this.worldWidth = config.maxWidth;
         ;
@@ -90,7 +88,7 @@ public class WorldView {
             // Handling Robot objects
             //
 
-            if (o.shape.equals("robot=")) {
+            if (o.shape.equals("robot=") && !o.robot.done) {
 
                 // Step 1: Get sensor data for specific entities
                 // sometimesRandom  does not need sensor input (skip this step)
@@ -303,12 +301,12 @@ public class WorldView {
                     } else if (recommendation.tag.startsWith("#DELIVER")) {
                         wm.setroomtodeliver(o,-1);
                         wm.setdelivery(o, false);
-                        this.done=true;
+                        o.robot.done=true;
                     } else if (recommendation.tag.startsWith("#PICK_DELIVERY")) {
                         wm.setdelivery(o,true);
                     } else if (recommendation.tag.startsWith("$WAIT")) {continue;
                     } else if (recommendation.tag.startsWith("#SAVE_STATE")) {
-                        this.done = true;
+                        o.robot.done=true;
                     }else System.out.println("No such cmd defined!");
 
                 } else {
@@ -319,10 +317,7 @@ public class WorldView {
                     else System.out.println("No such cmd defined!");
 
                 }
-
-
             }
-
         }
 
         // Step 4: Update the screen for the user
@@ -373,7 +368,13 @@ public class WorldView {
     }
 
     public boolean isDone() {
-        return done;
+        for (WorldObject o : wm.objects) {
+            if (o.shape.equals("robot=") && !o.robot.done) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
 

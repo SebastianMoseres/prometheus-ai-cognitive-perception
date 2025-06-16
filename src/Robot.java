@@ -37,6 +37,8 @@ public class Robot {
 
     private Random random;
 
+    public boolean done; //used by the woldview simulation to know when to shut down the simulation
+
     // Methods
 
     Robot(String aiType, String knowledgeBaseFilename, String ID) throws Exception {
@@ -49,6 +51,7 @@ public class Robot {
         this.aiType = aiType;
         this.room_to_deliver = -1;
         this.ID = ID;
+        this.done = false;
 
         this.random = new Random();
 
