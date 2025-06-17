@@ -45,7 +45,7 @@ public class Classification {
         this.log = log;
 
         try {
-            logWriter = new PrintWriter(new BufferedWriter(new FileWriter("classification_log.txt", true)));
+            logWriter = new PrintWriter(new BufferedWriter(new FileWriter("classification_log2.txt", true)));
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -54,7 +54,7 @@ public class Classification {
 
     private void log(String message) {
         if (logWriter != null) {
-            System.out.println("Message to be added to classification_log.txt: "+ message);
+            System.out.println("Message to be added to classification_log2.txt: "+ message);
             logWriter.println(message);
             logWriter.flush();
         }

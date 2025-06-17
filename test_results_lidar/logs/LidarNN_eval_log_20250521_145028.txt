@@ -1,0 +1,12 @@
+--- Lidar NN Evaluation ---
+Timestamp: 2025-05-21 14:50:28
+Model: trained_lidar_nn[16, 8].ser
+Test Data: lidar_test_log.txt
+ERROR loading Lidar NN model: trained_lidar_nn[16, 8].ser (No such file or directory)
+java.io.FileNotFoundException: trained_lidar_nn[16, 8].ser (No such file or directory)
+	at java.base/java.io.FileInputStream.open0(Native Method)
+	at java.base/java.io.FileInputStream.open(FileInputStream.java:213)
+	at java.base/java.io.FileInputStream.<init>(FileInputStream.java:152)
+	at java.base/java.io.FileInputStream.<init>(FileInputStream.java:106)
+	at NeuralNetworks.NN_Scratch_Revamp_MultiLayer.load(NN_Scratch_Revamp_MultiLayer.java:473)
+	at NeuralNetworks.TestLidarNN.main(TestLidarNN.java:77)

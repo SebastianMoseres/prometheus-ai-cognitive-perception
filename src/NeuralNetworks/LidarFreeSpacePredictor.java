@@ -1,16 +1,13 @@
 package NeuralNetworks;
 
-import BasicAI.AITuple; // If think method needs to return AITuple
-import java.util.ArrayList;
-import java.util.Map;
-import java.util.HashMap; // For example featureMeans/StdDevs
+import java.util.Map; // If think method needs to return AITuple
 
 public class LidarFreeSpacePredictor extends NN_Scratch_Revamp_MultiLayer {
     private static final long serialVersionUID = 1L; // Different serial for different class
 
     // --- Define specific I/O sizes for THIS Lidar NN ---
-    public static final int LIDAR_NN_INPUT_SIZE = 8;  // Assuming 8 Lidar beams from your sensor
-    public static final int LIDAR_NN_OUTPUT_SIZE = 8; // Assuming 8 output probabilities (one per sector/beam)
+    public static final int LIDAR_NN_INPUT_SIZE = 8;  // 8 Lidar beams from your sensor
+    public static final int LIDAR_NN_OUTPUT_SIZE = 8; // 8 output probabilities (one per sector/beam)
 
     /**
      * Constructor for the LidarFreeSpacePredictor.
