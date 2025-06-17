@@ -1,0 +1,1035 @@
+--- Camera NN Evaluation ---
+Timestamp: 2025-05-22 13:15:45
+Model: trained_Camera_nn[32, 16, 8].ser
+Test Data: camera_test_log.txt
+Camera NN Model loaded successfully.
+Loaded 127 Camera test samples.
+
+--- Test Case 1 ---
+Raw Input: [1.0000, 0.9922, 0.0039, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 1.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Predicted Class: CS (Index: 3)
+True Class: CS (Index: 3)
+Result: CORRECT
+
+--- Test Case 2 ---
+Raw Input: [1.0000, 1.0000, 0.0039, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 1.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Predicted Class: CS (Index: 3)
+True Class: CS (Index: 3)
+Result: CORRECT
+
+--- Test Case 3 ---
+Raw Input: [0.4941, 0.5020, 0.4980, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0298, 0.0199, 0.0101, 0.0000, 0.9421]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 4 ---
+Raw Input: [0.5059, 0.5059, 0.5020, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0311, 0.0197, 0.0091, 0.0000, 0.9358]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 5 ---
+Raw Input: [0.5098, 0.5059, 0.5020, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0327, 0.0196, 0.0087, 0.0000, 0.9327]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 6 ---
+Raw Input: [0.5059, 0.5020, 0.4980, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0343, 0.0197, 0.0088, 0.0000, 0.9330]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 7 ---
+Raw Input: [0.5020, 0.5059, 0.5020, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0297, 0.0197, 0.0095, 0.0000, 0.9389]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 8 ---
+Raw Input: [0.5059, 0.5020, 0.5059, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0350, 0.0194, 0.0085, 0.0000, 0.9315]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 9 ---
+Raw Input: [0.5020, 0.4980, 0.5059, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0372, 0.0193, 0.0085, 0.0000, 0.9310]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 10 ---
+Raw Input: [0.5137, 0.5059, 0.5020, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0342, 0.0196, 0.0083, 0.0000, 0.9293]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 11 ---
+Raw Input: [0.5059, 0.5020, 0.5059, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0350, 0.0194, 0.0085, 0.0000, 0.9315]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 12 ---
+Raw Input: [0.5059, 0.5020, 0.5020, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0347, 0.0195, 0.0087, 0.0000, 0.9322]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 13 ---
+Raw Input: [0.5020, 0.5098, 0.5020, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0267, 0.0199, 0.0100, 0.0000, 0.9421]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 14 ---
+Raw Input: [1.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8761, 0.0001, 0.0000, 0.1229]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 15 ---
+Raw Input: [1.0000, 0.0000, 0.0078, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8762, 0.0001, 0.0000, 0.1146]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 16 ---
+Raw Input: [1.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8761, 0.0001, 0.0000, 0.1229]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 17 ---
+Raw Input: [1.0000, 0.0039, 0.0157, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8762, 0.0001, 0.0000, 0.1046]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 18 ---
+Raw Input: [0.9922, 0.0078, 0.0039, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8757, 0.0001, 0.0000, 0.1132]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 19 ---
+Raw Input: [0.9961, 0.0039, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8758, 0.0001, 0.0000, 0.1200]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 20 ---
+Raw Input: [1.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8761, 0.0001, 0.0000, 0.1229]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 21 ---
+Raw Input: [0.9882, 0.0039, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8755, 0.0001, 0.0000, 0.1189]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 22 ---
+Raw Input: [1.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8761, 0.0001, 0.0000, 0.1229]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 23 ---
+Raw Input: [1.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8761, 0.0001, 0.0000, 0.1229]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 24 ---
+Raw Input: [1.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8761, 0.0001, 0.0000, 0.1229]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 25 ---
+Raw Input: [1.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8761, 0.0001, 0.0000, 0.1229]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 26 ---
+Raw Input: [0.9922, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8757, 0.0001, 0.0000, 0.1217]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 27 ---
+Raw Input: [1.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8761, 0.0001, 0.0000, 0.1229]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 28 ---
+Raw Input: [0.9961, 0.0000, 0.0157, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8761, 0.0001, 0.0000, 0.1062]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 29 ---
+Raw Input: [0.9804, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8751, 0.0001, 0.0000, 0.1200]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 30 ---
+Raw Input: [1.0000, 0.0078, 0.0078, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8761, 0.0001, 0.0000, 0.1103]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 31 ---
+Raw Input: [1.0000, 0.0000, 0.0118, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8762, 0.0001, 0.0000, 0.1105]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 32 ---
+Raw Input: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 33 ---
+Raw Input: [0.5020, 0.5098, 0.5059, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0269, 0.0197, 0.0098, 0.0000, 0.9415]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 34 ---
+Raw Input: [0.5020, 0.4941, 0.5059, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0414, 0.0191, 0.0081, 0.0000, 0.9272]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 35 ---
+Raw Input: [0.5020, 0.5098, 0.5020, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0267, 0.0199, 0.0100, 0.0000, 0.9421]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 36 ---
+Raw Input: [0.5059, 0.5020, 0.5059, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0350, 0.0194, 0.0085, 0.0000, 0.9315]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 37 ---
+Raw Input: [0.0078, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 38 ---
+Raw Input: [0.0000, 0.0118, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 39 ---
+Raw Input: [0.0039, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 40 ---
+Raw Input: [0.0000, 0.0039, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 41 ---
+Raw Input: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 42 ---
+Raw Input: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 43 ---
+Raw Input: [0.5020, 0.4824, 0.5020, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0556, 0.0188, 0.0072, 0.0000, 0.9154]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 44 ---
+Raw Input: [0.5020, 0.4980, 0.5020, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0369, 0.0194, 0.0086, 0.0000, 0.9317]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 45 ---
+Raw Input: [0.5098, 0.4863, 0.5098, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0566, 0.0186, 0.0067, 0.0000, 0.9099]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 46 ---
+Raw Input: [0.5020, 0.5020, 0.5098, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0337, 0.0192, 0.0088, 0.0000, 0.9340]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 47 ---
+Raw Input: [0.4941, 0.5020, 0.5137, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0309, 0.0192, 0.0094, 0.0000, 0.9395]
+Predicted Class: BG/Other (Index: 4)
+True Class: Wall (Index: 0)
+Result: INCORRECT
+
+--- Test Case 48 ---
+Raw Input: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 49 ---
+Raw Input: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 50 ---
+Raw Input: [0.5020, 0.5059, 0.5020, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0297, 0.0197, 0.0095, 0.0000, 0.9389]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 51 ---
+Raw Input: [0.5098, 0.5020, 0.5020, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0363, 0.0195, 0.0083, 0.0000, 0.9289]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 52 ---
+Raw Input: [0.5059, 0.5137, 0.4980, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0249, 0.0201, 0.0101, 0.0000, 0.9431]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 53 ---
+Raw Input: [0.4941, 0.5020, 0.4941, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0295, 0.0200, 0.0103, 0.0000, 0.9428]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 54 ---
+Raw Input: [0.5059, 0.5098, 0.5059, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0282, 0.0197, 0.0094, 0.0000, 0.9385]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 55 ---
+Raw Input: [0.5020, 0.4980, 0.5059, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0372, 0.0193, 0.0085, 0.0000, 0.9310]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 56 ---
+Raw Input: [0.4980, 0.5020, 0.5059, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0318, 0.0195, 0.0093, 0.0000, 0.9379]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 57 ---
+Raw Input: [0.5020, 0.5020, 0.5059, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0334, 0.0194, 0.0089, 0.0000, 0.9347]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 58 ---
+Raw Input: [1.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8761, 0.0001, 0.0000, 0.1229]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 59 ---
+Raw Input: [0.9922, 0.0039, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8757, 0.0001, 0.0000, 0.1195]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 60 ---
+Raw Input: [0.9843, 0.0000, 0.0039, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8753, 0.0001, 0.0000, 0.1165]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 61 ---
+Raw Input: [0.5059, 0.5020, 0.5059, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0350, 0.0194, 0.0085, 0.0000, 0.9315]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 62 ---
+Raw Input: [0.9922, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8757, 0.0001, 0.0000, 0.1217]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 63 ---
+Raw Input: [0.0000, 0.0196, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 64 ---
+Raw Input: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: BG/Other (Index: 4)
+Result: INCORRECT
+
+--- Test Case 65 ---
+Raw Input: [0.0000, 0.0078, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: BG/Other (Index: 4)
+Result: INCORRECT
+
+--- Test Case 66 ---
+Raw Input: [0.5020, 0.5137, 0.5020, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0239, 0.0200, 0.0104, 0.0000, 0.9452]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 67 ---
+Raw Input: [0.4980, 0.5020, 0.5059, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0318, 0.0195, 0.0093, 0.0000, 0.9379]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 68 ---
+Raw Input: [0.0000, 0.0039, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 69 ---
+Raw Input: [0.0000, 0.0000, 0.0039, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 70 ---
+Raw Input: [0.0000, 0.0000, 0.0078, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 71 ---
+Raw Input: [0.0000, 0.0078, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 72 ---
+Raw Input: [0.0039, 0.0078, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 73 ---
+Raw Input: [0.0000, 0.0196, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 74 ---
+Raw Input: [0.5059, 0.5098, 0.5059, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0282, 0.0197, 0.0094, 0.0000, 0.9385]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 75 ---
+Raw Input: [0.5020, 0.5059, 0.5098, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0303, 0.0194, 0.0092, 0.0000, 0.9375]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 76 ---
+Raw Input: [0.5137, 0.5059, 0.5020, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0342, 0.0196, 0.0083, 0.0000, 0.9293]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 77 ---
+Raw Input: [0.5020, 0.5059, 0.5020, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0297, 0.0197, 0.0095, 0.0000, 0.9389]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 78 ---
+Raw Input: [0.5098, 0.5059, 0.5098, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0333, 0.0193, 0.0084, 0.0000, 0.9312]
+Predicted Class: BG/Other (Index: 4)
+True Class: Wall (Index: 0)
+Result: INCORRECT
+
+--- Test Case 79 ---
+Raw Input: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 80 ---
+Raw Input: [0.0000, 0.0039, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 81 ---
+Raw Input: [0.5059, 0.5020, 0.5020, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0347, 0.0195, 0.0087, 0.0000, 0.9322]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 82 ---
+Raw Input: [0.5020, 0.5020, 0.4941, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0324, 0.0199, 0.0094, 0.0000, 0.9369]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 83 ---
+Raw Input: [0.5098, 0.4980, 0.5137, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0417, 0.0188, 0.0075, 0.0000, 0.9224]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 84 ---
+Raw Input: [0.4902, 0.5137, 0.4863, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0199, 0.0209, 0.0127, 0.0000, 0.9548]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 85 ---
+Raw Input: [0.5020, 0.4980, 0.5020, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0369, 0.0194, 0.0086, 0.0000, 0.9317]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 86 ---
+Raw Input: [0.5020, 0.4980, 0.5020, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0369, 0.0194, 0.0086, 0.0000, 0.9317]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 87 ---
+Raw Input: [0.4980, 0.5098, 0.4941, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0249, 0.0203, 0.0108, 0.0000, 0.9461]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 88 ---
+Raw Input: [0.4980, 0.5020, 0.4902, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0306, 0.0201, 0.0100, 0.0000, 0.9406]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 89 ---
+Raw Input: [0.5020, 0.4980, 0.5020, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0369, 0.0194, 0.0086, 0.0000, 0.9317]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 90 ---
+Raw Input: [1.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8761, 0.0001, 0.0000, 0.1229]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 91 ---
+Raw Input: [0.9961, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8759, 0.0001, 0.0000, 0.1223]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 92 ---
+Raw Input: [0.9882, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8755, 0.0001, 0.0000, 0.1212]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 93 ---
+Raw Input: [1.0000, 0.0000, 0.0118, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8762, 0.0001, 0.0000, 0.1105]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 94 ---
+Raw Input: [0.0000, 0.0078, 0.0078, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 95 ---
+Raw Input: [0.0000, 0.0000, 0.0039, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: BG/Other (Index: 4)
+Result: INCORRECT
+
+--- Test Case 96 ---
+Raw Input: [0.0078, 0.0000, 0.0078, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: BG/Other (Index: 4)
+Result: INCORRECT
+
+--- Test Case 97 ---
+Raw Input: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 98 ---
+Raw Input: [0.5059, 0.5020, 0.5059, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0350, 0.0194, 0.0085, 0.0000, 0.9315]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 99 ---
+Raw Input: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: BG/Other (Index: 4)
+Result: INCORRECT
+
+--- Test Case 100 ---
+Raw Input: [0.0000, 0.0000, 0.0039, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: BG/Other (Index: 4)
+Result: INCORRECT
+
+--- Test Case 101 ---
+Raw Input: [0.5020, 0.4863, 0.5020, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0507, 0.0190, 0.0075, 0.0000, 0.9198]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 102 ---
+Raw Input: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 103 ---
+Raw Input: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 104 ---
+Raw Input: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 105 ---
+Raw Input: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 106 ---
+Raw Input: [0.0000, 0.0039, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 107 ---
+Raw Input: [0.0000, 0.0000, 0.0078, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 108 ---
+Raw Input: [0.4980, 0.5020, 0.4980, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0312, 0.0198, 0.0097, 0.0000, 0.9393]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 109 ---
+Raw Input: [0.5020, 0.5020, 0.4980, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0328, 0.0197, 0.0092, 0.0000, 0.9362]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 110 ---
+Raw Input: [0.5020, 0.4980, 0.5137, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0379, 0.0189, 0.0082, 0.0000, 0.9295]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 111 ---
+Raw Input: [0.4980, 0.4980, 0.4941, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0345, 0.0198, 0.0094, 0.0000, 0.9365]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 112 ---
+Raw Input: [0.5137, 0.5020, 0.4863, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0367, 0.0201, 0.0085, 0.0000, 0.9286]
+Predicted Class: BG/Other (Index: 4)
+True Class: Wall (Index: 0)
+Result: INCORRECT
+
+--- Test Case 113 ---
+Raw Input: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 114 ---
+Raw Input: [0.0000, 0.0118, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [1.0, 0.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [1.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Predicted Class: Wall (Index: 0)
+True Class: Wall (Index: 0)
+Result: CORRECT
+
+--- Test Case 115 ---
+Raw Input: [0.5059, 0.5020, 0.5059, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0350, 0.0194, 0.0085, 0.0000, 0.9315]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 116 ---
+Raw Input: [0.5059, 0.4980, 0.5020, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0387, 0.0194, 0.0083, 0.0000, 0.9284]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 117 ---
+Raw Input: [0.4980, 0.5020, 0.5137, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0324, 0.0191, 0.0090, 0.0000, 0.9365]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 118 ---
+Raw Input: [0.5176, 0.5020, 0.4941, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0392, 0.0197, 0.0079, 0.0000, 0.9235]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 119 ---
+Raw Input: [0.5059, 0.4941, 0.5020, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0430, 0.0192, 0.0079, 0.0000, 0.9244]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 120 ---
+Raw Input: [0.5020, 0.4980, 0.5020, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0369, 0.0194, 0.0086, 0.0000, 0.9317]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 121 ---
+Raw Input: [0.4980, 0.4902, 0.4941, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0425, 0.0195, 0.0085, 0.0000, 0.9292]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 122 ---
+Raw Input: [0.5059, 0.5020, 0.5020, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0347, 0.0195, 0.0087, 0.0000, 0.9322]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 123 ---
+Raw Input: [0.5020, 0.5098, 0.5020, 0.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 0.0, 0.0, 0.0, 1.0]
+NN Predicted Probabilities: [0.0267, 0.0199, 0.0100, 0.0000, 0.9421]
+Predicted Class: BG/Other (Index: 4)
+True Class: BG/Other (Index: 4)
+Result: CORRECT
+
+--- Test Case 124 ---
+Raw Input: [1.0000, 0.0000, 0.0157, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8763, 0.0001, 0.0000, 0.1067]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 125 ---
+Raw Input: [0.9882, 0.0000, 0.0039, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8755, 0.0001, 0.0000, 0.1170]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 126 ---
+Raw Input: [0.9961, 0.0157, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8758, 0.0001, 0.0000, 0.1133]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+--- Test Case 127 ---
+Raw Input: [0.9922, 0.0078, 0.0039, 1.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+Expected Output (GT One-Hot): [0.0, 1.0, 0.0, 0.0, 0.0]
+NN Predicted Probabilities: [0.0000, 0.8757, 0.0001, 0.0000, 0.1132]
+Predicted Class: Obstacle (Index: 1)
+True Class: Obstacle (Index: 1)
+Result: CORRECT
+
+===== Camera NN Evaluation Summary =====
+Overall Classification Accuracy: 92.91% (118/127)
+
+Confusion Matrix (Rows: True, Cols: Predicted):
+        Wall..    Obstacl.. Nurse..   CS..      BG/Othe.. 
+Wall..  28        0         0         0         3         
+Obstacl..0         30        0         0         0         
+Nurse.. 0         0         0         0         0         
+CS..    0         0         0         2         0         
+BG/Othe..6         0         0         0         58        
+Graphs saved to test_results_camera/graphs
+--- Camera NN Evaluation Finished ---
