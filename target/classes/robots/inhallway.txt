@@ -1,0 +1,12 @@
+id= inhallway
+x= 200
+y= 150
+width= 10
+height= 10
+direction= north
+aiType= prometheus
+knowledgeBase= N/A
+battery= 100
+plugged= false
+roomToDeliver= 1
+delivery= false

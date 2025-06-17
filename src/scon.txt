@@ -1,0 +1,99 @@
+# ************* Simulation Parameters ***********************************
+# maxIterations when set to 0, means infinite.
+# ***********************************************************************
+
+delay= 100             # Faster for testing, increase later if needed
+maxIteration= 200      # More iterations to gather more data
+maxHeight= 400
+maxWidth= 400
+displayModel= yes
+displayIteration= yes
+
+# ************ Robot parameters ***********************************************
+# robot= ID x_coord y_coord width height direction aiType knowledgeBaseFilename
+# aiType: sometimesRandom    N/A
+#         es                 knowledgeBaseFilename
+#         prometheus         N/A (or path to KNN if needed by constructor)
+# *****************************************************************************
+
+# --- ROBOT SCENARIOS ---
+# Scenario 1: Starting in a somewhat cluttered area, facing an obstacle
+#robot= TestBot1 70 70 10 10 east prometheus N/A
+
+# Scenario 2: Starting near a wall, facing it
+robot= TestBot2 30 200 10 10 east prometheus N/A
+
+# Scenario 3: Starting in a more open central area
+# robot= TestBot3 200 200 10 10 north prometheus N/A
+
+# Scenario 4: Near a chargestation and nurse, different orientation
+# robot= TestBot4 80 45 10 10 south prometheus N/A
+
+
+# ********************* Objects *****************************************
+# object= type x_start y_start x_length y_length
+# chargeStation= x y color  (Note: Your parser likely creates these as shape="chargeStation=")
+# nurseStation= x y color   (Note: Your parser likely creates these as shape="nurseStation=")
+# ***********************************************************************
+
+# --- BOUNDARY WALLS ---
+object= rect 0 0 10 400        # Left wall (thinner)
+object= rect 0 0 400 10        # Top wall
+object= rect 0 390 400 10      # Bottom wall
+object= rect 390 0 10 400      # Right wall
+
+# --- INTERNAL MAZE-LIKE WALLS & ROOMS ---
+# Central Structure
+object= rect 150 150 100 20     # Horizontal wall mid
+object= rect 195 100 10 120     # Vertical wall mid (creating a T-junction)
+
+# Room 1 (Top-Left Quadrant-ish)
+object= rect 50 50 20 100      # Vertical wall for Room 1
+object= rect 50 150 100 20     # Horizontal bottom for Room 1 (connects to central)
+
+# Room 2 (Bottom-Left Quadrant-ish)
+object= rect 50 250 20 100     # Vertical wall for Room 2
+object= rect 50 250 100 20     # Horizontal top for Room 2
+
+# Room 3 (Top-Right Quadrant-ish)
+object= rect 250 50 100 20     # Horizontal top for Room 3
+object= rect 330 50 20 100     # Vertical wall for Room 3 (making it a bit enclosed)
+
+# Room 4 (Bottom-Right Quadrant-ish) - More open
+object= rect 250 300 100 20    # Horizontal wall
+
+# --- OBSTACLES (Circles of varying sizes and positions) ---
+# Clustered
+object= circle 80 80 15 15     # Larger obstacle
+object= circle 100 100 5 5      # Small
+object= circle 90 115 8 8
+
+# Spread out
+object= circle 250 250 20 20    # Large obstacle in an open-ish area
+object= circle 300 100 10 10
+object= circle 100 300 12 12
+object= circle 350 350 7 7
+
+# Obstacles near walls/corners
+object= circle 30 30 10 10      # Near top-left corner
+object= circle 370 30 8 8     # Near top-right corner
+object= circle 30 370 12 12     # Near bottom-left corner
+object= circle 360 360 15 15    # Near bottom-right corner
+
+# Obstacle creating a narrow passage
+object= rect 170 200 10 70      # Vertical rectangle obstacle
+
+# --- FUNCTIONAL STATIONS ---
+# Multiple instances to create variety
+chargeStation= 40 350 yellow    # Bottom-left
+chargeStation= 350 40 yellow    # Top-right
+
+nurseStation= 350 200 green     # Mid-right
+nurseStation= 60 180 green      # Inside potential Room 1 structure
+
+
+# --- ROBOT STARTING STATE INFO (for the *first* robot defined above) ---
+battery= 85
+plugged= false
+roomtodeliver= 3  # Target a different room
+delivery= true

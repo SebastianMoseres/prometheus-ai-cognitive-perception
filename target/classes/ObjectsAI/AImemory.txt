@@ -1,0 +1,11 @@
+Robot State:
+Plugged: false
+Holding Delivery: false
+Battery: 1
+X Coord: 135
+Y Coord: 320
+Height: 10
+Width: 10
+Room to Deliver: 1
+Direction: north
+Deliver next: false

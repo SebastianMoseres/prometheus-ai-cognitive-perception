@@ -1,0 +1,18 @@
+RobotInfo=
+Battery: 19
+XPos: 70
+YPos: 70
+Orientation: 2
+plugged: false
+delivery: O
+
+SensorDetect=
+DetectedObjType: C
+DetectedObjXPos: 360
+DetectedObjYPos: 360
+Distance: 580
+
+TaskDetect=
+Destination: 100,100
+
+#EndFile

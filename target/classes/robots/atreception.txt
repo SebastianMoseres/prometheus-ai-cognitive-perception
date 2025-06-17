@@ -1,0 +1,12 @@
+id= atreception
+x= 50
+y= 90
+width= 10
+height= 10
+direction= north
+aiType= prometheus
+knowledgeBase= N/A
+battery= 10
+plugged= false
+roomToDeliver= 1
+delivery= false

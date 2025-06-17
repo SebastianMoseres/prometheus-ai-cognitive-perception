@@ -1,0 +1,50 @@
+// delivering2.txt - NEW AND IMPROVED (Conceptual)
+
+// --- Goal: #GOAL(DELIVER) ---
+// These rules fire when the active goal is to deliver.
+
+// --- Priority 1: If at the destination room, deliver! ---
+RULE: DELIVER_AT_DESTINATION $HOLDING_DELIVERY $AT(ROOM_D) => #DELIVER :END
+    // Note: $AT(ROOM_D) would be a new fact.
+    // META's distance_based_scoring for ROOM sets this.deliver_next = true if dist_to_D == 0.
+    // The #DELIVER command is then handled by META.evaluator's special case.
+    // So this ES rule might be redundant if META's deliver_next logic is robust.
+    // However, having it in ES makes the intent explicit.
+    // $AT(ROOM_D) could be set by META if distance_to_char_after_move for current pos is 0.
+
+// --- Priority 2: Move Towards Target if Clear and Facing Target ---
+RULE: DELIVER_MOVE_FORWARD_TO_TARGET $HOLDING_DELIVERY $!BATTERY(EMPTY) $TARGET_IS(FORWARD) $LIDAR_CLEAR(FORWARD) $!TOUCHING(OBSTACLE) $!TOUCHING(WALL) => #FORWARD[15] :END
+RULE: DELIVER_MOVE_FORWARD_TO_TARGET_SLOW $HOLDING_DELIVERY $!BATTERY(EMPTY) $TARGET_IS(FORWARD) $LIDAR_CLEAR(FORWARD) $!TOUCHING(OBSTACLE) $!TOUCHING(WALL) $ROOM_TARGET_CLOSE => #FORWARD[5] :END
+    // $ROOM_TARGET_CLOSE would be another new contextual fact, e.g., if distance_to_D < 20.
+
+// --- Priority 3: Turn to Face Target if Path for Turning & Subsequent Forward is Clear ---
+RULE: DELIVER_TURN_LEFT_TO_TARGET $HOLDING_DELIVERY $!BATTERY(EMPTY) $TARGET_IS(LEFT) $LIDAR_CLEAR(LEFT) => #TURN[270] :END
+    // We might need more: $LIDAR_CLEAR(LEFT) ensures the turn itself is okay.
+    // But ideally, we also want to know if the path FORWARD *after* turning left is clear.
+    // This is harder for ES to know directly without simulating the turn.
+    // META's validate_turn does this to some extent for scoring.
+
+RULE: DELIVER_TURN_RIGHT_TO_TARGET $HOLDING_DELIVERY $!BATTERY(EMPTY) $TARGET_IS(RIGHT) $LIDAR_CLEAR(RIGHT) => #TURN[90] :END
+
+RULE: DELIVER_TURN_AROUND_TO_TARGET $HOLDING_DELIVERY $!BATTERY(EMPTY) $TARGET_IS(BEHIND) $LIDAR_CLEAR(REAR) $LIDAR_CLEAR(LEFT) => #TURN[180] :END // Or two left/right turns
+
+// --- Priority 4: If facing target but blocked, try a small turn to find opening ---
+RULE: DELIVER_BLOCKED_FORWARD_TRY_LEFT_TURN $HOLDING_DELIVERY $!BATTERY(EMPTY) $TARGET_IS(FORWARD) $LIDAR_BLOCKED(FORWARD) $LIDAR_CLEAR(LEFT) => #TURN[270] :END
+RULE: DELIVER_BLOCKED_FORWARD_TRY_RIGHT_TURN $HOLDING_DELIVERY $!BATTERY(EMPTY) $TARGET_IS(FORWARD) $LIDAR_BLOCKED(FORWARD) $LIDAR_CLEAR(RIGHT) => #TURN[90] :END
+
+// --- Priority 5: If target is diagonal, turn towards general direction then move ---
+RULE: DELIVER_TURN_FOR_FORWARD_LEFT_TARGET $HOLDING_DELIVERY $!BATTERY(EMPTY) $TARGET_IS(FORWARD_LEFT) $LIDAR_CLEAR(LEFT) => #TURN[270] :END
+    // then a subsequent rule like DELIVER_MOVE_FORWARD_TO_TARGET would hopefully fire.
+
+RULE: DELIVER_TURN_FOR_FORWARD_RIGHT_TARGET $HOLDING_DELIVERY $!BATTERY(EMPTY) $TARGET_IS(FORWARD_RIGHT) $LIDAR_CLEAR(RIGHT) => #TURN[90] :END
+
+// --- Priority 6: Cautious exploration if target not clearly aligned and paths are clear ---
+// These are similar to your NO_IMMEDIATE_DANGER but with Lidar checks
+RULE: DELIVER_EXPLORE_FORWARD_CAUTIOUS $HOLDING_DELIVERY $!BATTERY(EMPTY) $LIDAR_CLEAR(FORWARD) $!TARGET_IS(BEHIND) $!TOUCHING(OBSTACLE) $!TOUCHING(WALL) => #FORWARD[5] :END
+
+// --- Fallback / Collision Avoidance (keep your existing collision rules) ---
+RULE: DELIVERY_COLLISION7 $TOUCHING(WALL) $!BATTERY(EMPTY) $!AT(N) $HOLDING_DELIVERY => #TURN[270] :END // Keep these
+RULE: DELIVERY_COLLISION10 $TOUCHING(OBSTACLE) $!BATTERY(EMPTY) $!AT(N) $HOLDING_DELIVERY => #TURN(270) :END // Keep these
+
+// --- If completely stuck and no clear path, maybe a wider turn to rescan ---
+RULE: DELIVER_STUCK_WIDE_TURN_LEFT $HOLDING_DELIVERY $!BATTERY(EMPTY) $LIDAR_BLOCKED(FORWARD) $LIDAR_BLOCKED(LEFT) $LIDAR_BLOCKED(RIGHT) => #TURN[270] :END

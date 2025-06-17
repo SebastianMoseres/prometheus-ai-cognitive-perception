@@ -1,0 +1,51 @@
+# ************* Simulation Parameters ***********************************
+# maxIterations when set to 0, means infinite.
+# ***********************************************************************
+
+delay= 800
+maxIteration= 100
+maxHeight= 800
+maxWidth= 800
+displayModel= yes
+displayIteration= yes
+
+# ************ Robot parameters ***********************************************
+# robot= ID x_coord y_coord width height direction aiType knowledgeBaseFilename
+# aiType: sometimesRandom    N/A
+#         es                 knowledgeBaseFilename
+# *****************************************************************************
+
+# robot= scout1 60 80 10 10 north sometimesRandom N/A
+# robot= scout2 420 80 10 10 south sometimesRandom N/A
+# robot= carrier 250 250 15 15 east es src/ExpertSystem/ruleBase3.txt
+robot= assistant 280 380 10 10 west prometheus N/A
+# robot= navigator 100 450 12 12 north prometheus src/KnowledgeNetworks/mapData.txt src/NeuralNetworks/navAI.txt
+
+# ********************* Objects *****************************************
+# object= type x_start y_start x_length y_length
+
+# Boundary walls
+object= rect 0 0 20 780
+object= rect 0 0 780 20
+object= rect 0 780 780 20
+object= rect 780 0 20 780
+
+# Rooms and barriers
+object= rect 100 100 100 20
+object= rect 300 100 100 20
+object= rect 200 200 20 100
+object= rect 350 300 80 20
+object= circle 250 350 15 15
+object= rect 600 600 180 50
+object= rect 600 700 50 180
+
+
+# Charge station and nurse station
+chargeStation= 650 50 blue
+nurseStation= 500 750 red
+
+# Robot starting state info, used for testing different scenarios
+battery= 85
+plugged= false
+roomtodeliver= 1
+delivery= true

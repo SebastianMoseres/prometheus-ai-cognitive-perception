@@ -1,0 +1,2591 @@
+--- Starting NN Model Evaluation (NN vs Ground Truth ONLY) ---
+Timestamp: 2025-04-18 14:16:02
+Test Data File: classification_log2.txt
+Models Evaluated: [trained_model_h128,64,32,16.ser]
+------------------------------------
+Loaded 44 test cases.
+
+===== Evaluating Model: trained_model_h128,64,32,16.ser =====
+ -> Model loaded successfully.
+ -> Architecture: Input=12, Hidden=[I@7a07c5b4, Output=43
+ -> Loaded Means: {INFRARED=76.89538461538461, BATTERY=66.16, XCOORD=195.72923076923078, ORIENTATION=1.7907692307692307, YCOORD=164.48, TOUCH=0.062111801242236024, CHARGESTATION=0.021739130434782608, ROOM=1.6184615384615384} features
+ -> Loaded StdDevs: {INFRARED=35.05417534998442, BATTERY=11.137971089924784, XCOORD=53.76187303020598, ORIENTATION=0.8223274805131486, YCOORD=106.23783362017365, TOUCH=0.24135849972329743, CHARGESTATION=0.2544499980591223, ROOM=2.2289626637099675} features
+
+--- Processing Test Case 1 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 100
+    sensor : CAMERA : gray
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 70
+    robotinfo : ORIENTATION : 1
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 200
+    robotinfo : YCOORD : 150
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (25 facts) ---
+    Fact: $WAITING
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(70)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: DIR(NORTH)
+    Fact: ROBOTCOORD(200,150)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(70), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 1 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), BATTERY(70), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 20 [BATTERY, $!PLUGGED, $!DETECT(N), DIR(NORTH), $!TOUCHING(OBSTACLE), ROBOTCOORD(200,150), $HOLDING_DELIVERY, NURSE, $!DETECT(C), DELIVERY, ROOM(1), $!DETECT(WALL), BATTERY(70), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), BATTERY(70), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 20
+      Facts ONLY in Set 1: None
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, DIR(NORTH), ROBOTCOORD(200,150), NURSE, ROOM(1)]
+      Accuracy (Jaccard Index - Intersection / Union): 75.00%
+    ------------------------------------
+
+--- Processing Test Case 2 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 30
+    sensor : CAMERA : black
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 69
+    robotinfo : ORIENTATION : 2
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 200
+    robotinfo : YCOORD : 150
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (26 facts) ---
+    Fact: $WAITING
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(69)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $WALL(30)
+    Fact: $!DETECT(C)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $DETECT(WALL)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(N)
+    Fact: DIR(WEST)
+    Fact: ROBOTCOORD(200,150)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 16 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 16 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(69), DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 2 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 16 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), BATTERY(69), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 21 [$!DETECT(N), NURSE, $DETECT(WALL), DELIVERY, ROOM(1), DIR(WEST), $!DIR(C), $!TOUCHING(WALL), $!AT(C), $!BATTERY(EMPTY), BATTERY, $!PLUGGED, BATTERY(69), $!TOUCHING(OBSTACLE), ROBOTCOORD(200,150), $HOLDING_DELIVERY, $!DETECT(C), $!DETECT(OBSTACLE), $!AT(N), $!BATTERY(FULL), $WALL(30)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), BATTERY(69), $!DETECT(C), $HOLDING_DELIVERY, DELIVERY, DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 22
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [$!DETECT(WALL)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, ROBOTCOORD(200,150), NURSE, $DETECT(WALL), ROOM(1), $WALL(30)]
+      Accuracy (Jaccard Index - Intersection / Union): 68.18%
+    ------------------------------------
+
+--- Processing Test Case 3 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 10
+    sensor : CAMERA : black
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 68
+    robotinfo : ORIENTATION : 2
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 180
+    robotinfo : YCOORD : 150
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (26 facts) ---
+    Fact: $WAITING
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(68)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $WALL(10)
+    Fact: $!DETECT(C)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $DETECT(WALL)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(N)
+    Fact: DIR(WEST)
+    Fact: ROBOTCOORD(180,150)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 16 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 16 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(68), DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 3 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 16 [$!DETECT(N), $!PLUGGED, BATTERY(68), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 21 [$!DETECT(N), BATTERY(68), NURSE, $DETECT(WALL), DELIVERY, ROOM(1), DIR(WEST), $!DIR(C), $!TOUCHING(WALL), $!AT(C), $!BATTERY(EMPTY), BATTERY, $!PLUGGED, $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, $!DETECT(C), $!DETECT(OBSTACLE), ROBOTCOORD(180,150), $!AT(N), $!BATTERY(FULL), $WALL(10)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, BATTERY(68), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, DELIVERY, DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 22
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [$!DETECT(WALL)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, NURSE, $DETECT(WALL), ROOM(1), ROBOTCOORD(180,150), $WALL(10)]
+      Accuracy (Jaccard Index - Intersection / Union): 68.18%
+    ------------------------------------
+
+--- Processing Test Case 4 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 100
+    sensor : CAMERA : gray
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 67
+    robotinfo : ORIENTATION : 3
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 180
+    robotinfo : YCOORD : 150
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (25 facts) ---
+    Fact: $WAITING
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(67)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: DIR(SOUTH)
+    Fact: ROBOTCOORD(180,150)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(67), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 4 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, BATTERY(67), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 20 [BATTERY, $!PLUGGED, $!DETECT(N), BATTERY(67), $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, NURSE, $!DETECT(C), DELIVERY, ROOM(1), $!DETECT(WALL), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), ROBOTCOORD(180,150), $!AT(C), DIR(SOUTH), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, BATTERY(67), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 20
+      Facts ONLY in Set 1: None
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, NURSE, ROOM(1), ROBOTCOORD(180,150), DIR(SOUTH)]
+      Accuracy (Jaccard Index - Intersection / Union): 75.00%
+    ------------------------------------
+
+--- Processing Test Case 5 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 100
+    sensor : CAMERA : gray
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 66
+    robotinfo : ORIENTATION : 3
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 180
+    robotinfo : YCOORD : 190
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (25 facts) ---
+    Fact: $WAITING
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(66)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: DIR(SOUTH)
+    Fact: ROBOTCOORD(180,190)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(66), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 5 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, BATTERY(66), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 20 [BATTERY, $!PLUGGED, $!DETECT(N), ROBOTCOORD(180,190), BATTERY(66), $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, NURSE, $!DETECT(C), DELIVERY, ROOM(1), $!DETECT(WALL), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), DIR(SOUTH), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, BATTERY(66), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 20
+      Facts ONLY in Set 1: None
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, ROBOTCOORD(180,190), NURSE, ROOM(1), DIR(SOUTH)]
+      Accuracy (Jaccard Index - Intersection / Union): 75.00%
+    ------------------------------------
+
+--- Processing Test Case 6 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 79
+    sensor : CAMERA : black
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 65
+    robotinfo : ORIENTATION : 3
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 180
+    robotinfo : YCOORD : 290
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (26 facts) ---
+    Fact: $WAITING
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(65)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $WALL(79)
+    Fact: $!DETECT(C)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $DETECT(WALL)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(N)
+    Fact: DIR(SOUTH)
+    Fact: ROBOTCOORD(180,290)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(65), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 6 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, BATTERY(65), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 21 [$WALL(79), $!DETECT(N), NURSE, $DETECT(WALL), DELIVERY, ROOM(1), $!DIR(C), $!TOUCHING(WALL), $!AT(C), $!BATTERY(EMPTY), BATTERY, $!PLUGGED, BATTERY(65), ROBOTCOORD(180,290), $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, $!DETECT(C), $!DETECT(OBSTACLE), DIR(SOUTH), $!AT(N), $!BATTERY(FULL)]
+      Intersection Size: 14 [$!DETECT(N), $!PLUGGED, BATTERY(65), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 22
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [$!DETECT(WALL)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [$WALL(79), BATTERY, ROBOTCOORD(180,290), NURSE, $DETECT(WALL), ROOM(1), DIR(SOUTH)]
+      Accuracy (Jaccard Index - Intersection / Union): 63.64%
+    ------------------------------------
+
+--- Processing Test Case 7 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 39
+    sensor : CAMERA : black
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 64
+    robotinfo : ORIENTATION : 3
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 180
+    robotinfo : YCOORD : 330
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (26 facts) ---
+    Fact: $WAITING
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(64)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $WALL(39)
+    Fact: $!DETECT(C)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $DETECT(WALL)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(N)
+    Fact: DIR(SOUTH)
+    Fact: ROBOTCOORD(180,330)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 16 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 16 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(64), DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 7 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 16 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), BATTERY(64), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 21 [$!DETECT(N), $WALL(39), NURSE, $DETECT(WALL), DELIVERY, ROOM(1), $!DIR(C), $!TOUCHING(WALL), $!AT(C), BATTERY(64), $!BATTERY(EMPTY), BATTERY, $!PLUGGED, $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, $!DETECT(C), $!DETECT(OBSTACLE), ROBOTCOORD(180,330), DIR(SOUTH), $!AT(N), $!BATTERY(FULL)]
+      Intersection Size: 14 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), BATTERY(64), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 23
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [$!DETECT(WALL), DIR(WEST)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, $WALL(39), NURSE, $DETECT(WALL), ROOM(1), ROBOTCOORD(180,330), DIR(SOUTH)]
+      Accuracy (Jaccard Index - Intersection / Union): 60.87%
+    ------------------------------------
+
+--- Processing Test Case 8 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 100
+    sensor : CAMERA : gray
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 63
+    robotinfo : ORIENTATION : 2
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 180
+    robotinfo : YCOORD : 330
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (25 facts) ---
+    Fact: $WAITING
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(63)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: DIR(WEST)
+    Fact: ROBOTCOORD(180,330)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(63), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 8 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), BATTERY(63), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 20 [BATTERY, $!PLUGGED, $!DETECT(N), $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, NURSE, $!DETECT(C), DELIVERY, ROOM(1), $!DETECT(WALL), DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), ROBOTCOORD(180,330), $!TOUCHING(WALL), $!AT(C), BATTERY(63), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), BATTERY(63), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 20
+      Facts ONLY in Set 1: None
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, NURSE, ROOM(1), DIR(WEST), ROBOTCOORD(180,330)]
+      Accuracy (Jaccard Index - Intersection / Union): 75.00%
+    ------------------------------------
+
+--- Processing Test Case 9 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 100
+    sensor : CAMERA : gray
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 62
+    robotinfo : ORIENTATION : 2
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 140
+    robotinfo : YCOORD : 330
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (25 facts) ---
+    Fact: $WAITING
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(62)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: DIR(WEST)
+    Fact: ROBOTCOORD(140,330)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(62), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 9 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), BATTERY(62), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 20 [BATTERY, $!PLUGGED, $!DETECT(N), ROBOTCOORD(140,330), $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, NURSE, $!DETECT(C), DELIVERY, ROOM(1), $!DETECT(WALL), DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), BATTERY(62), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), BATTERY(62), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 20
+      Facts ONLY in Set 1: None
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, ROBOTCOORD(140,330), NURSE, ROOM(1), DIR(WEST)]
+      Accuracy (Jaccard Index - Intersection / Union): 75.00%
+    ------------------------------------
+
+--- Processing Test Case 10 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 40
+    sensor : CAMERA : black
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 61
+    robotinfo : ORIENTATION : 2
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 60
+    robotinfo : YCOORD : 330
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (26 facts) ---
+    Fact: $WAITING
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(61)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $WALL(40)
+    Fact: $!DETECT(C)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $DETECT(WALL)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(N)
+    Fact: DIR(WEST)
+    Fact: ROBOTCOORD(60,330)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(61), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 10 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), BATTERY(61), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 21 [$!DETECT(N), NURSE, $DETECT(WALL), DELIVERY, ROOM(1), DIR(WEST), $!DIR(C), $!TOUCHING(WALL), $!AT(C), $!BATTERY(EMPTY), BATTERY, ROBOTCOORD(60,330), $!PLUGGED, $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, $!DETECT(C), $!DETECT(OBSTACLE), BATTERY(61), $!AT(N), $!BATTERY(FULL), $WALL(40)]
+      Intersection Size: 14 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), BATTERY(61), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 22
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [$!DETECT(WALL)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, ROBOTCOORD(60,330), NURSE, $DETECT(WALL), ROOM(1), DIR(WEST), $WALL(40)]
+      Accuracy (Jaccard Index - Intersection / Union): 63.64%
+    ------------------------------------
+
+--- Processing Test Case 11 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 35
+    sensor : CAMERA : black
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 60
+    robotinfo : ORIENTATION : 1
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 60
+    robotinfo : YCOORD : 330
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (26 facts) ---
+    Fact: $WAITING
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(60)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $WALL(35)
+    Fact: $!DETECT(C)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $DETECT(WALL)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(N)
+    Fact: DIR(NORTH)
+    Fact: ROBOTCOORD(60,330)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(60), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 11 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), BATTERY(60), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 21 [$WALL(35), $!DETECT(N), DIR(NORTH), NURSE, $DETECT(WALL), DELIVERY, ROOM(1), $!DIR(C), BATTERY(60), $!TOUCHING(WALL), $!AT(C), $!BATTERY(EMPTY), BATTERY, ROBOTCOORD(60,330), $!PLUGGED, $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, $!DETECT(C), $!DETECT(OBSTACLE), $!AT(N), $!BATTERY(FULL)]
+      Intersection Size: 14 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), BATTERY(60), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 22
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [$!DETECT(WALL)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [$WALL(35), BATTERY, ROBOTCOORD(60,330), DIR(NORTH), NURSE, $DETECT(WALL), ROOM(1)]
+      Accuracy (Jaccard Index - Intersection / Union): 63.64%
+    ------------------------------------
+
+--- Processing Test Case 12 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 1
+    sensor : CAMERA : black
+    sensor : TOUCH : 1
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 59
+    robotinfo : ORIENTATION : 1
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 60
+    robotinfo : YCOORD : 296
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (30 facts) ---
+    Fact: $WAITING
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(59)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $TOUCHING(WALL)
+    Fact: OBSTACLE
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!AT(N)
+    Fact: $!AT(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!AT(N)
+    Fact: $WALL(1)
+    Fact: $!DETECT(C)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $DETECT(WALL)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(N)
+    Fact: DIR(NORTH)
+    Fact: ROBOTCOORD(60,296)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 16 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, $WAITING, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 16 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(59), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, $WAITING, DELIVERY]
+  --- Comparisons for Test Case 12 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), BATTERY(59), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 22 [$!DETECT(N), ROBOTCOORD(60,296), DIR(NORTH), NURSE, $DETECT(WALL), DELIVERY, ROOM(1), $!DIR(C), $!AT(C), $!BATTERY(EMPTY), BATTERY, $!PLUGGED, $TOUCHING(WALL), $!TOUCHING(OBSTACLE), BATTERY(59), $HOLDING_DELIVERY, $!DETECT(C), $!DETECT(OBSTACLE), OBSTACLE, $WALL(1), $!AT(N), $!BATTERY(FULL)]
+      Intersection Size: 13 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), BATTERY(59), $!DETECT(C), $HOLDING_DELIVERY, DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 24
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [$!DETECT(WALL), $!TOUCHING(WALL)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, ROBOTCOORD(60,296), DIR(NORTH), $TOUCHING(WALL), NURSE, $DETECT(WALL), ROOM(1), OBSTACLE, $WALL(1)]
+      Accuracy (Jaccard Index - Intersection / Union): 54.17%
+    ------------------------------------
+
+--- Processing Test Case 13 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 40
+    sensor : CAMERA : black
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 58
+    robotinfo : ORIENTATION : 2
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 60
+    robotinfo : YCOORD : 296
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (26 facts) ---
+    Fact: $WAITING
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(58)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $WALL(40)
+    Fact: $!DETECT(C)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $DETECT(WALL)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(N)
+    Fact: DIR(WEST)
+    Fact: ROBOTCOORD(60,296)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(58), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 13 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), BATTERY(58), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 21 [$!DETECT(N), ROBOTCOORD(60,296), BATTERY(58), NURSE, $DETECT(WALL), DELIVERY, ROOM(1), DIR(WEST), $!DIR(C), $!TOUCHING(WALL), $!AT(C), $!BATTERY(EMPTY), BATTERY, $!PLUGGED, $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, $!DETECT(C), $!DETECT(OBSTACLE), $!AT(N), $!BATTERY(FULL), $WALL(40)]
+      Intersection Size: 14 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), BATTERY(58), $!DETECT(C), $HOLDING_DELIVERY, DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 22
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [$!DETECT(WALL)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, ROBOTCOORD(60,296), NURSE, $DETECT(WALL), ROOM(1), DIR(WEST), $WALL(40)]
+      Accuracy (Jaccard Index - Intersection / Union): 63.64%
+    ------------------------------------
+
+--- Processing Test Case 14 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 1
+    sensor : CAMERA : black
+    sensor : TOUCH : 1
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 57
+    robotinfo : ORIENTATION : 2
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 21
+    robotinfo : YCOORD : 296
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (30 facts) ---
+    Fact: $WAITING
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(57)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $TOUCHING(WALL)
+    Fact: OBSTACLE
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!AT(N)
+    Fact: $!AT(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!AT(N)
+    Fact: $WALL(1)
+    Fact: $!DETECT(C)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $DETECT(WALL)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(N)
+    Fact: DIR(WEST)
+    Fact: ROBOTCOORD(21,296)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(57), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 14 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, BATTERY(57), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 22 [ROBOTCOORD(21,296), $!DETECT(N), NURSE, $DETECT(WALL), DELIVERY, ROOM(1), DIR(WEST), $!DIR(C), $!AT(C), $!BATTERY(EMPTY), BATTERY, $!PLUGGED, BATTERY(57), $TOUCHING(WALL), $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, $!DETECT(C), $!DETECT(OBSTACLE), OBSTACLE, $WALL(1), $!AT(N), $!BATTERY(FULL)]
+      Intersection Size: 13 [$!DETECT(N), $!PLUGGED, BATTERY(57), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 24
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [$!DETECT(WALL), $!TOUCHING(WALL)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, ROBOTCOORD(21,296), $TOUCHING(WALL), NURSE, $DETECT(WALL), ROOM(1), DIR(WEST), OBSTACLE, $WALL(1)]
+      Accuracy (Jaccard Index - Intersection / Union): 54.17%
+    ------------------------------------
+
+--- Processing Test Case 15 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 73
+    sensor : CAMERA : black
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 56
+    robotinfo : ORIENTATION : 3
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 21
+    robotinfo : YCOORD : 296
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (26 facts) ---
+    Fact: $WAITING
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(56)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $WALL(73)
+    Fact: $!DETECT(C)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $DETECT(WALL)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(N)
+    Fact: DIR(SOUTH)
+    Fact: ROBOTCOORD(21,296)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(56), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 15 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, BATTERY(56), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 21 [ROBOTCOORD(21,296), $!DETECT(N), BATTERY(56), NURSE, $DETECT(WALL), DELIVERY, ROOM(1), $!DIR(C), $!TOUCHING(WALL), $!AT(C), $!BATTERY(EMPTY), $WALL(73), BATTERY, $!PLUGGED, $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, $!DETECT(C), $!DETECT(OBSTACLE), DIR(SOUTH), $!AT(N), $!BATTERY(FULL)]
+      Intersection Size: 14 [$!DETECT(N), $!PLUGGED, BATTERY(56), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 22
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [$!DETECT(WALL)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, ROBOTCOORD(21,296), NURSE, $DETECT(WALL), ROOM(1), DIR(SOUTH), $WALL(73)]
+      Accuracy (Jaccard Index - Intersection / Union): 63.64%
+    ------------------------------------
+
+--- Processing Test Case 16 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 100
+    sensor : CAMERA : gray
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 70
+    robotinfo : ORIENTATION : 1
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 200
+    robotinfo : YCOORD : 150
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (25 facts) ---
+    Fact: $WAITING
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(70)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: DIR(NORTH)
+    Fact: ROBOTCOORD(200,150)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(70), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 16 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), BATTERY(70), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 20 [BATTERY, $!PLUGGED, $!DETECT(N), DIR(NORTH), $!TOUCHING(OBSTACLE), ROBOTCOORD(200,150), $HOLDING_DELIVERY, NURSE, $!DETECT(C), DELIVERY, ROOM(1), $!DETECT(WALL), BATTERY(70), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), BATTERY(70), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 20
+      Facts ONLY in Set 1: None
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, DIR(NORTH), ROBOTCOORD(200,150), NURSE, ROOM(1)]
+      Accuracy (Jaccard Index - Intersection / Union): 75.00%
+    ------------------------------------
+
+--- Processing Test Case 17 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 100
+    sensor : CAMERA : gray
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 69
+    robotinfo : ORIENTATION : 0
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 200
+    robotinfo : YCOORD : 150
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (25 facts) ---
+    Fact: $WAITING
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(69)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: DIR(EAST)
+    Fact: ROBOTCOORD(200,150)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(69), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 17 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), BATTERY(69), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 20 [BATTERY, $!PLUGGED, $!DETECT(N), BATTERY(69), $!TOUCHING(OBSTACLE), ROBOTCOORD(200,150), $HOLDING_DELIVERY, NURSE, $!DETECT(C), DELIVERY, ROOM(1), $!DETECT(WALL), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL), DIR(EAST)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), BATTERY(69), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 20
+      Facts ONLY in Set 1: None
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, ROBOTCOORD(200,150), NURSE, ROOM(1), DIR(EAST)]
+      Accuracy (Jaccard Index - Intersection / Union): 75.00%
+    ------------------------------------
+
+--- Processing Test Case 18 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 49
+    sensor : CAMERA : red
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 68
+    robotinfo : ORIENTATION : 3
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 200
+    robotinfo : YCOORD : 150
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (27 facts) ---
+    Fact: $WAITING
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(68)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $OBSTACLE(49)
+    Fact: $!DETECT(C)
+    Fact: $!DETECT(N)
+    Fact: $DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: DIR(SOUTH)
+    Fact: OBSTACLECOORD(211,200)
+    Fact: ROBOTCOORD(200,150)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 16 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 16 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(68), DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 18 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 16 [$!DETECT(N), $!PLUGGED, BATTERY(68), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 22 [$!DETECT(N), BATTERY(68), NURSE, DELIVERY, ROOM(1), $!DETECT(WALL), $!DIR(C), $!TOUCHING(WALL), $!AT(C), $!BATTERY(EMPTY), BATTERY, $!PLUGGED, $DETECT(OBSTACLE), OBSTACLECOORD(211,200), $!TOUCHING(OBSTACLE), ROBOTCOORD(200,150), $HOLDING_DELIVERY, $!DETECT(C), DIR(SOUTH), $!AT(N), $OBSTACLE(49), $!BATTERY(FULL)]
+      Intersection Size: 14 [$!DETECT(N), $!PLUGGED, BATTERY(68), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 24
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [DIR(WEST), $!DETECT(OBSTACLE)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, $DETECT(OBSTACLE), OBSTACLECOORD(211,200), ROBOTCOORD(200,150), NURSE, ROOM(1), DIR(SOUTH), $OBSTACLE(49)]
+      Accuracy (Jaccard Index - Intersection / Union): 58.33%
+    ------------------------------------
+
+--- Processing Test Case 19 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 1
+    sensor : CAMERA : red
+    sensor : TOUCH : 1
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 67
+    robotinfo : ORIENTATION : 3
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 200
+    robotinfo : YCOORD : 198
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (31 facts) ---
+    Fact: $WAITING
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(67)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $TOUCHING(OBSTACLE)
+    Fact: OBSTACLE
+    Fact: $!AT(N)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(C)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $OBSTACLE(1)
+    Fact: $!DETECT(C)
+    Fact: $!DETECT(N)
+    Fact: $DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: DIR(SOUTH)
+    Fact: OBSTACLECOORD(211,200)
+    Fact: ROBOTCOORD(200,198)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 17 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, $!HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 17 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(67), DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, $!HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 19 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 17 [$!DETECT(N), $!PLUGGED, BATTERY(67), $!TOUCHING(OBSTACLE), $!HOLDING_DELIVERY, $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 23 [$TOUCHING(OBSTACLE), $!DETECT(N), $OBSTACLE(1), NURSE, DELIVERY, ROOM(1), $!DETECT(WALL), $!DIR(C), $!TOUCHING(WALL), $!AT(C), $!BATTERY(EMPTY), BATTERY, $!PLUGGED, $DETECT(OBSTACLE), OBSTACLECOORD(211,200), ROBOTCOORD(200,198), BATTERY(67), $HOLDING_DELIVERY, $!DETECT(C), DIR(SOUTH), OBSTACLE, $!AT(N), $!BATTERY(FULL)]
+      Intersection Size: 13 [$!DETECT(N), $!PLUGGED, BATTERY(67), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 27
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [$!TOUCHING(OBSTACLE), $!HOLDING_DELIVERY, DIR(WEST), $!DETECT(OBSTACLE)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, $TOUCHING(OBSTACLE), $DETECT(OBSTACLE), $OBSTACLE(1), OBSTACLECOORD(211,200), ROBOTCOORD(200,198), NURSE, ROOM(1), DIR(SOUTH), OBSTACLE]
+      Accuracy (Jaccard Index - Intersection / Union): 48.15%
+    ------------------------------------
+
+--- Processing Test Case 20 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 100
+    sensor : CAMERA : gray
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 66
+    robotinfo : ORIENTATION : 0
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 200
+    robotinfo : YCOORD : 198
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (25 facts) ---
+    Fact: $WAITING
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(66)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: DIR(EAST)
+    Fact: ROBOTCOORD(200,198)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(66), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 20 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, BATTERY(66), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 20 [BATTERY, $!PLUGGED, $!DETECT(N), ROBOTCOORD(200,198), BATTERY(66), $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, NURSE, $!DETECT(C), DELIVERY, ROOM(1), $!DETECT(WALL), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL), DIR(EAST)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, BATTERY(66), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 20
+      Facts ONLY in Set 1: None
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, ROBOTCOORD(200,198), NURSE, ROOM(1), DIR(EAST)]
+      Accuracy (Jaccard Index - Intersection / Union): 75.00%
+    ------------------------------------
+
+--- Processing Test Case 21 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 100
+    sensor : CAMERA : gray
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 70
+    robotinfo : ORIENTATION : 1
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 200
+    robotinfo : YCOORD : 150
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (25 facts) ---
+    Fact: $WAITING
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(70)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: DIR(NORTH)
+    Fact: ROBOTCOORD(200,150)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(70), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 21 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), BATTERY(70), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 20 [BATTERY, $!PLUGGED, $!DETECT(N), DIR(NORTH), $!TOUCHING(OBSTACLE), ROBOTCOORD(200,150), $HOLDING_DELIVERY, NURSE, $!DETECT(C), DELIVERY, ROOM(1), $!DETECT(WALL), BATTERY(70), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), BATTERY(70), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 20
+      Facts ONLY in Set 1: None
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, DIR(NORTH), ROBOTCOORD(200,150), NURSE, ROOM(1)]
+      Accuracy (Jaccard Index - Intersection / Union): 75.00%
+    ------------------------------------
+
+--- Processing Test Case 22 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 80
+    sensor : CAMERA : black
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 69
+    robotinfo : ORIENTATION : 1
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 200
+    robotinfo : YCOORD : 120
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (25 facts) ---
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(69)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $WALL(80)
+    Fact: $!DETECT(C)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $DETECT(WALL)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(N)
+    Fact: DIR(NORTH)
+    Fact: ROBOTCOORD(200,120)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(69), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 22 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), BATTERY(69), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 21 [$!DETECT(N), DIR(NORTH), NURSE, $DETECT(WALL), DELIVERY, ROOM(1), $!DIR(C), $!TOUCHING(WALL), $!AT(C), $!BATTERY(EMPTY), BATTERY, $!PLUGGED, ROBOTCOORD(200,120), BATTERY(69), $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, $!DETECT(C), $!DETECT(OBSTACLE), $!AT(N), $WALL(80), $!BATTERY(FULL)]
+      Intersection Size: 14 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), BATTERY(69), $!DETECT(C), $HOLDING_DELIVERY, DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 22
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [$!DETECT(WALL)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, DIR(NORTH), ROBOTCOORD(200,120), NURSE, $DETECT(WALL), ROOM(1), $WALL(80)]
+      Accuracy (Jaccard Index - Intersection / Union): 63.64%
+    ------------------------------------
+
+--- Processing Test Case 23 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 30
+    sensor : CAMERA : black
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 68
+    robotinfo : ORIENTATION : 2
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 200
+    robotinfo : YCOORD : 120
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (25 facts) ---
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(68)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $WALL(30)
+    Fact: $!DETECT(C)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $DETECT(WALL)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(N)
+    Fact: DIR(WEST)
+    Fact: ROBOTCOORD(200,120)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 16 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 16 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(68), DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 23 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 16 [$!DETECT(N), $!PLUGGED, BATTERY(68), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 21 [$!DETECT(N), BATTERY(68), NURSE, $DETECT(WALL), DELIVERY, ROOM(1), DIR(WEST), $!DIR(C), $!TOUCHING(WALL), $!AT(C), $!BATTERY(EMPTY), BATTERY, $!PLUGGED, ROBOTCOORD(200,120), $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, $!DETECT(C), $!DETECT(OBSTACLE), $!AT(N), $!BATTERY(FULL), $WALL(30)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, BATTERY(68), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, DELIVERY, DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 22
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [$!DETECT(WALL)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, ROBOTCOORD(200,120), NURSE, $DETECT(WALL), ROOM(1), $WALL(30)]
+      Accuracy (Jaccard Index - Intersection / Union): 68.18%
+    ------------------------------------
+
+--- Processing Test Case 24 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 10
+    sensor : CAMERA : black
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 67
+    robotinfo : ORIENTATION : 2
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 180
+    robotinfo : YCOORD : 120
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (25 facts) ---
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(67)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $WALL(10)
+    Fact: $!DETECT(C)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $DETECT(WALL)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(N)
+    Fact: DIR(WEST)
+    Fact: ROBOTCOORD(180,120)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 16 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 16 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(67), DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 24 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 16 [$!DETECT(N), $!PLUGGED, BATTERY(67), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 21 [$!DETECT(N), NURSE, $DETECT(WALL), DELIVERY, ROOM(1), DIR(WEST), $!DIR(C), $!TOUCHING(WALL), $!AT(C), $!BATTERY(EMPTY), BATTERY, $!PLUGGED, BATTERY(67), $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, $!DETECT(C), $!DETECT(OBSTACLE), ROBOTCOORD(180,120), $!AT(N), $!BATTERY(FULL), $WALL(10)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, BATTERY(67), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, DELIVERY, DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 22
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [$!DETECT(WALL)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, NURSE, $DETECT(WALL), ROOM(1), ROBOTCOORD(180,120), $WALL(10)]
+      Accuracy (Jaccard Index - Intersection / Union): 68.18%
+    ------------------------------------
+
+--- Processing Test Case 25 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 100
+    sensor : CAMERA : gray
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 66
+    robotinfo : ORIENTATION : 3
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 180
+    robotinfo : YCOORD : 120
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (24 facts) ---
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(66)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: DIR(SOUTH)
+    Fact: ROBOTCOORD(180,120)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 16 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 16 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(66), DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 25 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 16 [$!DETECT(N), $!PLUGGED, BATTERY(66), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 20 [BATTERY, $!PLUGGED, $!DETECT(N), BATTERY(66), $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, NURSE, $!DETECT(C), DELIVERY, ROOM(1), $!DETECT(WALL), $!DIR(C), $!DETECT(OBSTACLE), ROBOTCOORD(180,120), $!TOUCHING(WALL), $!AT(C), DIR(SOUTH), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, BATTERY(66), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 21
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [DIR(WEST)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, NURSE, ROOM(1), ROBOTCOORD(180,120), DIR(SOUTH)]
+      Accuracy (Jaccard Index - Intersection / Union): 71.43%
+    ------------------------------------
+
+--- Processing Test Case 26 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 100
+    sensor : CAMERA : gray
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 65
+    robotinfo : ORIENTATION : 3
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 180
+    robotinfo : YCOORD : 150
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (24 facts) ---
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(65)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: DIR(SOUTH)
+    Fact: ROBOTCOORD(180,150)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(65), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 26 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, BATTERY(65), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 20 [BATTERY, $!PLUGGED, $!DETECT(N), BATTERY(65), $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, NURSE, $!DETECT(C), DELIVERY, ROOM(1), $!DETECT(WALL), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), ROBOTCOORD(180,150), $!AT(C), DIR(SOUTH), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, BATTERY(65), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 20
+      Facts ONLY in Set 1: None
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, NURSE, ROOM(1), ROBOTCOORD(180,150), DIR(SOUTH)]
+      Accuracy (Jaccard Index - Intersection / Union): 75.00%
+    ------------------------------------
+
+--- Processing Test Case 27 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 100
+    sensor : CAMERA : gray
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 64
+    robotinfo : ORIENTATION : 3
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 180
+    robotinfo : YCOORD : 170
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (24 facts) ---
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(64)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: DIR(SOUTH)
+    Fact: ROBOTCOORD(180,170)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(64), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 27 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), BATTERY(64), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 20 [BATTERY, $!PLUGGED, $!DETECT(N), $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, NURSE, $!DETECT(C), DELIVERY, ROOM(1), $!DETECT(WALL), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), DIR(SOUTH), ROBOTCOORD(180,170), BATTERY(64), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), BATTERY(64), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 20
+      Facts ONLY in Set 1: None
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, NURSE, ROOM(1), DIR(SOUTH), ROBOTCOORD(180,170)]
+      Accuracy (Jaccard Index - Intersection / Union): 75.00%
+    ------------------------------------
+
+--- Processing Test Case 28 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 100
+    sensor : CAMERA : gray
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 63
+    robotinfo : ORIENTATION : 2
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 180
+    robotinfo : YCOORD : 170
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (24 facts) ---
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(63)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: DIR(WEST)
+    Fact: ROBOTCOORD(180,170)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(63), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 28 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), BATTERY(63), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 20 [BATTERY, $!PLUGGED, $!DETECT(N), $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, NURSE, $!DETECT(C), DELIVERY, ROOM(1), $!DETECT(WALL), DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), BATTERY(63), ROBOTCOORD(180,170), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), BATTERY(63), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 20
+      Facts ONLY in Set 1: None
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, NURSE, ROOM(1), DIR(WEST), ROBOTCOORD(180,170)]
+      Accuracy (Jaccard Index - Intersection / Union): 75.00%
+    ------------------------------------
+
+--- Processing Test Case 29 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 100
+    sensor : CAMERA : gray
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 62
+    robotinfo : ORIENTATION : 2
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 150
+    robotinfo : YCOORD : 170
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 1
+  --- Ground Truth Output (24 facts) ---
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(62)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(1)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: DIR(WEST)
+    Fact: ROBOTCOORD(150,170)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(62), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 29 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), BATTERY(62), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 20 [BATTERY, $!PLUGGED, $!DETECT(N), ROBOTCOORD(150,170), $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, NURSE, $!DETECT(C), DELIVERY, ROOM(1), $!DETECT(WALL), DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), BATTERY(62), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), BATTERY(62), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 20
+      Facts ONLY in Set 1: None
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, ROBOTCOORD(150,170), NURSE, ROOM(1), DIR(WEST)]
+      Accuracy (Jaccard Index - Intersection / Union): 75.00%
+    ------------------------------------
+
+--- Processing Test Case 30 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 100
+    sensor : CAMERA : gray
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 70
+    robotinfo : ORIENTATION : 1
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 200
+    robotinfo : YCOORD : 150
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 2
+  --- Ground Truth Output (25 facts) ---
+    Fact: $WAITING
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(70)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(2)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: DIR(NORTH)
+    Fact: ROBOTCOORD(200,150)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(70), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 30 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), BATTERY(70), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 20 [BATTERY, $!PLUGGED, $!DETECT(N), DIR(NORTH), $!TOUCHING(OBSTACLE), ROBOTCOORD(200,150), $HOLDING_DELIVERY, ROOM(2), NURSE, $!DETECT(C), DELIVERY, $!DETECT(WALL), BATTERY(70), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), BATTERY(70), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 20
+      Facts ONLY in Set 1: None
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, DIR(NORTH), ROBOTCOORD(200,150), ROOM(2), NURSE]
+      Accuracy (Jaccard Index - Intersection / Union): 75.00%
+    ------------------------------------
+
+--- Processing Test Case 31 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 80
+    sensor : CAMERA : black
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 69
+    robotinfo : ORIENTATION : 1
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 200
+    robotinfo : YCOORD : 120
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 2
+  --- Ground Truth Output (25 facts) ---
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(69)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(2)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $WALL(80)
+    Fact: $!DETECT(C)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $DETECT(WALL)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(N)
+    Fact: DIR(NORTH)
+    Fact: ROBOTCOORD(200,120)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(69), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 31 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), BATTERY(69), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 21 [$!DETECT(N), DIR(NORTH), NURSE, $DETECT(WALL), DELIVERY, $!DIR(C), $!TOUCHING(WALL), $!AT(C), $!BATTERY(EMPTY), BATTERY, $!PLUGGED, ROBOTCOORD(200,120), BATTERY(69), $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, ROOM(2), $!DETECT(C), $!DETECT(OBSTACLE), $!AT(N), $WALL(80), $!BATTERY(FULL)]
+      Intersection Size: 14 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), BATTERY(69), $!DETECT(C), $HOLDING_DELIVERY, DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 22
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [$!DETECT(WALL)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, DIR(NORTH), ROBOTCOORD(200,120), NURSE, $DETECT(WALL), ROOM(2), $WALL(80)]
+      Accuracy (Jaccard Index - Intersection / Union): 63.64%
+    ------------------------------------
+
+--- Processing Test Case 32 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 30
+    sensor : CAMERA : black
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 68
+    robotinfo : ORIENTATION : 2
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 200
+    robotinfo : YCOORD : 120
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 2
+  --- Ground Truth Output (25 facts) ---
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(68)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(2)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $WALL(30)
+    Fact: $!DETECT(C)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $DETECT(WALL)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(N)
+    Fact: DIR(WEST)
+    Fact: ROBOTCOORD(200,120)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 16 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 16 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(68), DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 32 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 16 [$!DETECT(N), $!PLUGGED, BATTERY(68), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 21 [$!DETECT(N), BATTERY(68), NURSE, $DETECT(WALL), DELIVERY, DIR(WEST), $!DIR(C), $!TOUCHING(WALL), $!AT(C), $!BATTERY(EMPTY), BATTERY, $!PLUGGED, ROBOTCOORD(200,120), $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, ROOM(2), $!DETECT(C), $!DETECT(OBSTACLE), $!AT(N), $!BATTERY(FULL), $WALL(30)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, BATTERY(68), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, DELIVERY, DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 22
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [$!DETECT(WALL)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, ROBOTCOORD(200,120), NURSE, $DETECT(WALL), ROOM(2), $WALL(30)]
+      Accuracy (Jaccard Index - Intersection / Union): 68.18%
+    ------------------------------------
+
+--- Processing Test Case 33 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 10
+    sensor : CAMERA : black
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 67
+    robotinfo : ORIENTATION : 2
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 180
+    robotinfo : YCOORD : 120
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 2
+  --- Ground Truth Output (25 facts) ---
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(67)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(2)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $WALL(10)
+    Fact: $!DETECT(C)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $DETECT(WALL)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(N)
+    Fact: DIR(WEST)
+    Fact: ROBOTCOORD(180,120)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 16 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 16 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(67), DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 33 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 16 [$!DETECT(N), $!PLUGGED, BATTERY(67), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 21 [$!DETECT(N), NURSE, $DETECT(WALL), DELIVERY, DIR(WEST), $!DIR(C), $!TOUCHING(WALL), $!AT(C), $!BATTERY(EMPTY), BATTERY, $!PLUGGED, BATTERY(67), $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, ROOM(2), $!DETECT(C), $!DETECT(OBSTACLE), ROBOTCOORD(180,120), $!AT(N), $!BATTERY(FULL), $WALL(10)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, BATTERY(67), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, DELIVERY, DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 22
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [$!DETECT(WALL)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, NURSE, $DETECT(WALL), ROOM(2), ROBOTCOORD(180,120), $WALL(10)]
+      Accuracy (Jaccard Index - Intersection / Union): 68.18%
+    ------------------------------------
+
+--- Processing Test Case 34 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 100
+    sensor : CAMERA : gray
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 66
+    robotinfo : ORIENTATION : 3
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 180
+    robotinfo : YCOORD : 120
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 2
+  --- Ground Truth Output (24 facts) ---
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(66)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(2)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: DIR(SOUTH)
+    Fact: ROBOTCOORD(180,120)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 16 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 16 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(66), DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 34 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 16 [$!DETECT(N), $!PLUGGED, BATTERY(66), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 20 [BATTERY, $!PLUGGED, $!DETECT(N), BATTERY(66), $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, ROOM(2), NURSE, $!DETECT(C), DELIVERY, $!DETECT(WALL), $!DIR(C), $!DETECT(OBSTACLE), ROBOTCOORD(180,120), $!TOUCHING(WALL), $!AT(C), DIR(SOUTH), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, BATTERY(66), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 21
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [DIR(WEST)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, ROOM(2), NURSE, ROBOTCOORD(180,120), DIR(SOUTH)]
+      Accuracy (Jaccard Index - Intersection / Union): 71.43%
+    ------------------------------------
+
+--- Processing Test Case 35 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 100
+    sensor : CAMERA : gray
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 65
+    robotinfo : ORIENTATION : 3
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 180
+    robotinfo : YCOORD : 150
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 2
+  --- Ground Truth Output (24 facts) ---
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(65)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(2)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: DIR(SOUTH)
+    Fact: ROBOTCOORD(180,150)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 16 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 16 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(65), DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 35 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 16 [$!DETECT(N), $!PLUGGED, BATTERY(65), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 20 [BATTERY, $!PLUGGED, $!DETECT(N), BATTERY(65), $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, ROOM(2), NURSE, $!DETECT(C), DELIVERY, $!DETECT(WALL), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), ROBOTCOORD(180,150), $!AT(C), DIR(SOUTH), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, BATTERY(65), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 21
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [DIR(WEST)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, ROOM(2), NURSE, ROBOTCOORD(180,150), DIR(SOUTH)]
+      Accuracy (Jaccard Index - Intersection / Union): 71.43%
+    ------------------------------------
+
+--- Processing Test Case 36 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 100
+    sensor : CAMERA : gray
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 64
+    robotinfo : ORIENTATION : 3
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 180
+    robotinfo : YCOORD : 180
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 2
+  --- Ground Truth Output (24 facts) ---
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(64)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(2)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: DIR(SOUTH)
+    Fact: ROBOTCOORD(180,180)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 16 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 16 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(64), DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 36 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 16 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), BATTERY(64), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 20 [BATTERY, $!PLUGGED, $!DETECT(N), ROBOTCOORD(180,180), $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, ROOM(2), NURSE, $!DETECT(C), DELIVERY, $!DETECT(WALL), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), DIR(SOUTH), BATTERY(64), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), BATTERY(64), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 21
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [DIR(WEST)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, ROBOTCOORD(180,180), ROOM(2), NURSE, DIR(SOUTH)]
+      Accuracy (Jaccard Index - Intersection / Union): 71.43%
+    ------------------------------------
+
+--- Processing Test Case 37 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 100
+    sensor : CAMERA : gray
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 63
+    robotinfo : ORIENTATION : 3
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 180
+    robotinfo : YCOORD : 210
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 2
+  --- Ground Truth Output (24 facts) ---
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(63)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(2)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: DIR(SOUTH)
+    Fact: ROBOTCOORD(180,210)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(63), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 37 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), BATTERY(63), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 20 [BATTERY, $!PLUGGED, $!DETECT(N), $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, ROOM(2), NURSE, $!DETECT(C), DELIVERY, $!DETECT(WALL), ROBOTCOORD(180,210), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), DIR(SOUTH), BATTERY(63), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), BATTERY(63), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 20
+      Facts ONLY in Set 1: None
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, ROOM(2), NURSE, ROBOTCOORD(180,210), DIR(SOUTH)]
+      Accuracy (Jaccard Index - Intersection / Union): 75.00%
+    ------------------------------------
+
+--- Processing Test Case 38 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 100
+    sensor : CAMERA : gray
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 62
+    robotinfo : ORIENTATION : 3
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 180
+    robotinfo : YCOORD : 240
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 2
+  --- Ground Truth Output (24 facts) ---
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(62)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(2)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: DIR(SOUTH)
+    Fact: ROBOTCOORD(180,240)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(62), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 38 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), BATTERY(62), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 20 [BATTERY, $!PLUGGED, $!DETECT(N), $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, ROOM(2), NURSE, $!DETECT(C), DELIVERY, $!DETECT(WALL), $!DIR(C), ROBOTCOORD(180,240), $!DETECT(OBSTACLE), $!TOUCHING(WALL), BATTERY(62), $!AT(C), DIR(SOUTH), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), BATTERY(62), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 20
+      Facts ONLY in Set 1: None
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, ROOM(2), NURSE, ROBOTCOORD(180,240), DIR(SOUTH)]
+      Accuracy (Jaccard Index - Intersection / Union): 75.00%
+    ------------------------------------
+
+--- Processing Test Case 39 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 99
+    sensor : CAMERA : black
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 61
+    robotinfo : ORIENTATION : 3
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 180
+    robotinfo : YCOORD : 270
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 2
+  --- Ground Truth Output (25 facts) ---
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(61)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(2)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $WALL(99)
+    Fact: $!DETECT(C)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $DETECT(WALL)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(N)
+    Fact: DIR(SOUTH)
+    Fact: ROBOTCOORD(180,270)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(61), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 39 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), BATTERY(61), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 21 [$WALL(99), $!DETECT(N), NURSE, $DETECT(WALL), DELIVERY, $!DIR(C), $!TOUCHING(WALL), $!AT(C), ROBOTCOORD(180,270), $!BATTERY(EMPTY), BATTERY, $!PLUGGED, $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, ROOM(2), $!DETECT(C), $!DETECT(OBSTACLE), BATTERY(61), DIR(SOUTH), $!AT(N), $!BATTERY(FULL)]
+      Intersection Size: 14 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), BATTERY(61), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 22
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [$!DETECT(WALL)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, $WALL(99), NURSE, $DETECT(WALL), ROOM(2), DIR(SOUTH), ROBOTCOORD(180,270)]
+      Accuracy (Jaccard Index - Intersection / Union): 63.64%
+    ------------------------------------
+
+--- Processing Test Case 40 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 69
+    sensor : CAMERA : black
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 60
+    robotinfo : ORIENTATION : 3
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 180
+    robotinfo : YCOORD : 300
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 2
+  --- Ground Truth Output (25 facts) ---
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(60)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(2)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $WALL(69)
+    Fact: $!DETECT(C)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $DETECT(WALL)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(N)
+    Fact: DIR(SOUTH)
+    Fact: ROBOTCOORD(180,300)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(60), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 40 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), BATTERY(60), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 21 [$WALL(69), $!DETECT(N), NURSE, $DETECT(WALL), DELIVERY, $!DIR(C), BATTERY(60), $!TOUCHING(WALL), $!AT(C), $!BATTERY(EMPTY), BATTERY, $!PLUGGED, $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, ROOM(2), $!DETECT(C), $!DETECT(OBSTACLE), DIR(SOUTH), $!AT(N), $!BATTERY(FULL), ROBOTCOORD(180,300)]
+      Intersection Size: 14 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), BATTERY(60), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 22
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [$!DETECT(WALL)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, $WALL(69), NURSE, $DETECT(WALL), ROOM(2), DIR(SOUTH), ROBOTCOORD(180,300)]
+      Accuracy (Jaccard Index - Intersection / Union): 63.64%
+    ------------------------------------
+
+--- Processing Test Case 41 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 49
+    sensor : CAMERA : black
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 59
+    robotinfo : ORIENTATION : 3
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 180
+    robotinfo : YCOORD : 320
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 2
+  --- Ground Truth Output (25 facts) ---
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(59)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(2)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $WALL(49)
+    Fact: $!DETECT(C)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $DETECT(WALL)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(N)
+    Fact: DIR(SOUTH)
+    Fact: ROBOTCOORD(180,320)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 16 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, $!HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 16 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(59), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, $!HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 41 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 16 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), BATTERY(59), $!HOLDING_DELIVERY, $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 21 [$!DETECT(N), $WALL(49), NURSE, $DETECT(WALL), DELIVERY, $!DIR(C), $!TOUCHING(WALL), $!AT(C), $!BATTERY(EMPTY), BATTERY, $!PLUGGED, $!TOUCHING(OBSTACLE), BATTERY(59), $HOLDING_DELIVERY, ROOM(2), $!DETECT(C), ROBOTCOORD(180,320), $!DETECT(OBSTACLE), DIR(SOUTH), $!AT(N), $!BATTERY(FULL)]
+      Intersection Size: 14 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), BATTERY(59), $!DETECT(C), $HOLDING_DELIVERY, DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 23
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [$!HOLDING_DELIVERY, $!DETECT(WALL)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, $WALL(49), NURSE, $DETECT(WALL), ROOM(2), ROBOTCOORD(180,320), DIR(SOUTH)]
+      Accuracy (Jaccard Index - Intersection / Union): 60.87%
+    ------------------------------------
+
+--- Processing Test Case 42 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 29
+    sensor : CAMERA : black
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 58
+    robotinfo : ORIENTATION : 3
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 180
+    robotinfo : YCOORD : 340
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 2
+  --- Ground Truth Output (25 facts) ---
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(58)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(2)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $WALL(29)
+    Fact: $!DETECT(C)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $DETECT(WALL)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(N)
+    Fact: DIR(SOUTH)
+    Fact: ROBOTCOORD(180,340)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 17 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, $!HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 17 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(58), DIR(WEST), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, $!HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 42 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 17 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), BATTERY(58), $!HOLDING_DELIVERY, $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 21 [$!DETECT(N), $WALL(29), BATTERY(58), NURSE, $DETECT(WALL), DELIVERY, $!DIR(C), $!TOUCHING(WALL), $!AT(C), $!BATTERY(EMPTY), BATTERY, $!PLUGGED, $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, ROOM(2), $!DETECT(C), ROBOTCOORD(180,340), $!DETECT(OBSTACLE), DIR(SOUTH), $!AT(N), $!BATTERY(FULL)]
+      Intersection Size: 14 [$!DETECT(N), $!PLUGGED, $!TOUCHING(OBSTACLE), BATTERY(58), $!DETECT(C), $HOLDING_DELIVERY, DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 24
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [$!HOLDING_DELIVERY, $!DETECT(WALL), DIR(WEST)]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, $WALL(29), NURSE, $DETECT(WALL), ROOM(2), ROBOTCOORD(180,340), DIR(SOUTH)]
+      Accuracy (Jaccard Index - Intersection / Union): 58.33%
+    ------------------------------------
+
+--- Processing Test Case 43 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 100
+    sensor : CAMERA : gray
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 57
+    robotinfo : ORIENTATION : 2
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 180
+    robotinfo : YCOORD : 340
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 2
+  --- Ground Truth Output (24 facts) ---
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(57)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(2)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: DIR(WEST)
+    Fact: ROBOTCOORD(180,340)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 15 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 15 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(57), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 43 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 15 [$!DETECT(N), $!PLUGGED, BATTERY(57), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 20 [BATTERY, $!PLUGGED, $!DETECT(N), BATTERY(57), $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, ROOM(2), NURSE, $!DETECT(C), DELIVERY, $!DETECT(WALL), ROBOTCOORD(180,340), DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, BATTERY(57), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 20
+      Facts ONLY in Set 1: None
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, ROOM(2), NURSE, ROBOTCOORD(180,340), DIR(WEST)]
+      Accuracy (Jaccard Index - Intersection / Union): 75.00%
+    ------------------------------------
+
+--- Processing Test Case 44 for model trained_model_h128,64,32,16.ser ---
+  --- Test Input ---
+    sensor : INFRARED : 100
+    sensor : CAMERA : gray
+    sensor : TOUCH : 0
+    sensor : CHARGESTATION : 0
+    robotinfo : BATTERY : 56
+    robotinfo : ORIENTATION : 2
+    robotinfo : PLUGGED : false
+    robotinfo : TURNEDON : true
+    robotinfo : XCOORD : 150
+    robotinfo : YCOORD : 340
+    taskinfo : HOLDING_DELIVERY : true
+    taskinfo : ROOM : 2
+  --- Ground Truth Output (24 facts) ---
+    Fact: $!BATTERY(EMPTY)
+    Fact: $!BATTERY(FULL)
+    Fact: BATTERY
+    Fact: BATTERY(56)
+    Fact: $!PLUGGED
+    Fact: BATTERY
+    Fact: $HOLDING_DELIVERY
+    Fact: DELIVERY
+    Fact: ROOM(2)
+    Fact: NURSE
+    Fact: $!AT(C)
+    Fact: $!DETECT(C)
+    Fact: $!DIR(C)
+    Fact: $!TOUCHING(OBSTACLE)
+    Fact: $!TOUCHING(WALL)
+    Fact: $!AT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: $!DETECT(OBSTACLE)
+    Fact: $!DETECT(WALL)
+    Fact: $!DETECT(N)
+    Fact: DIR(WEST)
+    Fact: ROBOTCOORD(150,340)
+  --- Neural Network Base Output (Before Post-Processing) ---
+    (NN predicted 16 base facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY, $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, $!HOLDING_DELIVERY, DELIVERY]
+    --- Starting Post-Processing ---
+    --- Finished Post-Processing ---
+  --- Neural Network Final Output (After Post-Processing) ---
+    (NN final output 16 facts): [$!AT(C), $!DETECT(C), $!DIR(C), $!TOUCHING(OBSTACLE), $!TOUCHING(WALL), $!AT(N), $!DETECT(OBSTACLE), $!DETECT(WALL), $!DETECT(N), BATTERY(56), $!BATTERY(EMPTY), $!BATTERY(FULL), $!PLUGGED, $HOLDING_DELIVERY, $!HOLDING_DELIVERY, DELIVERY]
+  --- Comparisons for Test Case 44 ---
+    Comparison Details: [NN (Post-Processed) vs Ground Truth]
+      (Ignoring facts: [$WAITING])
+      Set 1 (Filtered Size): 16 [$!DETECT(N), $!PLUGGED, BATTERY(56), $!TOUCHING(OBSTACLE), $!HOLDING_DELIVERY, $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Set 2 (Filtered Size): 20 [BATTERY, ROBOTCOORD(150,340), $!PLUGGED, $!DETECT(N), BATTERY(56), $!TOUCHING(OBSTACLE), $HOLDING_DELIVERY, ROOM(2), NURSE, $!DETECT(C), DELIVERY, $!DETECT(WALL), DIR(WEST), $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Intersection Size: 15 [$!DETECT(N), $!PLUGGED, BATTERY(56), $!TOUCHING(OBSTACLE), $!DETECT(C), $HOLDING_DELIVERY, $!DETECT(WALL), DELIVERY, $!DIR(C), $!DETECT(OBSTACLE), $!TOUCHING(WALL), $!AT(C), $!AT(N), $!BATTERY(EMPTY), $!BATTERY(FULL)]
+      Union Size: 21
+      Facts ONLY in Set 1 ('NN (Post-Processed)' not in 'Ground Truth'): [$!HOLDING_DELIVERY]
+      Facts ONLY in Set 2 ('Ground Truth' not in 'NN (Post-Processed)'): [BATTERY, ROBOTCOORD(150,340), ROOM(2), NURSE, DIR(WEST)]
+      Accuracy (Jaccard Index - Intersection / Union): 71.43%
+    ------------------------------------
+===== Finished Evaluation for Model: trained_model_h128,64,32,16.ser =====
+
+==============================================
+=== Overall Average Results (44 Test Cases) ===
+==============================================
+--- Model: trained_model_h128,64,32,16.ser ---
+  Average NN Accuracy (vs Ground Truth):           68.38%
+==============================================
+
+--- Generating Graphs ---
+Saving graphs in: /home/2023/smoser4/winter2025/COGS444/prometheus/src/test_results/graphs
+Graphs saved successfully.
+--- Evaluation Process Finished ---

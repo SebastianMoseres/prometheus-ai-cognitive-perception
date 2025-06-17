@@ -1,0 +1,132 @@
+NOTE:
+   The current theory of the knowledge nodes.
+
+   This file, knn.txt, will contain a collection of KN: ... :ENDKN
+   nodes. Using the "spread of activation" tecknique with a FACTS-LIST,
+   nodes will get activated and then fire. The FACTS-LIST is initially
+   populated by an external module.
+
+   See node syntax and activation rules below.
+
+   KN:
+      TAG:  label
+      ACT:  integer (optional, assumes 0)     ACTIVATION
+      THR:  integer                           THRESHOLD
+      AGE:  timestamp (not implemented yet)
+      CON:  integer% (not implemented yet)    CONFIDENCE
+      TAGS: token1 token2 ... tokenN
+      RULE: EXAMPLE AAA BBB => CCC :END
+      RULE: EXAMPLE AAA(ZZ,<x>) BBB => CCC(<x>) :END
+      RULE: EXAMPLE AAA $GREATER(50,<x>) => CCC(<x>) :END
+      RULE: EXAMPLE AAA LLL => MMM $ASSERT(NNN) :END
+      RULE_FILE: A_FILE_OF_RULES.txt :END
+   :ENDKN
+
+   If TAG is found in the FACTS-LIST, then ACTIVATION++.
+   If ACTIVATION >= THRESHOLD, then KN is fired:
+      this means (a) all TAGS added to FACTS-LIST
+                 (b) all RULEs added to RULE-LIST
+                 (c) confidence weight need to be updated (TBD)
+   At Quiescence, the RULE-LIST is returned as the result.
+:ENDNOTE
+
+
+KN:
+  TAG: OBSTACLE
+  ACT: 0
+  THR: 3
+  TAGS: SAVE_STATE :END
+  RULE_FILE: obstacles.txt :END
+:ENDKN
+
+KN:
+  TAG: BATTERY
+  ACT: 0
+  THR: 1
+  TAGS: OBSTACLE SAVE_STATE :END
+  RULE_FILE: charging.txt :END
+:ENDKN
+
+KN:
+  TAG: DELIVERY
+  ACT: 0
+  THR: 1
+  TAGS: OBSTACLE SAVE_STATE DONE_DELIVERY :END
+  RULE_FILE: delivering.txt :END
+:ENDKN
+
+KN:
+  TAG: NURSE
+  ACT: 0
+  THR: 1
+  TAGS: OBSTACLE SAVE_STATE :END
+  RULE_FILE: nurse.txt :END
+:ENDKN
+
+KN:
+  TAG: SAVE_STATE
+  ACT: 0
+  THR: 1
+  TAGS:  :END
+  RULE_FILE: save_state.txt :END
+:ENDKN
+
+KN:
+  TAG: #GOAL(DELIVER)
+  ACT: 0
+  THR: 1
+  TAGS: MIN(#SCORE(ROOM)) :END
+:ENDKN
+
+KN:
+  TAG: #SCORE(ROOM)
+  ACT: 0
+  THR: 1
+  TAGS: DIST(ROOM) :END
+:ENDKN
+
+KN:
+  TAG: #GOAL(CHARGE)
+  ACT: 0
+  THR: 1
+  TAGS: MIN(#SCORE(C)) :END
+:ENDKN
+
+KN:
+  TAG: #SCORE(C)
+  ACT: 0
+  THR: 1
+  TAGS: DIST(C) :END
+:ENDKN
+
+KN:
+  TAG: #GOAL(AVOID_OBSTACLE)
+  ACT: 0
+  THR: 1
+  TAGS: MAX(#SCORE(OBSTACLE)) :END
+:ENDKN
+
+KN:
+  TAG: #SCORE(OBSTACLE)
+  ACT: 0
+  THR: 1
+  TAGS: DIST(OBSTACLE) :END
+:ENDKN
+
+KN:
+  TAG: #GOAL(NURSE)
+  ACT: 0
+  THR: 1
+  TAGS: MIN(#SCORE(N)) :END
+:ENDKN
+
+KN:
+  TAG: #SCORE(N)
+  ACT: 0
+  THR: 1
+  TAGS: DIST(N) :END
+:ENDKN
+
+
+
+
