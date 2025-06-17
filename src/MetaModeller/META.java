@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Iterator;
+import java.util.Locale;
 
 public class META {
     Map map;
@@ -31,7 +32,7 @@ public class META {
         //Initial bootup. Loads goals
         this.all_goals=goals;
         //Loading AImemory from file
-        loadRobotFromFile("src/ObjectsAI/AImemory.txt");
+        loadRobotFromFile("ObjectsAI/AImemory.txt");
         //Map method loads map from file AImap
         this.map = new Map(this.robot_height,this.robot_width);
         this.current_closest_obstacle = 999; //will be set to a value if obstacle visible
@@ -75,8 +76,29 @@ public class META {
 
         //iterate over the classifications and using them to update state info and maps
         for (AITuple cur_tuple : classifications) {
-            String fact = cur_tuple.tag;
-            System.out.println("Processing fact: " + fact);
+            String fact; // The string representation META will parse
+
+            // Reconstruct the string fact based on AITuple type, similar to ES.parseAITuple
+            switch (cur_tuple.type) {
+                case 'x':
+                    fact = cur_tuple.tag;
+                    break;
+                case 's':
+                    fact = cur_tuple.tag + "(" + cur_tuple.sValue + ")";
+                    break;
+                case 'i':
+                    fact = cur_tuple.tag + "(" + cur_tuple.iValue + ")";
+                    break;
+                case 'f':
+                    // Decide how META should handle float values if needed, e.g., format them
+                    fact = cur_tuple.tag + "(" + String.format(Locale.US, "%.2f", cur_tuple.fValue) + ")";
+                    break;
+                default:
+                    fact = cur_tuple.tag; // Fallback
+                    break;
+            }
+
+            System.out.println("Processing fact string in META: " + fact + " (from AITuple: " + cur_tuple.toString() + ")");
             if (fact.startsWith("DIR(") && fact.endsWith(")")) {
                 direction = fact.substring(4, fact.length() - 1).toLowerCase();
                 System.out.println("Robot direction updated to: " + direction);}
@@ -452,7 +474,7 @@ public class META {
     }
 
     public void saveRobotToFile() {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter("src/objectsAI/AImemory.txt"))) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter("ObjectsAI/AImemory.txt"))) {
             writer.write("Robot State:");
             writer.newLine();
             writer.write("Plugged: " + this.plugged);
@@ -481,7 +503,7 @@ public class META {
     }
 
     public void loadRobotFromFile(String filename) {
-        try (BufferedReader reader = new BufferedReader(new FileReader("src/objectsAI/AImemory.txt"))) {
+        try (BufferedReader reader = new BufferedReader(new FileReader("ObjectsAI/AImemory.txt"))) {
             reader.readLine();
             boolean plugged = Boolean.parseBoolean(reader.readLine().split(": ")[1]);
             boolean holding_delivery = Boolean.parseBoolean(reader.readLine().split(": ")[1]);
@@ -511,7 +533,18 @@ public class META {
     }
 
 
+    // --- ADD PUBLIC GETTERS ---
+    public Goal getActive_goal() {
+        return active_goal;
+    }
 
+    public int getRoom() {
+        return room;
+    }
+
+    public Map getMap() { // Allows Prometheus to call methods on the Map object
+        return map;
+    }
 
 
 }

@@ -919,7 +919,7 @@ private WorldObject castRayToObject(WorldModel wm, WorldObject self, double angl
     // same as regular emitter procedure except it returns color instead of distance
     private Color ColoremitterProcedure(WorldModel wm, WorldObject wo, int distanceLimit) {
         int distance = -1; // negative numbers reflect measurement error
-        Color background;
+        Color background = null;
 
         sEndX = wo.xCoord;
         sEndY = wo.yCoord;
@@ -946,7 +946,15 @@ private WorldObject castRayToObject(WorldModel wm, WorldObject self, double angl
             distance++;
 
             
-            background = wm.model[sEndX + offsetX][sEndY + offsetY];
+            int x_coord = sEndX + offsetX;
+            int y_coord = sEndY + offsetY;
+
+            // Check for out-of-bounds
+            if (x_coord < 0 || x_coord >= wm.model.length || y_coord < 0 || y_coord >= wm.model[0].length) {
+                break; // Out of bounds
+            }
+
+            background = wm.model[x_coord][y_coord];
 
             if (wo.direction.equals("north"))
                 sEndY--;
