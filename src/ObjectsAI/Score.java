@@ -2,7 +2,6 @@ package ObjectsAI;
 
 import ExpertSystem.Clause;
 
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
 import KnowledgeNetworks.KNParser;
@@ -61,8 +60,9 @@ public class Score {
         return "Score{name='" + name + "', formula='" + correspondingFormula + "', operation='" + main_operation + "'}";
     }
 
-    public boolean check(String correspondingScoreName) throws FileNotFoundException {
-        KNParser kp = new KNParser("src/KnowledgeNetworks/knn.txt");
+    public boolean check(String correspondingScoreName) throws Exception {
+        // Changed path to just knn.txt
+        KNParser kp = new KNParser("KnowledgeNetworks/knn.txt");
         ArrayList<KnowledgeNode> allNodes = kp.getAllKnowledgeNodes();
 
         for (KnowledgeNode node: allNodes){

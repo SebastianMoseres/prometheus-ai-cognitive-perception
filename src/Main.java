@@ -1,6 +1,5 @@
-import java.awt.*;
 import java.util.Scanner;
-import java.lang.Thread;
+// import Prometheus;
 
 // ===========================================================================
 // Programmer   : Joseph Vybihal
@@ -27,7 +26,8 @@ public class Main {
 
         System.out.println("Prometheus BasicAI.AI Simulator vr 0.1");
         System.out.println("Simulation configuration filename: ");
-        simConfigFilename = userInput.nextLine();
+        // simConfigFilename = userInput.nextLine();
+        simConfigFilename = "simconfig.txt";
 
 
         try {
@@ -71,6 +71,7 @@ public class Main {
                 }
 
             }
+            wv.closeLoggers();
 
             if (config.displayIteration) System.out.println("...Done.");
 
