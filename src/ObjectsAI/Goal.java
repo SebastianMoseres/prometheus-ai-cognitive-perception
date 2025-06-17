@@ -1,5 +1,4 @@
 package ObjectsAI;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
 
@@ -18,7 +17,7 @@ public class Goal {
     }
 
     //finds the scoring function associated to the goal by checking that their string names are equal
-    public Score find_corresponding_score() throws FileNotFoundException {
+    public Score find_corresponding_score() throws Exception {
         for (Score score: this.allScores){
             if (score.check(this.correspondingScoreName)){
                 this.correspondingScore = score;
@@ -51,7 +50,7 @@ public class Goal {
 
 
     //setters---------------------------------------------------------------------------------------------------
-    public void set_allScores(ArrayList<Score> allscores) throws FileNotFoundException {
+    public void set_allScores(ArrayList<Score> allscores) throws Exception {
         this.allScores=allscores;
         find_corresponding_score();
     }

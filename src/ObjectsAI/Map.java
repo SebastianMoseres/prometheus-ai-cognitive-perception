@@ -1,11 +1,13 @@
 package ObjectsAI;
 
-import java.awt.*;
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.Scanner;
-import java.util.*;
+import java.util.LinkedList;
+import java.util.Queue;
 
 public class Map {
     int worldHeight;
@@ -102,6 +104,33 @@ public class Map {
             fillRoom(2, 'H');
         }
 
+    }
+
+
+    /**
+     * Finds the coordinates of a 'D' character (delivery point)
+     * This simple version finds the *first* 'D' it encounters.
+     * Assumes 'D' characters have already been placed by fillRoom() for the *current target room*.
+     *
+     * @return int[] with {row, col} coordinates of 'D', or null if not found.
+     *         Note: 'row' corresponds to the first index of worldArray, 'col' to the second.
+     */
+    public int[] getDeliveryTargetCoordinates() { // No roomNumber needed if map is always set for current target
+        if (this.worldArray == null) {
+            System.err.println("Map.getDeliveryTargetCoordinates: worldArray is null!");
+            return null;
+        }
+
+        for (int r = 0; r < this.worldHeight; r++) {
+            for (int c = 0; c < this.worldWidth; c++) {
+                if (this.worldArray[r][c] == 'D') {
+                    System.out.println("DEBUG Map: Found delivery target 'D' at (row=" + r + ", col=" + c + ")");
+                    return new int[]{r, c}; // Returns {row_index, column_index}
+                }
+            }
+        }
+        System.err.println("Map.getDeliveryTargetCoordinates: No 'D' found on current map configuration.");
+        return null; // No 'D' found
     }
 
     //given a direction (ex: north), finds the row of Rs of the robot
@@ -572,7 +601,7 @@ public class Map {
 
     //save map into a file
     public void savemap() {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter("src/ObjectsAI/AImap.txt"))) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter("ObjectsAI/AImap.txt"))) {
             writer.write("World Dimensions: " + worldWidth + "x" + worldHeight);
             writer.newLine();
             for (char[] row : staticmap) {
@@ -585,7 +614,7 @@ public class Map {
     }
 
     public void loadmap() {
-        try (BufferedReader reader = new BufferedReader(new FileReader("src/ObjectsAI/AImap.txt"))) {
+        try (BufferedReader reader = new BufferedReader(new FileReader("ObjectsAI/AImap.txt"))) {
             String dimensionsLine = reader.readLine();
             String[] dimensions = dimensionsLine.split(":")[1].trim().split("x");
             int width = Integer.parseInt(dimensions[0]);
