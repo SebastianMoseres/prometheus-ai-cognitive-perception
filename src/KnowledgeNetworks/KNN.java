@@ -1,17 +1,16 @@
 package KnowledgeNetworks;
 
+import java.io.FileNotFoundException;
+import java.util.ArrayList;
+import java.util.Scanner;
+import java.util.stream.Collectors;
+
 import BasicAI.AITuple;
-import ExpertSystem.Rule;
 import ExpertSystem.Clause;
+import ExpertSystem.Rule;
 import ObjectsAI.Goal;
 import ObjectsAI.Map;
 import ObjectsAI.Score;
-
-import java.io.FileNotFoundException;
-import java.io.FileReader;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Scanner;
 
 
 public class KNN {
@@ -51,7 +50,7 @@ public class KNN {
         String score_tag;
         try {
             //parsing all the nodes and adding them to the network
-            KNParser kp = new KNParser(this.knn_Filename);
+            KNParser2 kp = new KNParser2(this.knn_Filename);
             node = kp.getNode();
             //special case of nodes that are goals and scores, recognizing them as such
             while (node != null) {
@@ -92,6 +91,9 @@ public class KNN {
 
     //fires tags based on thresholds, activation, depth, and sensor input
     public ArrayList<Rule> think(int depth, ArrayList<AITuple> inputFacts) throws Exception {
+        
+
+
         if (this.starting == 0) {
             this.starting = 1;
         }
@@ -105,8 +107,10 @@ public class KNN {
 
         //Step 2: Forward Spread of Activation
         this.fired = forwardActivation(this.facts);
+        System.out.println("DEBUG KNN: Fired Knowledge Nodes: " + this.fired.stream().map(kn -> kn.tag).collect(Collectors.toList())); // See which KNs fired
         //Step 3: Extract and return rules
         for(KnowledgeNode node:this.fired) {
+            System.out.println("DEBUG KNN: Node " + node.tag + " contributed rules: " + node.rules); // See which rules are loaded
             for (Rule r: node.rules) {
                 if (r != null) result.add(r);
             }

@@ -1,4 +1,5 @@
 NOTE:
+  rulebase.txt
   This is a test
 
 RULE: Test1 AA => BB :END

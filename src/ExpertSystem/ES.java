@@ -121,6 +121,7 @@ public class ES implements AIProcedure {
             Clause sensed = new Clause(fact);
             facts.add(sensed);
         }
+        System.out.println("DEBUG ES: Current facts for matching: " + this.facts); // Print all facts ES is working with
 
         // Debugging purposes
         //System.out.println("FACTS:\n"+facts.toString());
@@ -130,6 +131,8 @@ public class ES implements AIProcedure {
             for (Rule rule : productions) {
                 this.ruleBase.add(rule);
             }
+            System.out.println("DEBUG ES: Loaded " + this.ruleBase.size() + " rules from KNN.");
+
         } else {
             for (Rule rule : this.ruleBase) {
                 rule.fired = false;
@@ -149,14 +152,18 @@ public class ES implements AIProcedure {
         while (!quiescence) {
             fired = false;
             // Iterate through all the rules to see if they can be fired
+            System.out.println("DEBUG ES: --- Start of ES Reasoning Cycle ---");
 
             for(Rule R: this.ruleBase) {
 
                 R.clearVars();
-                //System.out.println(R);
+                // System.out.println("DEBUG ES: Evaluating Rule: " + R); // Assuming Rule has a getName() or use R.toString()
+                // System.out.println(R);
                 // Step 1: Test the rule's condition for a match
                 //System.out.println(facts);
                 if (R.match(facts)) {
+                    System.out.println("DEBUG ES: **** RULE FIRED: " + R + " ****");
+
                     //System.out.println(R);
                     // Step 2: If there is a match then fire the actions
                     // (since we have variables first apply the values)
@@ -209,7 +216,7 @@ public class ES implements AIProcedure {
         for (Rule r: this.ruleBase) {
             r.fired = false;
         }
-
+        System.out.println("DEBUG ES: Final markedFacts (recommendations): " + this.markedFacts);
         return commands;
     }
 

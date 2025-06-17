@@ -119,7 +119,8 @@ public class WorldView {
                 //THIS IS THE ONE BEING TESTED ON . ONLY USE THIS ONE.
                 if (o.robot.aiType.equals("prometheus") && !interactive) {
                     // System.out.println("in World view: prometheus case");
-                    recommendation = o.robot.prometheus.think(0, wm, o);
+                    // recommendation = o.robot.prometheus.think(0, wm, o);
+                    recommendation = o.robot.prometheus.think2(0, wm, o);
                 }
                 else {
                     //Interactive Mode!!!
@@ -243,7 +244,7 @@ public class WorldView {
                     
                     // I call classifcation here with the information from the sensors from above so that
                     // I can log both into the classification_log.txt which is used as 
-                    //dataset to train and test first Neural Network: NN_scratch
+                    //dataset to train and test first Neural Network: NN_scratch_revamp_multilayer
                     Classification classification = new Classification(tuples, true);
 
 
