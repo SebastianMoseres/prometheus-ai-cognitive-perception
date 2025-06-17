@@ -22,6 +22,7 @@ public class logCreatorSensors {
 
     public void refresh() {
         // Clear previous data
+        
         sensors_input.clear();
         sensors_output.clear();
 
@@ -45,7 +46,8 @@ public class logCreatorSensors {
             System.out.println("DEBUG: Object: " + o.name + " at (" + o.xCoord + ", " + o.yCoord + ")");
             double distance = Math.sqrt(Math.pow(o.xCoord - worldObject.xCoord, 2) + Math.pow(o.yCoord - worldObject.yCoord, 2));
             if (distance <= radius) {
-                sensors_output.add(new AITuple(o.name, "OBJECT_POSITION", new double[]{o.xCoord, o.yCoord}));
+                sensors_output.add(new AITuple(o.shape, "OBJECT_POSITION", new double[]{o.xCoord, o.yCoord}));
+                
             }
         }
 
@@ -54,7 +56,9 @@ public class logCreatorSensors {
     }
 
     private void logToFile() {
+        
         try (BufferedWriter writer = new BufferedWriter(new FileWriter("sensor_log.txt", true))) {
+            writer.write("Start of new move data: \n");
             writer.write("Input: \n");
             for (AITuple tuple : sensors_input) {
                 if (tuple.dArrayValue instanceof double[]) {
@@ -76,6 +80,8 @@ public class logCreatorSensors {
                 }
                 writer.newLine();
             }
+            writer.newLine(); // Add an empty line
+
         } catch (IOException e) {
             e.printStackTrace();
         }
