@@ -988,8 +988,10 @@ private WorldObject castRayToObject(WorldModel wm, WorldObject self, double angl
             return "gray";
         } else if (color.equals(Color.green)) {
             return "green";
-        }
-        return null;
+        } else if (color.equals(Color.blue)) {
+            return "blue";
+         }
+            return null;
     }
 
     // Battery related information (battery level)

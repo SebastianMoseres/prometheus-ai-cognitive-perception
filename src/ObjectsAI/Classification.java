@@ -233,6 +233,15 @@ public class Classification {
                     mvmt_classifications.add("$!AT(C)");
 
                     break;
+
+                case "BLUE":
+                    mvmt_classifications.add("$TOUCHING(OBSTACLE)");
+                    mvmt_classifications.add("OBSTACLE");
+                    mvmt_classifications.add("$!AT(N)");
+                    mvmt_classifications.add("$!TOUCHING(WALL)");
+                    mvmt_classifications.add("$!AT(C)");
+
+                    break;
                 case "BLACK":
                     mvmt_classifications.add("$TOUCHING(WALL)");
                     mvmt_classifications.add("OBSTACLE");
@@ -284,6 +293,13 @@ public class Classification {
                     break;
                 case "RED": //SHOULD ALSO ADD A CASE BLUE IN CASE ROBOT DETECTING ANOTHER BTW 2 ROBOTS CANT MOVE AT
                     //THE SAME TIME, BUT ALREADY NOT HAPPENING
+                    mvmt_classifications.add("$OBSTACLE(" + String.valueOf(this.sensed_object_dist) + ")");
+                    mvmt_classifications.add("$!DETECT(C)");
+                    mvmt_classifications.add("$!DETECT(N)");
+                    mvmt_classifications.add("$DETECT(OBSTACLE)");
+                    mvmt_classifications.add("$!DETECT(WALL)");
+                    break;
+                case "BLUE": //Case where a robot is detecting another robot, IDed as obstacle to prevent collision
                     mvmt_classifications.add("$OBSTACLE(" + String.valueOf(this.sensed_object_dist) + ")");
                     mvmt_classifications.add("$!DETECT(C)");
                     mvmt_classifications.add("$!DETECT(N)");
@@ -428,6 +444,9 @@ public class Classification {
                 case "BLACK": //Wall color
                     break;
                 case "RED": //objects color
+                    distance_classifications.add("OBSTACLECOORD(" + String.valueOf(obj_x_coord) + "," + String.valueOf(obj_y_coord) + ")");
+                    break;
+                case "BLUE": //objects color
                     distance_classifications.add("OBSTACLECOORD(" + String.valueOf(obj_x_coord) + "," + String.valueOf(obj_y_coord) + ")");
                     break;
                 case "GREEN":
