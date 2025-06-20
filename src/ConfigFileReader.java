@@ -174,7 +174,7 @@ public class ConfigFileReader {
         robotObj.robot.setHoldingDelivery(delivery);
 
         System.out.println("Loaded robot from: " + filepath);
-        System.out.println("  ID             : " +  robotObj.robot.ID);
+        System.out.println("  ID             : " + id);
         System.out.println("  Coordinates    : (" + x + ", " + y + ")");
         System.out.println("  Size           : " + width + "x" + height);
         System.out.println("  Direction      : " + direction);
