@@ -36,9 +36,10 @@ nurseStation= 120 50 green
 
 # robotfile= robots/facingobstacle.txt
 robotfile= robots/atreception.txt
+robotfile= robots/faceoffatreception.txt
 # robotfile= robots/inhallway.txt
-robotfile= robots/inroom1.txt
-robotfile= robots/inroom2.txt
+# robotfile= robots/inroom1.txt
+# robotfile= robots/inroom2.txt
 
 
 
