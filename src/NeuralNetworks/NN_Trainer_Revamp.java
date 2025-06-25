@@ -127,7 +127,7 @@ public class NN_Trainer_Revamp {
      * @param outMeans  Map to be populated with feature means.
      * @param outStdDevs Map to be populated with feature standard deviations.
      */
-    private static void calculateNormalizationStats(List<List<AITuple>> rawInputs,
+    private static void calculateNormalizationStats(List<ArrayList<AITuple>> rawInputs,
                                                     Map<String, Double> outMeans,
                                                     Map<String, Double> outStdDevs) {
 

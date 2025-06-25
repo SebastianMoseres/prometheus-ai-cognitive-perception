@@ -119,8 +119,8 @@ public class WorldView {
                 //THIS IS THE ONE BEING TESTED ON . ONLY USE THIS ONE.
                 if (o.robot.aiType.equals("prometheus") && !interactive) {
                     // System.out.println("in World view: prometheus case");
-                    // recommendation = o.robot.prometheus.think(0, wm, o);
-                    recommendation = o.robot.prometheus.think2(0, wm, o);
+                    recommendation = o.robot.prometheus.think(0, wm, o);
+                    // recommendation = o.robot.prometheus.think2(0, wm, o);
                 }
                 else {
                     //Interactive Mode!!!
