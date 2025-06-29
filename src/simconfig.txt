@@ -3,11 +3,27 @@
 # ***********************************************************************
 
 delay= 1000
-maxIteration= 0
+maxIteration= 30
 maxHeight= 400
 maxWidth= 400
 displayModel= no
 displayIteration= yes
+
+# ************ Robot parameters ***********************************************
+# robot= ID x_coord y_coord width height direction aiType knowledgeBaseFilename
+# aiType: sometimesRandom    N/A
+#         es                 knowledgeBaseFilename
+# *****************************************************************************
+
+# robot= atreception 50 90 10 10 north prometheus N/A
+# robot= inhallway 70 50 10 10 west prometheus N/A
+# robot= inroom1 57 183 10 10 west prometheus N/A
+robot= inroom2 100 327 10 10 south prometheus N/A
+# robot= facingobstacle 190 220 10 10 east prometheus N/A
+# robot= name2 90 90 10 10 east sometimesRandom N/A
+# robot= name1 200 70 10 10 north es src/ExpertSystem/ruleBase2.txt
+# robot= name2 200 70 10 10 east prometheus src/KnowledgeNetworks/file.txt src/NeuralNetworks/file2.txt
+# robot= name x_start y_start x_length y_length direction AI_type rulebase_path
 
 # ********************* Objects *****************************************
 # object= chargeStation 90 40 10 5  <--- not this way.
