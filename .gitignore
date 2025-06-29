@@ -27,3 +27,26 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+# Compiled class files
+*.class
+
+# Build output directory
+target/
+
+# Log files and test results
+*.log
+test_results/
+test_results_lidar/
+test_results_camera/
+
+# Serialized models
+*.ser
+
+# IDE-specific files
+.vscode/
+.idea/
+*.iml
+
+# OS-specific files
+.DS_Store
