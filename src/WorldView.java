@@ -70,7 +70,7 @@ public class WorldView {
     //
     // Physics is handled in the model.
     //
-    public void update(int index, boolean interactive) throws Exception {
+    public void update(int index, boolean interactive, boolean think2) throws Exception {
         ArrayList<AITuple> tuples = new ArrayList<AITuple>();
         ArrayList<AITuple> inputFacts = new ArrayList<AITuple>();
         String token, argument;
@@ -117,11 +117,18 @@ public class WorldView {
                     //System.out.println(tuples);
                 }
                 //THIS IS THE ONE BEING TESTED ON . ONLY USE THIS ONE.
-                if (o.robot.aiType.equals("prometheus") && !interactive) {
+                if (o.robot.aiType.equals("prometheus") && !interactive && !think2) {
                     // System.out.println("in World view: prometheus case");
                     recommendation = o.robot.prometheus.think(0, wm, o);
                     // recommendation = o.robot.prometheus.think2(0, wm, o);
                 }
+                
+                else if (o.robot.aiType.equals("prometheus") && !interactive && think2) {
+                    // System.out.println("in World view: prometheus case with think2");
+                    recommendation = o.robot.prometheus.think2(0, wm, o);
+                }
+
+
                 else {
                     //Interactive Mode!!!
                     if (index == 0){

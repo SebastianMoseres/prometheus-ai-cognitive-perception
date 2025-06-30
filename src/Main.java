@@ -36,6 +36,7 @@ public class Main {
             System.out.println("Current Working Directory:" + System.getProperty("user.dir"));
             WorldView wv = new WorldView(config);
             boolean interactive = false;
+            boolean think2 = false;
 
             System.out.println("Do you want to run the simulation in interactive mode? (yes/no): ");
             String response = userInput.nextLine().trim().toLowerCase();
@@ -47,6 +48,18 @@ public class Main {
             } else {
                 System.out.println("Invalid input. Defaulting to non-interactive mode.");
                 interactive = false;
+            }
+
+            System.out.println("Do you want to run the simulation with think2 enabled? (yes/no): ");
+            response = userInput.nextLine().trim().toLowerCase();
+            if (response.equals("yes")) {
+                think2 = true;
+                System.out.println("Think2 mode enabled.");
+            } else if (response.equals("no")) {
+                think2 = false;
+            } else {
+                System.out.println("Invalid input. Defaulting to think2 disabled.");
+                think2 = false;
             }
 
             Thread.sleep(7000);
@@ -63,7 +76,7 @@ public class Main {
                 //Perform simulation step
                 if (config.delay > 0) Thread.sleep(config.delay);
                 System.out.println("Got before update");
-                wv.update(i,interactive);
+                wv.update(i,interactive, think2);
                 System.out.println("Got after update");
                 i++;
                 if (config.maxIterations != 0) {
