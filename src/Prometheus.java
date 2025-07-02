@@ -47,12 +47,18 @@ public class Prometheus {
     static private PrintWriter cameraDataLogger;
     static private boolean loggersInitialized = false; // Flag to ensure one-time setup
 
-    public Prometheus() throws Exception {
+    public Prometheus(boolean think2) throws Exception {
         this.wm = null;
         this.o = null;
 
-        this.knn = new KNN("KnowledgeNetworks/knn.txt"); // This is like a starting point for the memory - what it has
+        if (!think2){
+            this.knn = new KNN("KnowledgeNetworks/knn.txt"); // This is like a starting point for the memory - what it has
                                                          // remembered?
+        }
+        else {      // This is for Think2
+
+            this.knn = new KNN("KnowledgeNetworks/knn_seb.txt"); // This is like a starting point for the memory - what it has
+        }                                     
         this.es = new ES(new ArrayList<>());
 
         this.starting = 0;

@@ -24,7 +24,7 @@ public class ConfigFileReader {
     ArrayList<WorldObject> objects;
 
     // Constructor does all the work **********************************************
-    public ConfigFileReader(String filename) throws Exception {
+    public ConfigFileReader(String filename, boolean think2) throws Exception {
         String token, data1, data2, data3, data4, data5, data6, data7, data8;
         File ptr = new File(filename);
         objects = new ArrayList<>();
@@ -74,7 +74,7 @@ public class ConfigFileReader {
                 data3 = fileReader.next();
                 data4 = fileReader.next();
                 data5 = fileReader.next();
-                objects.add(new WorldObject(data1, "n/a", Integer.parseInt(data2), Integer.parseInt(data3), Integer.parseInt(data4), Integer.parseInt(data5),"n/a","n/a","n/a"));
+                objects.add(new WorldObject(data1, "n/a", Integer.parseInt(data2), Integer.parseInt(data3), Integer.parseInt(data4), Integer.parseInt(data5),"n/a","n/a","n/a", think2));
 
             } else if (token.equals("room=")){
                 data1 = fileReader.next();
@@ -86,7 +86,7 @@ public class ConfigFileReader {
                 data1 = fileReader.next();
                 data2 = fileReader.next();
                 data3 = fileReader.next(); //color of the charging station, put in ID
-                objects.add(new WorldObject(token, data3, Integer.parseInt(data1), Integer.parseInt(data2) ));
+                objects.add(new WorldObject(token, data3, Integer.parseInt(data1), Integer.parseInt(data2)));
             } else if (token.equals("nurseStation=")) {
                 data1 = fileReader.next();
                 data2 = fileReader.next();
@@ -167,7 +167,7 @@ public class ConfigFileReader {
         }
         reader.close();
 
-        WorldObject robotObj = new WorldObject("robot=", id, x, y, width, height, direction, aiType, knowledgeBase);
+        WorldObject robotObj = new WorldObject("robot=", id, x, y, width, height, direction, aiType, knowledgeBase, false);
         robotObj.robot.setbatteryLevel(battery);
         robotObj.robot.setpluggledState(plugged);
         robotObj.robot.setRoomToDeliver(roomToDeliver);

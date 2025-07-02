@@ -32,9 +32,6 @@ public class Main {
 
         try {
             // Extract configuration file and build the world object
-            ConfigFileReader config = new ConfigFileReader(simConfigFilename);
-            System.out.println("Current Working Directory:" + System.getProperty("user.dir"));
-            WorldView wv = new WorldView(config);
             boolean interactive = false;
             boolean think2 = false;
 
@@ -62,6 +59,15 @@ public class Main {
                 think2 = false;
             }
 
+            ConfigFileReader config = new ConfigFileReader(simConfigFilename, think2);
+            
+            System.out.println("Current Working Directory:" + System.getProperty("user.dir"));
+
+            WorldView wv = new WorldView(config);
+            
+
+            
+
             Thread.sleep(7000);
 
 
@@ -88,7 +94,8 @@ public class Main {
 
             if (config.displayIteration) System.out.println("...Done.");
 
-        } catch(Exception e) {
+        } 
+        catch(Exception e) {
             System.out.println("Exception in simulation loop.");
             System.out.println(e.getMessage());
             e.printStackTrace();

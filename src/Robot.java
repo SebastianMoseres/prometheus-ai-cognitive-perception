@@ -41,7 +41,7 @@ public class Robot {
 
     // Methods
 
-    Robot(String aiType, String knowledgeBaseFilename, String ID) throws Exception {
+    Robot(String aiType, String knowledgeBaseFilename, String ID, boolean think2) throws Exception {
         this.displayType = "n/a";
         this.startX = 0;
         this.startY = 0;
@@ -64,7 +64,7 @@ public class Robot {
             this.ai = new ES(this.knowledgeBaseFilename);
         } else if (aiType.equals("prometheus")) {
             // System.out.println("in Robot constructor:prometheus");
-            this.prometheus = new Prometheus();
+            this.prometheus = new Prometheus(think2);
         } else
             throw new Exception("Robot BasicAI.AI not defined, says: " + aiType);
     }
@@ -690,7 +690,7 @@ private WorldObject castRayToObject(WorldModel wm, WorldObject self, double angl
                 try {
                     // System.out.println("DEBUG castRayToObject: Hit implicit GRID WALL (black color)");
                     // The xEnd/yEnd for these grid_walls are just 1x1 for simplicity
-                    return new WorldObject("rect", "GRID_WALL", gridX, gridY, 1, 1, "", null, null);
+                    return new WorldObject("rect", "GRID_WALL", gridX, gridY, 1, 1, "", null, null, false);
                 } catch (Exception ex) {
                 }
             }
