@@ -27,17 +27,23 @@ public class META {
     int robot_height;
     int robot_width;
     String direction;
+    String ID;
 
-    public META(ArrayList<Goal> goals) throws Exception {
+    public META(ArrayList<Goal> goals, String ID) throws Exception {
         //Initial bootup. Loads goals
         this.all_goals=goals;
-        //Loading AImemory from file
-        loadRobotFromFile("ObjectsAI/AImemory.txt");
+        this.ID = ID;
+        //Loading AImemory from file corresponding to the robot's ID
+        String memory_filename = getfilename("memory");
+        loadRobotFromFile(memory_filename);
         //Map method loads map from file AImap
-        this.map = new Map(this.robot_height,this.robot_width);
+        String map_filename = getfilename("map");
+        this.map = new Map(this.robot_height,this.robot_width, map_filename);
         this.current_closest_obstacle = 999; //will be set to a value if obstacle visible
         //initalizing with a goal
         this.active_goal = initial_goal();
+
+
     }
 
   public Goal initial_goal() {
@@ -396,9 +402,11 @@ public class META {
         for (String cmd: commands) {
             if (cmd.startsWith("#SAVE_STATE")){
                 //saving AI info into AImemory file
-                saveRobotToFile();
+                String filename_of_memory = getfilename("memory");
+                saveRobotToFile(filename_of_memory);
                 //saving map into AImap file
-                this.map.savemap();
+                String filename_of_map = getfilename("map");
+                this.map.savemap(filename_of_map);
                 return string_to_tuple("#SAVE_STATE");
             }
         }
@@ -473,8 +481,12 @@ public class META {
         return false;
     }
 
-    public void saveRobotToFile() {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter("ObjectsAI/AImemory.txt"))) {
+    //MODIFIED
+    public void saveRobotToFile(String filename_of_memory) {
+        File file = new File("ObjectsAI/" + filename_of_memory);
+        System.out.println("Saving robot state to: " + file.getAbsolutePath());
+
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
             writer.write("Robot State:");
             writer.newLine();
             writer.write("Plugged: " + this.plugged);
@@ -497,38 +509,77 @@ public class META {
             writer.newLine();
             writer.write("Deliver next: " + this.deliver_next);
 
+            System.out.println("Successfully saved state: battery=" + battery + ", plugged=" + plugged +
+                    ", room=" + room + ", direction=" + direction + ", delivery=" + holding_delivery +
+                    ", deliverNext=" + deliver_next);
+
         } catch (IOException e) {
-            System.err.println("Error saving robot state to file: " + e.getMessage());
+            System.err.println("Error saving robot state to file '" + filename_of_memory + "': " + e.getMessage());
         }
     }
 
+
+
+    //MODIFIED
     public void loadRobotFromFile(String filename) {
-        try (BufferedReader reader = new BufferedReader(new FileReader("ObjectsAI/AImemory.txt"))) {
-            reader.readLine();
-            boolean plugged = Boolean.parseBoolean(reader.readLine().split(": ")[1]);
-            boolean holding_delivery = Boolean.parseBoolean(reader.readLine().split(": ")[1]);
-            int battery = Integer.parseInt(reader.readLine().split(": ")[1]);
-            int x_coord = Integer.parseInt(reader.readLine().split(": ")[1]);
-            int y_coord = Integer.parseInt(reader.readLine().split(": ")[1]);
-            int height = Integer.parseInt(reader.readLine().split(": ")[1]);
-            int width = Integer.parseInt(reader.readLine().split(": ")[1]);
-            int room_to_deliver = Integer.parseInt(reader.readLine().split(": ")[1]);
-            String dir = reader.readLine().split(": ")[1];
-            boolean deliver_next_cmd = Boolean.parseBoolean(reader.readLine().split(": ")[1]);
+        File file = new File("ObjectsAI/" + filename);
+        System.out.println("Attempting to load from: " + file.getAbsolutePath());
 
-            this.plugged = plugged;
-            this.holding_delivery = holding_delivery;
-            this.battery = battery;
-            this.robot_x = x_coord;
-            this.robot_y = y_coord;
-            this.robot_height= height;
-            this.robot_width = width;
-            this.room= room_to_deliver;
-            this.direction =dir;
-            this.deliver_next=deliver_next_cmd;
+        // If file doesn't exist or is empty, initialize default state
+        if (!file.exists() || file.length() == 0) {
+            try {
+                if (!file.exists() && file.createNewFile()) {
+                    System.out.println("File not found. Created new empty file: " + file.getName());
+                } else if (file.exists() && file.length() == 0) {
+                    System.out.println("File exists but is empty. Using default robot state.");
+                }
+            } catch (IOException createEx) {
+                System.err.println("Could not create file: " + createEx.getMessage());
+            }
 
-        } catch (IOException e) {
-            System.err.println("Error loading robot state from file: " + e.getMessage());
+            // Default initialization
+            this.battery = 80;
+            this.room = -1;
+            this.plugged = false;
+            this.holding_delivery = false;
+            return;
+        }
+
+        // File exists and is non-empty: proceed with loading
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+            reader.readLine(); // skip "Robot State:"
+            this.plugged = Boolean.parseBoolean(reader.readLine().split(": ")[1]);
+            this.holding_delivery = Boolean.parseBoolean(reader.readLine().split(": ")[1]);
+            this.battery = Integer.parseInt(reader.readLine().split(": ")[1]);
+            this.robot_x = Integer.parseInt(reader.readLine().split(": ")[1]);
+            this.robot_y = Integer.parseInt(reader.readLine().split(": ")[1]);
+            this.robot_height = Integer.parseInt(reader.readLine().split(": ")[1]);
+            this.robot_width = Integer.parseInt(reader.readLine().split(": ")[1]);
+            this.room = Integer.parseInt(reader.readLine().split(": ")[1]);
+            this.direction = reader.readLine().split(": ")[1];
+            this.deliver_next = Boolean.parseBoolean(reader.readLine().split(": ")[1]);
+
+            System.out.println("Robot state successfully loaded.");
+        } catch (IOException | NullPointerException | ArrayIndexOutOfBoundsException e) {
+            System.err.println("Error reading robot state. Falling back to default values. Reason: " + e.getMessage());
+            this.battery = 80;
+            this.room = -1;
+            this.plugged = false;
+            this.holding_delivery = false;
+        }
+    }
+    public String getfilename(String map_or_memory) {
+        if (map_or_memory == null || this.ID == null) {
+            throw new IllegalArgumentException("Input or ID cannot be null.");
+        }
+
+        switch (map_or_memory.toLowerCase()) {
+            case "map":
+                return "AImap_" + this.ID + ".txt";
+            case "memory":
+                return "AImemory_" + this.ID + ".txt";
+            default:
+                throw new IllegalArgumentException("Argument must be 'map' or 'memory'.");
         }
     }
 
@@ -545,6 +596,9 @@ public class META {
     public Map getMap() { // Allows Prometheus to call methods on the Map object
         return map;
     }
+
+
+
 
 
 }

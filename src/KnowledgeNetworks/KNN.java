@@ -50,7 +50,7 @@ public class KNN {
         String score_tag;
         try {
             //parsing all the nodes and adding them to the network
-            KNParser2 kp = new KNParser2(this.knn_Filename);
+            KNParser kp = new KNParser(this.knn_Filename);
             node = kp.getNode();
             //special case of nodes that are goals and scores, recognizing them as such
             while (node != null) {

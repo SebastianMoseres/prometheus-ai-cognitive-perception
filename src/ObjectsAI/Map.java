@@ -1,10 +1,6 @@
 package ObjectsAI;
 
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
+import java.io.*;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.Queue;
@@ -24,11 +20,11 @@ public class Map {
 
 
     //map loaded from a file
-    public Map(int height, int width) throws Exception {
+    public Map(int height, int width, String map_filename) throws Exception {
         try {
             this.robot_height=height;
             this.robot_width=width;
-            loadmap();
+            loadmap(map_filename); //MODIFIED:
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -599,9 +595,10 @@ public class Map {
 
     }
 
-    //save map into a file
-    public void savemap() {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter("ObjectsAI/AImap.txt"))) {
+    public void savemap(String map_filename) {
+        File file = new File("ObjectsAI/" + map_filename);
+
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
             writer.write("World Dimensions: " + worldWidth + "x" + worldHeight);
             writer.newLine();
             for (char[] row : staticmap) {
@@ -609,13 +606,43 @@ public class Map {
                 writer.newLine();
             }
         } catch (IOException e) {
-            System.err.println("Error saving world to file: " + e.getMessage());
+            System.err.println("Error saving world to file '" + map_filename + "': " + e.getMessage());
         }
     }
 
-    public void loadmap() {
-        try (BufferedReader reader = new BufferedReader(new FileReader("ObjectsAI/AImap.txt"))) {
+
+
+    //MODIFIED:
+    public void loadmap(String map_filename) {
+        File mapFile = new File("ObjectsAI/" + map_filename);
+        boolean useFallback = false;
+
+        // Check if file is missing or empty
+        if (!mapFile.exists() || mapFile.length() == 0) {
+            if (!mapFile.exists()) {
+                try {
+                    if (mapFile.createNewFile()) {
+                        System.out.println("File '" + mapFile.getPath() + "' not found. Created a new empty file.");
+                    }
+                } catch (IOException e) {
+                    System.err.println("Could not create map file: " + e.getMessage());
+                }
+            } else {
+                System.out.println("Map file '" + mapFile.getName() + "' exists but is empty.");
+            }
+
+            System.out.println("Loading fallback map from static_map.txt...");
+            mapFile = new File("ObjectsAI/static_map.txt");
+            useFallback = true;
+        }
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(mapFile))) {
             String dimensionsLine = reader.readLine();
+
+            if (dimensionsLine == null || !dimensionsLine.contains(":")) {
+                throw new IOException("Invalid or missing dimensions line.");
+            }
+
             String[] dimensions = dimensionsLine.split(":")[1].trim().split("x");
             int width = Integer.parseInt(dimensions[0]);
             int height = Integer.parseInt(dimensions[1]);
@@ -623,18 +650,20 @@ public class Map {
             char[][] loadedWorldArray = new char[height][width];
             for (int i = 0; i < height; i++) {
                 String line = reader.readLine();
+                if (line == null) throw new IOException("Map file is missing row " + i);
                 loadedWorldArray[i] = line.toCharArray();
             }
+
             this.worldWidth = width;
             this.worldHeight = height;
             this.staticmap = loadedWorldArray;
 
+            System.out.println("Loaded map from: " + (useFallback ? "static_map.txt" : map_filename));
+
         } catch (IOException e) {
-            System.err.println("Error loading world from file: " + e.getMessage());
+            System.err.println("Error loading map from file '" + mapFile.getName() + "': " + e.getMessage());
         }
     }
-
-
 
 
 

@@ -121,7 +121,7 @@ public class ES implements AIProcedure {
             Clause sensed = new Clause(fact);
             facts.add(sensed);
         }
-        System.out.println("DEBUG ES: Current facts for matching: " + this.facts); // Print all facts ES is working with
+        //System.out.println("DEBUG ES: Current facts for matching: " + this.facts); // Print all facts ES is working with
 
         // Debugging purposes
         //System.out.println("FACTS:\n"+facts.toString());
@@ -131,7 +131,7 @@ public class ES implements AIProcedure {
             for (Rule rule : productions) {
                 this.ruleBase.add(rule);
             }
-            System.out.println("DEBUG ES: Loaded " + this.ruleBase.size() + " rules from KNN.");
+           // System.out.println("DEBUG ES: Loaded " + this.ruleBase.size() + " rules from KNN.");
 
         } else {
             for (Rule rule : this.ruleBase) {
@@ -152,7 +152,7 @@ public class ES implements AIProcedure {
         while (!quiescence) {
             fired = false;
             // Iterate through all the rules to see if they can be fired
-            System.out.println("DEBUG ES: --- Start of ES Reasoning Cycle ---");
+           // System.out.println("DEBUG ES: --- Start of ES Reasoning Cycle ---");
 
             for(Rule R: this.ruleBase) {
 
@@ -216,7 +216,7 @@ public class ES implements AIProcedure {
         for (Rule r: this.ruleBase) {
             r.fired = false;
         }
-        System.out.println("DEBUG ES: Final markedFacts (recommendations): " + this.markedFacts);
+        // System.out.println("DEBUG ES: Final markedFacts (recommendations): " + this.markedFacts);
         return commands;
     }
 

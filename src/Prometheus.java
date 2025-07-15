@@ -30,6 +30,7 @@ public class Prometheus {
     META meta;
     Classification classification;
     private int starting;
+    String ID;
 
     private LidarFreeSpacePredictor loadedLidarNN;
     private CameraObjectIdentifier loadedCameraNN;
@@ -382,6 +383,7 @@ public class Prometheus {
 
         this.wm = worldModel;
         this.o = worldObject;
+        this.ID = this.o.robot.ID;
 
         //TempDebug
         System.out.println("This is the robot's name"+this.o.robot.ID);
@@ -499,7 +501,7 @@ public class Prometheus {
         if (this.starting == 0) {
             this.classification = new Classification(tuples, true);
             ArrayList<Goal> goals = this.knn.think("$NIL");
-            this.meta = new META(goals);
+            this.meta = new META(goals, this.ID);
             this.starting = 1;
         }
 
@@ -713,7 +715,7 @@ public class Prometheus {
                 ArrayList<Goal> goals = this.knn.think("$NIL");
                 if (goals != null && !goals.isEmpty()) {
                     try {
-                        this.meta = new META(goals);
+                        this.meta = new META(goals,this.ID); //MEL ADDED THE ID FIELD HERE
                         // System.out.println("Prometheus think: META controller initialized successfully.");
                     } catch (Exception e) {
                         System.err.println("Prometheus think: ERROR during META initialization: " + e.getMessage());

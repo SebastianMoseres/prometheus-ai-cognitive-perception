@@ -50,11 +50,12 @@ object= circle 200 220 10 10
 chargeStation= 50 50 yellow
 nurseStation= 120 50 green
 
-#robotfile= src/robots/facingobstacle.txt
-robotfile= src/robots/atreception.txt
-#robotfile= src/robots/inhallway.txt
-robotfile= src/robots/inroom1.txt
-robotfile= src/robots/inroom2.txt
+# robotfile= robots/facingobstacle.txt
+robotfile= robots/atreception.txt
+# robotfile= robots/faceoffatreception.txt
+# robotfile= robots/inhallway.txt
+# robotfile= robots/inroom1.txt
+# robotfile= robots/inroom2.txt
 
 
 
