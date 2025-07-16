@@ -69,6 +69,13 @@ public class Robot {
             throw new Exception("Robot BasicAI.AI not defined, says: " + aiType);
     }
 
+    public void tasks_accomplished() {
+        this.done=true;
+        //if the robot is done, we make sure to save its state
+        //since it will shut down to not waste battery
+        this.prometheus.meta.state_saver();
+    }
+
     private void setSensorDisplay(String type, int x1, int y1, int x2, int y2) {
         this.displayType = type;
         this.startX = x1;

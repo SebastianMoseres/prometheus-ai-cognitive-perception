@@ -202,7 +202,7 @@ public class WorldView {
                             lidarDataLogger.println("Input: " + formatDoubleArray(lidarDistances) +
                                                     " Output: " + formatDoubleArray(lidarGroundTruth));
                             lidarDataLogger.flush(); // <<< ADDed THIS LINE
-                            System.out.println("DEBUG: Flushed lidarDataLogger after println."); // Confirm flush
+                           // System.out.println("DEBUG: Flushed lidarDataLogger after println."); // Confirm flush
                         }
 
                         // 2. Camera Data
@@ -222,7 +222,7 @@ public class WorldView {
                         cameraDataLogger.println("Input: " + formatDoubleArray(cameraNNInputFeatures) +
                                                 " Output: " + formatDoubleArray(cameraGroundTruth));
                         cameraDataLogger.flush(); // <<< ADDed THIS LINE
-                        System.out.println("DEBUG: Flushed cameraDataLogger after println."); // Confirm flush
+                        // System.out.println("DEBUG: Flushed cameraDataLogger after println."); // Confirm flush
                     }
                     // --- END NEW DATA GENERATION & LOGGING ---
 
@@ -302,7 +302,10 @@ public class WorldView {
                     } else if (recommendation.tag.startsWith("#DELIVER")) {
                         wm.setroomtodeliver(o,-1);
                         wm.setdelivery(o, false);
-                        o.robot.done=true;
+
+                        //if the robot is done, we make sure to save its state
+                        o.robot.tasks_accomplished();
+
                     } else if (recommendation.tag.startsWith("#PICK_DELIVERY")) {
                         wm.setdelivery(o,true);
                     } else if (recommendation.tag.startsWith("$WAIT")) {continue;

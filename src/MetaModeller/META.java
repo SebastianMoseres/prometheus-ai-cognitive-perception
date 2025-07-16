@@ -29,19 +29,23 @@ public class META {
     String direction;
     String ID;
 
-    public META(ArrayList<Goal> goals, String ID) throws Exception {
+    public META(ArrayList<Goal> goals, String ID, int robot_height, int robot_width, int model_height, int model_width) throws Exception {
         //Initial bootup. Loads goals
         this.all_goals=goals;
         this.ID = ID;
+        this.robot_height=robot_height;
+        this.robot_width = robot_width;
         //Loading AImemory from file corresponding to the robot's ID
         String memory_filename = getfilename("memory");
         loadRobotFromFile(memory_filename);
         //Map method loads map from file AImap
         String map_filename = getfilename("map");
-        this.map = new Map(this.robot_height,this.robot_width, map_filename);
+        this.map = new Map(this.robot_height,this.robot_width, model_height, model_width, map_filename);
         this.current_closest_obstacle = 999; //will be set to a value if obstacle visible
         //initalizing with a goal
         this.active_goal = initial_goal();
+        System.out.println("the current goal is");
+        System.out.println(this.active_goal);
 
 
     }
@@ -75,10 +79,6 @@ public class META {
         int nurse_y=-1;
         ArrayList<int[]> all_obstacles = new ArrayList<>();
 
-        System.out.println("Starting modeler...");
-        System.out.println("Initial battery: " + this.battery);
-        System.out.println("Initial plugged status: " + this.plugged);
-        System.out.println("Initial active goal: " + this.active_goal.getname());
 
         //iterate over the classifications and using them to update state info and maps
         for (AITuple cur_tuple : classifications) {
@@ -104,7 +104,6 @@ public class META {
                     break;
             }
 
-            System.out.println("Processing fact string in META: " + fact + " (from AITuple: " + cur_tuple.toString() + ")");
             if (fact.startsWith("DIR(") && fact.endsWith(")")) {
                 direction = fact.substring(4, fact.length() - 1).toLowerCase();
                 System.out.println("Robot direction updated to: " + direction);}
@@ -401,18 +400,23 @@ public class META {
         //if there is a save state command, it takes priority, immediately turn off
         for (String cmd: commands) {
             if (cmd.startsWith("#SAVE_STATE")){
-                //saving AI info into AImemory file
-                String filename_of_memory = getfilename("memory");
-                saveRobotToFile(filename_of_memory);
-                //saving map into AImap file
-                String filename_of_map = getfilename("map");
-                this.map.savemap(filename_of_map);
+                //saving state map info
+                state_saver();
                 return string_to_tuple("#SAVE_STATE");
             }
         }
         ArrayList<String[]> evaluated_commands = evaluator(commands);
         AITuple final_cmd = planner(commands,evaluated_commands);
         return final_cmd;
+    }
+
+    public void state_saver() {
+        //saving AI info into AImemory file
+        String filename_of_memory = getfilename("memory");
+        saveRobotToFile(filename_of_memory);
+        //saving map into AImap file
+        String filename_of_map = getfilename("map");
+        this.map.savemap(filename_of_map);
     }
 
 // ----------------------------these are helpers ----------------------------------------------
@@ -499,10 +503,6 @@ public class META {
             writer.newLine();
             writer.write("Y Coord: " + this.robot_y);
             writer.newLine();
-            writer.write("Height: " + this.robot_height);
-            writer.newLine();
-            writer.write("Width: " + this.robot_width);
-            writer.newLine();
             writer.write("Room to Deliver: " + this.room);
             writer.newLine();
             writer.write("Direction: " + this.direction);
@@ -553,8 +553,6 @@ public class META {
             this.battery = Integer.parseInt(reader.readLine().split(": ")[1]);
             this.robot_x = Integer.parseInt(reader.readLine().split(": ")[1]);
             this.robot_y = Integer.parseInt(reader.readLine().split(": ")[1]);
-            this.robot_height = Integer.parseInt(reader.readLine().split(": ")[1]);
-            this.robot_width = Integer.parseInt(reader.readLine().split(": ")[1]);
             this.room = Integer.parseInt(reader.readLine().split(": ")[1]);
             this.direction = reader.readLine().split(": ")[1];
             this.deliver_next = Boolean.parseBoolean(reader.readLine().split(": ")[1]);

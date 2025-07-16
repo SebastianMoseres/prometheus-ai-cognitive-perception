@@ -20,10 +20,12 @@ public class Map {
 
 
     //map loaded from a file
-    public Map(int height, int width, String map_filename) throws Exception {
+    public Map(int height, int width, int model_height, int model_width, String map_filename) throws Exception {
         try {
             this.robot_height=height;
             this.robot_width=width;
+            this.worldHeight = model_height;
+            this.worldWidth = model_width;
             loadmap(map_filename); //MODIFIED:
         } catch (Exception e) {
             throw new RuntimeException(e);
@@ -77,9 +79,9 @@ public class Map {
                 this.worldArray[i][j] = staticmap[i][j];
             }
         }
-
         //adding the robot position
         setRobot(robot_x, robot_y, direction);
+
         if (obstacles_coords != null && !obstacles_coords.isEmpty()) {
             //Adding the obstacles that were detected
             for (int[] obstacle : obstacles_coords) {
@@ -99,6 +101,7 @@ public class Map {
             fillRoom(1, 'H');
             fillRoom(2, 'H');
         }
+        printmap(this.worldArray);
 
     }
 
@@ -231,6 +234,7 @@ public class Map {
         //Given a list of Rs, for each does BFS to get to a character and returns the minimal distance
         for (int[] perpendicularR : perpendicularRs) {
             int distance = bfsDistance(perpendicularR, targetChar);
+            System.out.println("This is the targetChar"+targetChar);
             if (distance != -1 && distance < minDistance) {
                 minDistance = distance;
             }
@@ -599,8 +603,6 @@ public class Map {
         File file = new File("ObjectsAI/" + map_filename);
 
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
-            writer.write("World Dimensions: " + worldWidth + "x" + worldHeight);
-            writer.newLine();
             for (char[] row : staticmap) {
                 writer.write(new String(row));
                 writer.newLine();
@@ -609,6 +611,7 @@ public class Map {
             System.err.println("Error saving world to file '" + map_filename + "': " + e.getMessage());
         }
     }
+
 
 
 
@@ -637,25 +640,19 @@ public class Map {
         }
 
         try (BufferedReader reader = new BufferedReader(new FileReader(mapFile))) {
-            String dimensionsLine = reader.readLine();
+            char[][] loadedWorldArray = new char[worldHeight][worldWidth];
 
-            if (dimensionsLine == null || !dimensionsLine.contains(":")) {
-                throw new IOException("Invalid or missing dimensions line.");
-            }
-
-            String[] dimensions = dimensionsLine.split(":")[1].trim().split("x");
-            int width = Integer.parseInt(dimensions[0]);
-            int height = Integer.parseInt(dimensions[1]);
-
-            char[][] loadedWorldArray = new char[height][width];
-            for (int i = 0; i < height; i++) {
+            for (int i = 0; i < worldHeight; i++) {
                 String line = reader.readLine();
-                if (line == null) throw new IOException("Map file is missing row " + i);
+                if (line == null) {
+                    throw new IOException("Map file is missing row " + i);
+                }
+                if (line.length() != worldWidth) {
+                    throw new IOException("Row " + i + " length mismatch. Expected: " + worldWidth + ", Found: " + line.length());
+                }
                 loadedWorldArray[i] = line.toCharArray();
             }
 
-            this.worldWidth = width;
-            this.worldHeight = height;
             this.staticmap = loadedWorldArray;
 
             System.out.println("Loaded map from: " + (useFallback ? "static_map.txt" : map_filename));
@@ -664,7 +661,6 @@ public class Map {
             System.err.println("Error loading map from file '" + mapFile.getName() + "': " + e.getMessage());
         }
     }
-
 
 
 }
