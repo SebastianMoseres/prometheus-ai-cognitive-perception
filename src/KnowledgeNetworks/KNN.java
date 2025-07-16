@@ -107,10 +107,10 @@ public class KNN {
 
         //Step 2: Forward Spread of Activation
         this.fired = forwardActivation(this.facts);
-        System.out.println("DEBUG KNN: Fired Knowledge Nodes: " + this.fired.stream().map(kn -> kn.tag).collect(Collectors.toList())); // See which KNs fired
+        //System.out.println("DEBUG KNN: Fired Knowledge Nodes: " + this.fired.stream().map(kn -> kn.tag).collect(Collectors.toList())); // See which KNs fired
         //Step 3: Extract and return rules
         for(KnowledgeNode node:this.fired) {
-            System.out.println("DEBUG KNN: Node " + node.tag + " contributed rules: " + node.rules); // See which rules are loaded
+            //System.out.println("DEBUG KNN: Node " + node.tag + " contributed rules: " + node.rules); // See which rules are loaded
             for (Rule r: node.rules) {
                 if (r != null) result.add(r);
             }

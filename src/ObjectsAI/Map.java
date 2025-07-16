@@ -101,7 +101,6 @@ public class Map {
             fillRoom(1, 'H');
             fillRoom(2, 'H');
         }
-        printmap(this.worldArray);
 
     }
 
@@ -234,7 +233,6 @@ public class Map {
         //Given a list of Rs, for each does BFS to get to a character and returns the minimal distance
         for (int[] perpendicularR : perpendicularRs) {
             int distance = bfsDistance(perpendicularR, targetChar);
-            System.out.println("This is the targetChar"+targetChar);
             if (distance != -1 && distance < minDistance) {
                 minDistance = distance;
             }
