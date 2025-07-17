@@ -348,9 +348,9 @@ public class Map {
                 char target = this.evaluation_map[newX][newY];
 
 
-                if (this.explorationmap[newX][newY]=='.' && this.exploration_mode) {
+                if (this. exploration_mode && this.explorationmap[newX][newY]=='.' && this.exploration_mode) {
                     this.retracing_steps = true;
-                } else if (this.evaluation_map[newX][newY]=='R' && this.exploration_mode){
+                } else if (this. exploration_mode && this.evaluation_map[newX][newY]=='R' && this.exploration_mode){
                     this.retracing_steps = true;
                 }
 
