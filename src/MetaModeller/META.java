@@ -3,7 +3,7 @@ package MetaModeller;
 import BasicAI.AITuple;
 import ObjectsAI.Goal;
 import ObjectsAI.Map;
-
+import java.util.*;
 import java.io.*;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -201,6 +201,7 @@ public class META {
 
     //two types of commands to evaluate: state based and movmenet based
     public ArrayList<String[]> evaluator(ArrayList<String> commands) throws Exception {
+        //map.printmap(map.worldArray);
         //lists to store the results of the evaluation.
         ArrayList<String> state_based_commands = new ArrayList<>();  //state-based
         ArrayList<String[]> distance_based_tuples = new ArrayList<>();  //distance-based scores
@@ -283,15 +284,20 @@ public class META {
             ArrayList<Integer> distances = new ArrayList<>();
             //distance to 'X' and 'O' after the move
             int dist_to_x = this.map.distance_to_char_after_move(command, 'X');
+            if (map.retracing_steps==true && dist_to_x != -1) {dist_to_x = 0;}
             int dist_to_o = this.map.distance_to_char_after_move(command, 'O');
+            if (map.retracing_steps==true && dist_to_o != -1) {dist_to_o = 0;}
             int dist_to_h = this.map.distance_to_char_after_move(command, 'H');
+            if (map.retracing_steps==true && dist_to_h != -1) {dist_to_h = 0;}
             int dist_to_c = this.map.distance_to_char_after_move(command, 'C');
+            if (map.retracing_steps==true && dist_to_c != -1) {dist_to_c = 0;}
             int dist_to_n = this.map.distance_to_char_after_move(command, 'N');
+            if (map.retracing_steps==true && dist_to_n != -1) {dist_to_n = 0;}
             distances.add(dist_to_x);
             distances.add(dist_to_h);
             distances.add(dist_to_o);
 
-            if (dist_to_x == -1 || dist_to_o == -1 || dist_to_h == -1 ||dist_to_c==-1 || dist_to_n==-1) {
+            if (dist_to_x <= -1 || dist_to_o <= -1 || dist_to_h <= -1 ||dist_to_c<=-1 || dist_to_n<=-1) {
                 return -1;
             }
             //not the "#GOAL(CHARGE)" goal, check distance to 'C'
@@ -308,6 +314,8 @@ public class META {
 
         } else if (object_to_score.equals("C")) {
             int dist_to_c = this.map.distance_to_char_after_move(command, 'C');
+            if (dist_to_c <= -1) return -1;
+            if (map.retracing_steps==false && map.exploration_mode==true && dist_to_c != -1) {dist_to_c -= 20;}
             return dist_to_c;
 
         } else if (object_to_score.equals("ROOM")) {
@@ -318,6 +326,8 @@ public class META {
 
         } else if (object_to_score.equals("N")) {
             int dist_to_n = this.map.distance_to_char_after_move(command, 'N');
+            if (map.retracing_steps==false && map.exploration_mode==true && dist_to_n != -1) {dist_to_n -= 20; System.out.println("this is true");}
+            if (dist_to_n <= -1) return -1;
             return dist_to_n;
 
         }
@@ -461,20 +471,51 @@ public class META {
         return null;
     }
 
-
     public ArrayList<String[]> sortDistanceBasedTuples(ArrayList<String[]> distance_based_tuples) {
-        //sorting distance_based_tuples based on the score (second element of the tuple)
+        // Sort only by score (second element of the tuple)
         Collections.sort(distance_based_tuples, new Comparator<String[]>() {
             public int compare(String[] tuple1, String[] tuple2) {
-                //comapring by second elements
                 int score1 = Integer.parseInt(tuple1[1]);
                 int score2 = Integer.parseInt(tuple2[1]);
                 return Integer.compare(score1, score2);
             }
         });
 
-        return distance_based_tuples;  //sorted list
+        ArrayList<String[]> shuffled_order = shuffleTiedScores(distance_based_tuples);
+        return shuffled_order; // return sorted list
     }
+
+    public ArrayList<String[]> shuffleTiedScores(ArrayList<String[]> sortedTuples) {
+        ArrayList<String[]> result = new ArrayList<>();
+        List<String[]> currentGroup = new ArrayList<>();
+        String currentScore = null;
+
+        for (String[] tuple : sortedTuples) {
+            if (currentScore == null || tuple[1].equals(currentScore)) {
+                currentGroup.add(tuple);
+                currentScore = tuple[1];
+            } else {
+                // Shuffle the previous group with equal scores
+                Collections.shuffle(currentGroup);
+                result.addAll(currentGroup);
+
+                // Start new group
+                currentGroup = new ArrayList<>();
+                currentGroup.add(tuple);
+                currentScore = tuple[1];
+            }
+        }
+
+        // Add the final group
+        if (!currentGroup.isEmpty()) {
+            Collections.shuffle(currentGroup);
+            result.addAll(currentGroup);
+        }
+
+        return result;
+    }
+
+
 
     public boolean containsCommand(ArrayList<String[]> evaluated_commands, String command) {
         for (String[] tuple : evaluated_commands) {

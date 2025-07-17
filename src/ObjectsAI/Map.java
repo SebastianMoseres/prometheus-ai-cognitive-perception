@@ -13,6 +13,11 @@ public class Map {
     public char[][] worldArray;
     char[][] staticmap;
     char[][] evaluation_map;
+    public boolean exploration_mode;
+    private boolean N_found;
+    private boolean C_found;
+    public boolean retracing_steps;
+    char[][] explorationmap;
 
     private int xCoord;
     int yCoord;
@@ -27,6 +32,7 @@ public class Map {
             this.worldHeight = model_height;
             this.worldWidth = model_width;
             loadmap(map_filename); //MODIFIED:
+            updateExplorationStatus();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -35,6 +41,17 @@ public class Map {
 
     //placing the robot in the map
     public void setRobot(int x, int y, String dir) {
+
+        //if exploration mode, replacing old coordinates by . to indicate they were explored already
+        if (this.exploration_mode) {
+            int i, j;
+            for (j = this.yCoord; j < this.yCoord + this.robot_height; j++) {
+                for (i = this.xCoord; i < this.xCoord + this.robot_width; i++) {
+                        explorationmap[j][i] = '.';
+                }
+            }
+        }
+
         int i, j;
         for (j = y; j < y + this.robot_height; j++) {
             for (i = x; i < x + this.robot_width; i++) {
@@ -44,7 +61,7 @@ public class Map {
             this.xCoord = x;
             this.yCoord = y;
             this.direction = dir;
-        }
+    }
 
 
     //to print the 2D array for visualisation
@@ -68,17 +85,28 @@ public class Map {
     //updates robot positions, nurse and charging station positions
     public void updatemap(int robot_x, int robot_y, String direction, ArrayList<int[]> obstacles_coords, int room_num, int charge_x, int charge_y, int nurse_x, int nurse_y) {
        //adding new spotted nurse and charge stations coordinates
-        if (charge_x!=-1 && charge_y!=-1) this.staticmap[charge_x][charge_y] = 'C';
-        if (nurse_x!=-1 && nurse_y!=-1) this.staticmap[nurse_x][nurse_y] = 'N';
+        if (charge_x!=-1 && charge_y!=-1) {
+            this.staticmap[charge_x][charge_y] = 'C';
+            this.C_found = true;
+        }
+        if (nurse_x!=-1 && nurse_y!=-1) {
+            this.staticmap[nurse_x][nurse_y] = 'N';
+            this.N_found = true;
+        }
+
+        if (this.C_found && this.N_found) this.exploration_mode=false;
 
 
-        //emptying worldarray of non static stuff
+        // emptying worldArray of non-static stuff, but keeping explored cells ('.') in exploration mode
         this.worldArray = new char[worldHeight][worldWidth];
+
         for (int i = 0; i < worldHeight; i++) {
             for (int j = 0; j < worldWidth; j++) {
-                this.worldArray[i][j] = staticmap[i][j];
-            }
+                    this.worldArray[i][j] = staticmap[i][j];
+                }
         }
+
+
         //adding the robot position
         setRobot(robot_x, robot_y, direction);
 
@@ -277,6 +305,7 @@ public class Map {
                 if (newRow >= 0 && newRow < worldHeight && newCol >= 0 && newCol < worldWidth &&
                         !visited[newRow][newCol]) {
 
+                    //NOW LOOK AT THIS
                     if (evaluation_map[newRow][newCol] == ' ' || evaluation_map[newRow][newCol] == targetChar || evaluation_map[newRow][newCol] == 'D' ) {
                         //adding paths to the queue when they dont cross X since cant cross  a wall
                         visited[newRow][newCol] = true;
@@ -317,6 +346,13 @@ public class Map {
             if (newX >= 0 && newX < worldHeight && newY >= 0 && newY < worldWidth) {
                 //he target position in worldArray
                 char target = this.evaluation_map[newX][newY];
+
+
+                if (this.explorationmap[newX][newY]=='.' && this.exploration_mode) {
+                    this.retracing_steps = true;
+                } else if (this.evaluation_map[newX][newY]=='R' && this.exploration_mode){
+                    this.retracing_steps = true;
+                }
 
                 //the validation character is used for moves that are double validated
                 //further explained in anoother function, ignore for now
@@ -449,7 +485,12 @@ public class Map {
         this.evaluation_map = new char[worldHeight][worldWidth];
         for (int i = 0; i < worldHeight; i++) {
             for (int j = 0; j < worldWidth; j++) {
-                this.evaluation_map[i][j] = worldArray[i][j];}}
+                if (worldArray[i][j] == '.') {this.evaluation_map[i][j] = ' ';
+                } else {this.evaluation_map[i][j] = worldArray[i][j];}}
+            }
+
+
+
         if (command.startsWith("#TURN")) {
             int turn_index = parse_move(command);
             String current_direction = this.direction;
@@ -510,6 +551,7 @@ public class Map {
 
     //returns the distance to a certain character after a move, used for scoring
     public int distance_to_char_after_move(String command, char obj) throws Exception {
+        this.retracing_steps=false;
         int err_code = execute_move(command);
         String direction = this.direction;
         //this means the move is out of bounds or invalid
@@ -659,6 +701,38 @@ public class Map {
             System.err.println("Error loading map from file '" + mapFile.getName() + "': " + e.getMessage());
         }
     }
+
+    public void updateExplorationStatus() {
+        boolean foundN = false;
+        boolean foundC = false;
+
+        if (this.staticmap != null) {
+            for (int i = 0; i < staticmap.length; i++) {
+                for (int j = 0; j < staticmap[i].length; j++) {
+                    if (staticmap[i][j] == 'N') foundN = true;
+                    if (staticmap[i][j] == 'C') foundC = true;
+                    // Break early if both are found
+                    if (foundN && foundC) break;
+                }
+                if (foundN && foundC) break;
+            }
+        }
+
+        this.N_found = foundN;
+        this.C_found = foundC;
+        this.exploration_mode = !(foundN && foundC);
+
+        if (this.exploration_mode) {
+            this.explorationmap = new char[worldHeight][worldWidth];
+
+            for (int i = 0; i < worldHeight; i++) {
+                for (int j = 0; j < worldWidth; j++) {
+                    this.explorationmap[i][j] = staticmap[i][j];
+                }
+            }
+        }
+    }
+
 
 
 }

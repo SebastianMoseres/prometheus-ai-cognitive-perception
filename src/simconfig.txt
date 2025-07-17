@@ -3,7 +3,7 @@
 # ***********************************************************************
 
 delay= 1000
-maxIteration= 30
+maxIteration= 100
 maxHeight= 400
 maxWidth= 400
 displayModel= no

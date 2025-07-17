@@ -162,7 +162,7 @@ public class ES implements AIProcedure {
                 // Step 1: Test the rule's condition for a match
                 //System.out.println(facts);
                 if (R.match(facts)) {
-                    System.out.println("DEBUG ES: **** RULE FIRED: " + R + " ****");
+                    //System.out.println("DEBUG ES: **** RULE FIRED: " + R + " ****");
 
                     //System.out.println(R);
                     // Step 2: If there is a match then fire the actions

@@ -525,7 +525,6 @@ public class Prometheus {
         facts = this.es.parseAITuple(ai_tuples);
         recommendations = this.es.think(facts, rules);
         //TempDebug
-        Thread.sleep(5000);
         System.out.println("here are the recommendations:" + recommendations);
 
         // Step 5: Call the meta for the final move
