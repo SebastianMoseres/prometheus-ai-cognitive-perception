@@ -51,14 +51,14 @@ public class Prometheus {
         this.wm = null;
         this.o = null;
 
-        if (!think2){
-            this.knn = new KNN("KnowledgeNetworks/knn.txt"); // This is like a starting point for the memory - what it has
-                                                         // remembered?
+        if (!think2) {
+            this.knn = new KNN("KnowledgeNetworks/knn.txt"); // This is like a starting point for the memory - what it
+                                                             // has
+            // remembered?
+        } else { // This is for Think2
+            this.knn = new KNN("KnowledgeNetworks/knn_seb.txt"); // This is like a starting point for the memory - what
+                                                                 // it has
         }
-        else {      // This is for Think2
-
-            this.knn = new KNN("KnowledgeNetworks/knn_seb.txt"); // This is like a starting point for the memory - what it has
-        }                                     
         this.es = new ES(new ArrayList<>());
 
         this.starting = 0;
@@ -144,7 +144,8 @@ public class Prometheus {
                     cameraDataLogger.flush(); // Ensure header is written immediately
                 }
 
-                // System.out.println("INFO: Lidar and Camera NN training log files opened (appending).");
+                // System.out.println("INFO: Lidar and Camera NN training log files opened
+                // (appending).");
                 loggersInitialized = true;
             } catch (IOException e) {
                 System.err.println("ERROR: Could not initialize NN data loggers: " + e.getMessage());
@@ -179,7 +180,8 @@ public class Prometheus {
             this.loadedCameraNN = (CameraObjectIdentifier) NN_Scratch_Revamp_MultiLayer.load(cameraModelFile);
             // System.out.println("Camera NN model loaded successfully.");
 
-            // System.out.println("Loading Main State Classifier NN model from: " + mainNNModelFile);
+            // System.out.println("Loading Main State Classifier NN model from: " +
+            // mainNNModelFile);
             this.loadedMainNN = NN_Scratch_Revamp_MultiLayer.load(mainNNModelFile); // No cast needed if type is
                                                                                     // NN_Scratch_Revamp_MultiLayer
             // System.out.println("Main State Classifier NN model loaded successfully.");
@@ -332,31 +334,51 @@ public class Prometheus {
     }
 
     // --- Helper method to convert command string to AITuple ---
-    public AITuple stringToTuple(String commandString) {
-        if (commandString == null)
-            return new AITuple("Command", "#WAIT"); // Default if null
+    // Place this method in Prometheus.java
 
-        if (commandString.startsWith("#FORWARD[") || commandString.startsWith("#TURN[")
-                || commandString.startsWith("#REVERSE[")) {
+    /**
+     * Converts a command string (e.g., "#FORWARD [10]", "#PLUG") into a correctly
+     * formatted AITuple.
+     * Handles commands with and without integer values.
+     *
+     * @param commandString The recommendation string from the Expert System.
+     * @return An AITuple ready for the actuator logic.
+     */
+    public AITuple stringToTuple(String commandString) {
+        if (commandString == null || commandString.trim().isEmpty()) {
+            return new AITuple("Command", "#WAIT"); // Default if null or empty
+        }
+
+        String trimmedCommand = commandString.trim();
+
+        // Check for commands that contain a value in brackets, e.g., "#FORWARD [10]"
+        if (trimmedCommand.contains("[") && trimmedCommand.endsWith("]")) {
             try {
-                // Robustly extract command name and value
-                int openBracket = commandString.indexOf("[");
-                int closeBracket = commandString.indexOf("]");
-                if (openBracket != -1 && closeBracket != -1 && closeBracket > openBracket) {
-                    String commandName = commandString.substring(0, openBracket);
-                    String valueStr = commandString.substring(openBracket + 1, closeBracket);
+                int openBracket = trimmedCommand.indexOf("[");
+                int closeBracket = trimmedCommand.lastIndexOf("]"); // Use lastIndexOf for safety
+
+                if (openBracket != -1 && closeBracket > openBracket) {
+                    // The command name is everything before the open bracket, trimmed of whitespace
+                    String commandName = trimmedCommand.substring(0, openBracket).trim(); // e.g., "#FORWARD"
+
+                    // The value is the part inside the brackets
+                    String valueStr = trimmedCommand.substring(openBracket + 1, closeBracket).trim();
                     int number = Integer.parseInt(valueStr);
+
+                    // Create an AITuple with type 'i'
                     return new AITuple("Command", commandName, number);
                 }
             } catch (Exception e) {
                 System.err.println(
-                        "Error parsing command string with value: '" + commandString + "' - " + e.getMessage());
-                // Fallback: return the command part without value
-                return new AITuple("Command", commandString.split("\\[")[0].trim());
+                        "Error parsing command string with value: '" + trimmedCommand + "' - " + e.getMessage());
+                // Fallback: return the command part without the value if parsing fails
+                return new AITuple("Command", trimmedCommand.split("\\[")[0].trim());
             }
         }
+
         // For commands without values (e.g., #PLUG, #DELIVER)
-        return new AITuple("Command", commandString);
+        // The trimmedCommand is the tag itself.
+        return new AITuple("Command", trimmedCommand); // Type 'x'
     }
 
     private boolean factsContainsTag(ArrayList<AITuple> allCurrentFacts, String tagToFind) {
@@ -374,7 +396,8 @@ public class Prometheus {
 
     // The think() method - the main prometheus pipeline
     public AITuple think(int depth, WorldModel worldModel, WorldObject worldObject) throws Exception {
-        System.out.println("================================= Iteration" + count + " ===============================================");
+        System.out.println("================================= Iteration" + count
+                + " ===============================================");
         count++;
         ArrayList<AITuple> tuples = new ArrayList<>();
         ArrayList<AITuple> ai_tuples = new ArrayList<>(); // This is for facts from classification but to be replaced by
@@ -391,6 +414,8 @@ public class Prometheus {
         this.o = worldObject;
         this.ID = this.o.robot.ID;
 
+        // TempDebug
+        System.out.println("This is the robot's name" + this.o.robot.ID);
 
         // Step 1: Invoke sensors
 
@@ -461,9 +486,9 @@ public class Prometheus {
 
         String robotOrientation = dir; // Get robot's current orientation
 
-        //TempDebug
-         System.out.println("These are the tuples from sensors");
-         System.out.println(tuples);
+        // TempDebug
+        System.out.println("These are the tuples from sensors");
+        System.out.println(tuples);
 
         // === Data Generation & Logging for Lidar/Camera NNs ===
         // 1. Lidar Data
@@ -479,7 +504,8 @@ public class Prometheus {
             lidarDataLogger.println("Input: " + formatDoubleArrayForLog(lidarDistances) +
                     " Output: " + formatDoubleArrayForLog(lidarGroundTruth));
             lidarDataLogger.flush(); // <<< ADDed THIS LINE
-            //System.out.println("DEBUG: Flushed lidarDataLogger after println."); // Confirm flush
+            // System.out.println("DEBUG: Flushed lidarDataLogger after println."); //
+            // Confirm flush
         }
 
         // 2. Camera Data
@@ -499,7 +525,8 @@ public class Prometheus {
         cameraDataLogger.println("Input: " + formatDoubleArrayForLog(cameraNNInputFeatures) +
                 " Output: " + formatDoubleArrayForLog(cameraGroundTruth));
         cameraDataLogger.flush();
-        //System.out.println("DEBUG: Flushed cameraDataLogger after println."); // Confirm flush
+        // System.out.println("DEBUG: Flushed cameraDataLogger after println."); //
+        // Confirm flush
         // --- END DATA GENERATION & LOGGING ---
 
         if (this.starting == 0) {
@@ -509,28 +536,25 @@ public class Prometheus {
             this.starting = 1;
         }
 
-
         // Step 2: classify the sensor data // We have essentially replaced this with
         // the above
         // (the initial interpretation)
         // tuples = this.nn.think(depth, tuples);
 
         ai_tuples = this.classification.functions(tuples); // This is point I really care about!!!!!
-        //TempDebug
+        // TempDebug
         System.out.println("These are the tuples from classifications");
         System.out.println(ai_tuples);
-
 
         // Step 3: Call the knowledge nodes to activate related information
         // (given the initial interpretation, select appropriate learned behaviors)
         rules = this.knn.think(depth, ai_tuples);
 
-
-
         // Step 4: Call the expert system to produce a recommendation list of moves
         facts = this.es.parseAITuple(ai_tuples);
         recommendations = this.es.think(facts, rules);
-        //TempDebug
+        // TempDebug
+        Thread.sleep(5000);
         System.out.println("here are the recommendations:" + recommendations);
 
         // Step 5: Call the meta for the final move
@@ -539,6 +563,7 @@ public class Prometheus {
         // Step 6: the final command
         return final_cmd;
     }
+
     // This method is for the new NN Pipeline (the replacement of
     // Classification.java)
     public AITuple think2(int depth, WorldModel worldModel, WorldObject worldObject) throws Exception {
@@ -587,7 +612,9 @@ public class Prometheus {
                 .add(new AITuple("taskinfo", "HOLDING_DELIVERY", wm.isdeliveryheld(this.o) ? "true" : "false"));
         originalSensorTuplesForMainNN.add(new AITuple("taskinfo", "ROOM", wm.getroomtodeliver(this.o)));
 
-        // System.out.println("Original Sensor Tuples (for MainNN): " + originalSensorTuplesForMainNN.size() + " -> " + originalSensorTuplesForMainNN);
+        // System.out.println("Original Sensor Tuples (for MainNN): " +
+        // originalSensorTuplesForMainNN.size() + " -> " +
+        // originalSensorTuplesForMainNN);
 
         AITuple roomSensorTuple = null;
         for (AITuple t : originalSensorTuplesForMainNN) {
@@ -600,21 +627,24 @@ public class Prometheus {
             // Create the AITuple in the format postProcessMainNNOutput would have for META
             AITuple roomFactForMeta = new AITuple("Fact", "ROOM", roomSensorTuple.iValue); // Type 'i'
             allCurrentFacts.add(roomFactForMeta); // Add directly to allCurrentFacts
-            //System.out.println("DEBUG: Directly added ROOM fact for META: " + roomFactForMeta);
+            // System.out.println("DEBUG: Directly added ROOM fact for META: " +
+            // roomFactForMeta);
         }
 
         // --- Step 2: Main State Classifier NN (This is the primary replacement for
         // Classification.java) ---
         if (this.loadedMainNN != null) {
             ArrayList<AITuple> mainNNGeneratedFacts = this.loadedMainNN.think(0, originalSensorTuplesForMainNN);
-            //System.out.println("DEBUG: MainNN Raw Output Facts: " + mainNNGeneratedFacts); // <--- ADD THIS LINE
+            // System.out.println("DEBUG: MainNN Raw Output Facts: " +
+            // mainNNGeneratedFacts); // <--- ADD THIS LINE
 
             ArrayList<AITuple> mainNNProcessedFacts = postProcessMainNNOutput(mainNNGeneratedFacts,
                     originalSensorTuplesForMainNN);
 
             allCurrentFacts.addAll(mainNNProcessedFacts);
             // System.out.println(
-                  //  "MainNN Processed/Derived Facts: " + mainNNProcessedFacts.size() + " -> " + mainNNProcessedFacts);
+            // "MainNN Processed/Derived Facts: " + mainNNProcessedFacts.size() + " -> " +
+            // mainNNProcessedFacts);
         } else {
             System.err.println(
                     "Prometheus CRITICAL: Main State Classifier NN (loadedMainNN) not loaded! Fact generation will be incomplete.");
@@ -644,7 +674,8 @@ public class Prometheus {
             double[] lidarProbabilities = this.loadedLidarNN.predictFreeSpace(lidarRawDistances);
             ArrayList<AITuple> lidarDerivedFacts = generateLidarFacts(lidarProbabilities, robotOrientation);
             allCurrentFacts.addAll(lidarDerivedFacts); // Add to the main fact list
-            // System.out.println("Lidar Derived Facts: " + lidarDerivedFacts.size() + " -> " + lidarDerivedFacts);
+            // System.out.println("Lidar Derived Facts: " + lidarDerivedFacts.size() + " ->
+            // " + lidarDerivedFacts);
         } else {
             System.err.println(
                     "Prometheus: Lidar NN not loaded or invalid raw Lidar data. Skipping Lidar fact generation.");
@@ -665,7 +696,8 @@ public class Prometheus {
             ArrayList<AITuple> cameraDerivedFacts = generateCameraFacts(cameraProbabilities,
                     lidarForwardRawDistanceForCamera);
             allCurrentFacts.addAll(cameraDerivedFacts); // Add to the main fact list
-            // System.out.println("Camera Derived Facts: " + cameraDerivedFacts.size() + " -> " + cameraDerivedFacts);
+            // System.out.println("Camera Derived Facts: " + cameraDerivedFacts.size() + "
+            // -> " + cameraDerivedFacts);
         } else {
             System.err.println(
                     "Prometheus: Camera NN not loaded or robot instance missing. Skipping Camera fact generation.");
@@ -687,15 +719,15 @@ public class Prometheus {
             }
             // CAMERA DATA LOGGING
             if (this.loadedCameraNN != null && this.o.robot != null && cameraDataLogger != null) { // Check if camera
-                                                                                                // processing was
-                                                                                                // attempted
+                                                                                                   // processing was
+                                                                                                   // attempted
                 // Re-derive cameraNNRawInputFeatures or ensure it's passed down if needed here
                 // For simplicity, I am assuming cameraNNRawInputFeatures variable from step 4
                 // might not be in perfect scope here.
                 // The data logging was already present in your pasted code, I'm just putting it
                 // under this conditional block.
                 Color dominantColorForLog = this.wm.cameraRevampDominantColor(this.o); // Redundant call, optimize if
-                                                                                    // performance critical
+                                                                                       // performance critical
                 String perceivedColorLabelForLog = this.wm.cameraRevampLabel(this.o, dominantColorForLog);
                 double r_norm_log = dominantColorForLog.getRed() / 255.0;
                 double g_norm_log = dominantColorForLog.getGreen() / 255.0;
@@ -728,13 +760,15 @@ public class Prometheus {
                         // For now, meta will remain null, and downstream checks should handle it.
                     }
                 } else {
-                    System.err.println("Prometheus think: KNN returned null/empty initial goals. META cannot be initialized.");
-                    // throw new Exception("Cannot proceed, META could not be initialized from KNN goals.");
+                    System.err.println(
+                            "Prometheus think: KNN returned null/empty initial goals. META cannot be initialized.");
+                    // throw new Exception("Cannot proceed, META could not be initialized from KNN
+                    // goals.");
                 }
             }
             this.starting = 1; // Mark that first-time setup has been attempted
         }
-    
+
         // --- Update META's internal model ALWAYS if meta exists ---
         if (this.meta != null) {
             try {
@@ -748,7 +782,6 @@ public class Prometheus {
             System.err.println("Prometheus think: META is null, skipping modeler update and target direction facts.");
         }
 
-
         // --- Step X: Generate Direction-to-Target Facts (if applicable) ---
         // This should happen AFTER meta.modeler() if modeler updates map state used by
         // getDeliveryTargetCoordinates
@@ -760,7 +793,7 @@ public class Prometheus {
         // or modeler is called early in this cycle.
         // For now, let's call it before deduplication and KNN.
 
-        // --- Step X: Generate Direction-to-Target Facts (if applicable) ---
+        // --- Step 5: Generate Direction-to-Target Facts (if applicable) ---
         if (this.meta != null && this.meta.getActive_goal() != null && // USE GETTER
                 this.meta.getRoom() != -1 && this.meta.getMap() != null) { // USE GETTERS
 
@@ -769,7 +802,7 @@ public class Prometheus {
             // robotOrientation string is already available
 
             // Call the getter for map, then the method on the map object
-            int[] targetMapIndices = this.meta.getMap().getDeliveryTargetCoordinates(); // USE GETTER
+            int[] targetMapIndices = this.meta.getMap().getDeliveryTargetCoordinates(); 
 
             if (targetMapIndices != null) {
                 int targetRow = targetMapIndices[0];
@@ -779,14 +812,14 @@ public class Prometheus {
                         currentRobotCol, currentRobotRow, robotOrientation,
                         targetCol, targetRow);
                 allCurrentFacts.addAll(targetDirFacts);
-                //System.out.println("DEBUG Prometheus: Added Target Direction Facts: " + targetDirFacts);
+                // System.out.println("DEBUG Prometheus: Added Target Direction Facts: " +
+                // targetDirFacts);
             } else {
-                //System.out.println("DEBUG Prometheus: Could not get target coordinates for current delivery room "
-                        //+ this.meta.getRoom()); // USE GETTER
+                // System.out.println("DEBUG Prometheus: Could not get target coordinates for
+                // current delivery room "
+                // + this.meta.getRoom()); // USE GETTER
             }
         }
-
-    
 
         // --- Remove calls to old Classification.java since mainNN replaces it ---
         // old line: ai_tuples = this.classification.functions(tuples);
@@ -806,17 +839,20 @@ public class Prometheus {
             }
         }
         allCurrentFacts = uniqueFacts;
-        // System.out.println("All Combined & Unique Facts for Reasoning: " + allCurrentFacts.size() + " -> " + allCurrentFacts);
+        System.out.println(
+                "All Combined & Unique Facts for Reasoning: " + allCurrentFacts.size() + " -> " + allCurrentFacts);
 
-        // --- Step 5: Feed combined facts to KNN (KNN) ---
+        // --- Step 6: Feed combined facts to KNN (KNN) ---
         ArrayList<Rule> rules = this.knn.think(depth, allCurrentFacts); // KNN uses the full fact list
-        // System.out.println("KNN retrieved " + (rules != null ? rules.size() : 0) + " rules.");
+        System.out.println("KNN retrieved " + (rules != null ? rules.size() : 0) + " rules.");
 
-        // --- Step 6: Expert System Processing (ES) ---
+        // --- Step 7: Expert System Processing (ES) ---
         ArrayList<String> esFactStrings = this.es.parseAITuple(allCurrentFacts);
 
         ArrayList<String> esRecommendations = this.es.think(esFactStrings, rules);
-        // System.out.println("ES recommendations: " + esRecommendations);
+        System.out.println(
+                "All Combined & Unique Facts for Reasoning: " + allCurrentFacts.size() + " -> " + allCurrentFacts);
+        System.out.println("ES recommendations: " + esRecommendations);
 
         AITuple final_cmd = null;
         boolean demoActionPrioritized = false;
@@ -825,108 +861,122 @@ public class Prometheus {
             throw new IllegalStateException("META controller is not initialized before use in think method.");
         }
 
-        // --- Step 7.1: Check for specific demo actions based on ES recommendations ---
+        // --- Step 8.1: Check for specific demo actions based on ES recommendations ---
         // --- Prioritized Action Selection for Demonstration ---
         if (esRecommendations != null && !esRecommendations.isEmpty()) {
-            // Define the exact string outputs from your NEW ES rules, matching ES's Clause.toString() for actions
-            // It's CRUCIAL these strings EXACTLY match what appears in your 'esRecommendations' list from the log.
-            String esActionForward15 = "#FORWARD[15] []"; // Example, adjust if your ES outputs differently
-            String esActionForward10 = "#FORWARD[10] []";
-            String esActionForward5  = "#FORWARD[5] []";
-            String esActionTurnLeft  = "#TURN[270] []";
-            String esActionTurnRight = "#TURN[90] []";
-            String esActionTurnAround= "#TURN[180] []";
-            String esActionReverse5  = "#REVERSE[5] []";
-            String esActionReverse10 = "#REVERSE[10] []";
-            // Add any other specific action strings your NEW demo rules might output
+            // Define the exact string outputs from your NEW ES rules, matching ES's
+            // Clause.toString() for actions
+            // It's CRUCIAL these strings EXACTLY match what appears in your
+            // 'esRecommendations' list from the log.
+            String esActionForward30 = "#FORWARD [30]";
+            String esActionForward20 = "#FORWARD [20]";
+            String esActionForward15 = "#FORWARD [15]";
+            String esActionForward10 = "#FORWARD [10]";
+            String esActionForward5  = "#FORWARD [5]";
+            String esActionTurnLeft  = "#TURN [270]";
+            String esActionTurnRight = "#TURN [90]";
+            String esActionTurnAround= "#TURN [180]";
+            String esActionReverse5  = "#REVERSE [5]";
 
-            // --- Prioritize actions driven by new Lidar/Camera perceptions ---
+            // --- PRIORITY 1: Proactive Forward Movement Towards Target ---
+            // Condition: The path forward is clear AND the target is generally ahead.
+            if (factsContainsTag(allCurrentFacts, "$LIDAR_CLEAR_FORWARD") &&
+               (factsContainsTag(allCurrentFacts, "$TARGET_IS_FORWARD") ||
+                factsContainsTag(allCurrentFacts, "$TARGET_IS_FORWARD_LEFT") ||
+                factsContainsTag(allCurrentFacts, "$TARGET_IS_FORWARD_RIGHT"))) {
 
-            // Scenario 1: Lidar says FORWARD is CLEAR, and ES recommends a FORWARD action from a Lidar rule
-            if (factsContainsTag(allCurrentFacts, "$LIDAR_CLEAR_FORWARD")) {
-                if (esRecommendations.contains(esActionForward15)) {
-                    final_cmd = stringToTuple(esActionForward15); demoActionPrioritized = true;
-                    // System.out.println("Prometheus Demo (Lidar): Path Clear, ES suggested FORWARD[15] -> Taking it.");
-                } else if (esRecommendations.contains(esActionForward10) && !demoActionPrioritized) {
-                    final_cmd = stringToTuple(esActionForward10); demoActionPrioritized = true;
-                    // System.out.println("Prometheus Demo (Lidar): Path Clear, ES suggested FORWARD[10] -> Taking it.");
-                } else if (esRecommendations.contains(esActionForward5) && !demoActionPrioritized) {
-                    final_cmd = stringToTuple(esActionForward5); demoActionPrioritized = true;
-                    // System.out.println("Prometheus Demo (Lidar): Path Clear, ES suggested FORWARD[5] -> Taking it.");
+                // Prefer the longest forward move suggested by the ES to make progress.
+                if (esRecommendations.contains(esActionForward30)) { final_cmd = stringToTuple(esActionForward30); }
+                else if (esRecommendations.contains(esActionForward20)) { final_cmd = stringToTuple(esActionForward20); }
+                else if (esRecommendations.contains(esActionForward15)) { final_cmd = stringToTuple(esActionForward15); }
+                else if (esRecommendations.contains(esActionForward10)) { final_cmd = stringToTuple(esActionForward10); }
+                else if (esRecommendations.contains(esActionForward5)) { final_cmd = stringToTuple(esActionForward5); }
+                
+                if (final_cmd != null) {
+                    demoActionPrioritized = true;
+                    System.out.println("Prometheus Demo (Priority 1): Target is ahead and path is clear -> Moving FORWARD.");
                 }
             }
 
-            // Scenario 2: Lidar says FORWARD is BLOCKED, side is CLEAR, and ES recommends a relevant TURN
-            if (!demoActionPrioritized && factsContainsTag(allCurrentFacts, "$LIDAR_BLOCKED_FORWARD")) {
-                if (factsContainsTag(allCurrentFacts, "$LIDAR_CLEAR_RIGHT") && esRecommendations.contains(esActionTurnRight)) {
-                    final_cmd = stringToTuple(esActionTurnRight); demoActionPrioritized = true;
-                    // System.out.println("Prometheus Demo (Lidar): FWD Blocked, Right Clear, ES suggested TURN[90] -> Taking it.");
-                } else if (factsContainsTag(allCurrentFacts, "$LIDAR_CLEAR_LEFT") && esRecommendations.contains(esActionTurnLeft) && !demoActionPrioritized) {
-                    final_cmd = stringToTuple(esActionTurnLeft); demoActionPrioritized = true;
-                    // System.out.println("Prometheus Demo (Lidar): FWD Blocked, Left Clear, ES suggested TURN[270] -> Taking it.");
-                }
-                // Fallback if specific side clear turn not found, but a general turn was recommended due to block
-                else if (esRecommendations.contains(esActionTurnRight) && !demoActionPrioritized ) {
-                    final_cmd = stringToTuple(esActionTurnRight); demoActionPrioritized = true;
-                    // System.out.println("Prometheus Demo (Lidar): FWD Blocked, ES suggested TURN[90] (fallback) -> Taking it.");
-                } else if (esRecommendations.contains(esActionTurnLeft) && !demoActionPrioritized) {
-                    final_cmd = stringToTuple(esActionTurnLeft); demoActionPrioritized = true;
-                    // System.out.println("Prometheus Demo (Lidar): FWD Blocked, ES suggested TURN[270] (fallback) -> Taking it.");
-                }
-            }
-
-            // Scenario 3: Camera sees WALL IS CLOSE, and ES recommends REVERSE
-            if (!demoActionPrioritized && factsContainsTag(allCurrentFacts, "$CAMERA_WALL_IS_CLOSE")) {
-                if (esRecommendations.contains(esActionReverse10)) {
-                    final_cmd = stringToTuple(esActionReverse10); demoActionPrioritized = true;
-                    // System.out.println("Prometheus Demo (Camera): Wall IS CLOSE, ES suggested REVERSE[10] -> Taking it.");
-                } else if (esRecommendations.contains(esActionReverse5) && !demoActionPrioritized) { // If there's a REVERSE[5] rule
-                    final_cmd = stringToTuple(esActionReverse5); demoActionPrioritized = true;
-                    // System.out.println("Prometheus Demo (Camera): Wall IS CLOSE, ES suggested REVERSE[5] -> Taking it.");
-                }
-            }
-
-            // Scenario 4: Camera sees OBSTACLE IS CLOSE, and ES recommends REVERSE
-            if (!demoActionPrioritized && factsContainsTag(allCurrentFacts, "$CAMERA_OBSTACLE_IS_CLOSE")) {
-                if (esRecommendations.contains(esActionReverse5)) { // Assuming rule CAMERA_DEMO_AVOID_CLOSE_OBSTACLE outputs #REVERSE[5]
-                    final_cmd = stringToTuple(esActionReverse5); demoActionPrioritized = true;
-                    // System.out.println("Prometheus Demo (Camera): Obstacle IS CLOSE, ES suggested REVERSE[5] -> Taking it.");
-                }
-            }
-            
-            // Scenario 5: Camera sees CHARGER, BATTERY is EMPTY, and ES recommends FORWARD
-            if (!demoActionPrioritized && 
-                factsContainsTag(allCurrentFacts, "$CAMERA_DETECTS_CHARGESTATION") &&
-                factsContainsTag(allCurrentFacts, "$BATTERY(EMPTY)") && // This fact comes from postProcessMainNNOutput
-                (esRecommendations.contains(esActionForward5) || esRecommendations.contains(esActionForward10)) ) {
-                // Prefer smaller step if both are options
-                if (esRecommendations.contains(esActionForward5)) {
-                    final_cmd = stringToTuple(esActionForward5);
-                } else {
-                    final_cmd = stringToTuple(esActionForward10);
-                }
-                demoActionPrioritized = true;
-                // System.out.println("Prometheus Demo (Camera): Sees Charger, Battery Empty, ES suggested FORWARD -> " + final_cmd.tag);
-            }
-
-            // You can add more scenarios for other specific Lidar/Camera facts and ES rule outputs
-            // For example, if target is to the LEFT and Lidar says LEFT is clear, and ES recommends TURN LEFT
+            // --- PRIORITY 2: Re-alignment Turn When Forward is Blocked ---
+            // Condition: The path forward is blocked by Lidar/Camera, so we must turn.
+            // We use the target direction to make an intelligent turn.
             if (!demoActionPrioritized &&
-                factsContainsTag(allCurrentFacts, "$TARGET_IS_LEFT") && // Assuming you implement this
-                factsContainsTag(allCurrentFacts, "$LIDAR_CLEAR_LEFT") &&
-                esRecommendations.contains(esActionTurnLeft)) {
-                final_cmd = stringToTuple(esActionTurnLeft); demoActionPrioritized = true;
-                // System.out.println("Prometheus Demo (Nav): Target LEFT, Lidar CLEAR LEFT, ES suggested TURN LEFT -> Taking it.");
+               (factsContainsTag(allCurrentFacts, "$LIDAR_BLOCKED_FORWARD") ||
+                factsContainsTag(allCurrentFacts, "$CAMERA_OBSTACLE_IS_CLOSE") ||
+                factsContainsTag(allCurrentFacts, "$CAMERA_WALL_IS_CLOSE") ||
+                factsContainsTag(allCurrentFacts, "$TARGET_IS_LEFT") ||
+                factsContainsTag(allCurrentFacts, "$TARGET_IS_RIGHT") )) {
+
+                System.out.println("Prometheus Demo (Priority 2): Forward path is blocked. Checking target direction to re-align.");
+
+                // If target is to the LEFT (or FWD-LEFT), and left is clear, turn left.
+                if ((factsContainsTag(allCurrentFacts, "$TARGET_IS_LEFT") || factsContainsTag(allCurrentFacts, "$TARGET_IS_FORWARD_LEFT")) &&
+                    factsContainsTag(allCurrentFacts, "$LIDAR_CLEAR_LEFT") &&
+                    esRecommendations.contains(esActionTurnLeft)) {
+                    final_cmd = stringToTuple(esActionTurnLeft);
+                    demoActionPrioritized = true;
+                    System.out.println("Prometheus Demo (Re-align): Target is Left, path clear -> Turning LEFT.");
+                }
+                // If target is to the RIGHT (or FWD-RIGHT), and right is clear, turn right.
+                else if ((factsContainsTag(allCurrentFacts, "$TARGET_IS_RIGHT") || factsContainsTag(allCurrentFacts, "$TARGET_IS_FORWARD_RIGHT")) &&
+                         factsContainsTag(allCurrentFacts, "$LIDAR_CLEAR_RIGHT") &&
+                         esRecommendations.contains(esActionTurnRight)) {
+                    final_cmd = stringToTuple(esActionTurnRight);
+                    demoActionPrioritized = true;
+                    System.out.println("Prometheus Demo (Re-align): Target is Right, path clear -> Turning RIGHT.");
+                }
+                // If target is BEHIND, turn around.
+                else if (factsContainsTag(allCurrentFacts, "$TARGET_IS_BEHIND")) {
+                    if (esRecommendations.contains(esActionTurnAround)) {
+                        final_cmd = stringToTuple(esActionTurnAround);
+                        demoActionPrioritized = true;
+                        System.out.println("Prometheus Demo (Re-align): Target is Behind -> Turning AROUND.");
+                    }
+                }
+                // Fallback: If target direction doesn't give a clear turn, but we know forward is blocked,
+                // take any available safe turn suggested by ES.
+                else if (esRecommendations.contains(esActionTurnRight) && factsContainsTag(allCurrentFacts, "$LIDAR_CLEAR_RIGHT")) {
+                    final_cmd = stringToTuple(esActionTurnRight);
+                    demoActionPrioritized = true;
+                    System.out.println("Prometheus Demo (Re-align Fallback): Blocked FWD, clear RIGHT -> Turning RIGHT.");
+                }
+                else if (esRecommendations.contains(esActionTurnLeft) && factsContainsTag(allCurrentFacts, "$LIDAR_CLEAR_LEFT")) {
+                    final_cmd = stringToTuple(esActionTurnLeft);
+                    demoActionPrioritized = true;
+                    System.out.println("Prometheus Demo (Re-align Fallback): Blocked FWD, clear LEFT -> Turning LEFT.");
+                }
+                // Final desperate fallback if completely boxed in.
+                else if (esRecommendations.contains(esActionReverse5)) {
+                    final_cmd = stringToTuple(esActionReverse5);
+                    demoActionPrioritized = true;
+                    System.out.println("Prometheus Demo (Re-align Fallback): Blocked FWD, sides unclear -> REVERSING.");
+                }
             }
-            if (!demoActionPrioritized &&
-                factsContainsTag(allCurrentFacts, "$TARGET_IS_RIGHT") && // Assuming you implement this
-                factsContainsTag(allCurrentFacts, "$LIDAR_CLEAR_RIGHT") &&
-                esRecommendations.contains(esActionTurnRight)) {
-                final_cmd = stringToTuple(esActionTurnRight); demoActionPrioritized = true;
-                // System.out.println("Prometheus Demo (Nav): Target RIGHT, Lidar CLEAR RIGHT, ES suggested TURN RIGHT -> Taking it.");
+            // --- PRIORITY 3: Target is Behind, Turn Backwards ---
+            // Condition: If the target is behind and we are not facing it, we should turn around.
+            if (!demoActionPrioritized && factsContainsTag(allCurrentFacts, "$TARGET_IS_BEHIND") 
+            || factsContainsTag(allCurrentFacts, "$TARGET_IS_REAR_RIGHT") 
+            || factsContainsTag(allCurrentFacts, "$TARGET_IS_REAR_LEFT")) {
+                // If we are not facing the target, turn around.
+                if (esRecommendations.contains(esActionTurnAround)) {
+                    final_cmd = stringToTuple(esActionTurnAround);
+                    demoActionPrioritized = true;
+                    System.out.println("Prometheus Demo (Priority 3): Target is Behind -> Turning AROUND.");
+                }
+                else if (esRecommendations.contains(esActionTurnLeft) && factsContainsTag(allCurrentFacts, "$LIDAR_CLEAR_LEFT")) {
+                    final_cmd = stringToTuple(esActionTurnLeft);
+                    demoActionPrioritized = true;
+                    System.out.println("Prometheus Demo (Priority 3): Target is Rear Left -> Turning LEFT.");
+                }
+                else if (esRecommendations.contains(esActionTurnRight) && factsContainsTag(allCurrentFacts, "$LIDAR_CLEAR_RIGHT")) {
+                    final_cmd = stringToTuple(esActionTurnRight);
+                    demoActionPrioritized = true;
+                    System.out.println("Prometheus Demo (Priority 3): Target is Rear Right -> Turning RIGHT.");
+                }
             }
         }
-        // --- Step 7.2: Final Command Generation (META) if NN's not provide es does not
+        // --- Step 8.2: Final Command Generation (META) if NN's not provide es does not
         // provide sufficient actions from NN's ---
 
         if (!demoActionPrioritized) { // If no specific demo rule was prioritized
@@ -939,11 +989,12 @@ public class Prometheus {
         }
         // AITuple final_cmd = this.meta.think(allCurrentFacts, esRecommendations); //
         // Meta uses full fact list
-        // System.out.println("Final Command Chosen: " + final_cmd);
+        System.out.println("Final Command Chosen: " + final_cmd);
         return final_cmd;
     }
 
-    private ArrayList<AITuple> postProcessMainNNOutput(ArrayList<AITuple> mainNNBaseFacts, ArrayList<AITuple> originalSensorTuplesForContext) {
+    private ArrayList<AITuple> postProcessMainNNOutput(ArrayList<AITuple> mainNNBaseFacts,
+            ArrayList<AITuple> originalSensorTuplesForContext) {
         ArrayList<AITuple> processedFacts = new ArrayList<>();
         Map<String, AITuple> sensorContext = new HashMap<>();
         for (AITuple sensorTuple : originalSensorTuplesForContext) {
@@ -1021,14 +1072,14 @@ public class Prometheus {
                 case "$OBSTACLE": // NN might signal general obstacle concept
                     AITuple irObs = sensorContext.get("INFRARED");
                     if (irObs != null && irObs.type == 'i' && irObs.iValue > 0 && irObs.iValue <= 100) { // Valid IR
-                                                                                                        // range
+                                                                                                         // range
                         // ES Rule: $OBSTACLE(<x>)
                         // KNN Tag: $OBSTACLE
                         finalFactTuple = new AITuple(factCategory, "$OBSTACLE", irObs.iValue); // type 'i'
                     } else {
                         // Fallback if no good IR, but NN detected it conceptually
                         finalFactTuple = new AITuple(factCategory, "$DETECT(OBSTACLE)"); // type 'x', matches
-                                                                                        // $!DETECT(OBSTACLE) sibling
+                                                                                         // $!DETECT(OBSTACLE) sibling
                     }
                     break;
 
@@ -1051,7 +1102,7 @@ public class Prometheus {
                         // ES Rule might be $NURSE(<x>) or use $DETECT(N)
                         // KNN Tag: $NURSE or $DETECT(N)
                         finalFactTuple = new AITuple(factCategory, "$NURSE", irNurse.iValue); // type 'i' ->
-                                                                                            // "$NURSE(dist)"
+                                                                                              // "$NURSE(dist)"
                     } else {
                         finalFactTuple = new AITuple(factCategory, "$DETECT(N)"); // type 'x'
                     }
@@ -1094,7 +1145,7 @@ public class Prometheus {
                 case "ROOM": // NN signals ROOM concept is relevant
                     AITuple roomSensor = sensorContext.get("ROOM");
                     if (roomSensor != null && roomSensor.type == 'i' && roomSensor.iValue != -1) { // -1 might mean no
-                                                                                                // room
+                                                                                                   // room
                         // KNN Tag: ROOM
                         // META expects to parse "ROOM(value)"
                         finalFactTuple = new AITuple(factCategory, "ROOM", roomSensor.iValue); // type 'i'
@@ -1138,7 +1189,8 @@ public class Prometheus {
                 default:
                     // For any tags from facts_final_43_v2 not explicitly handled above,
                     // assume they are boolean-like concepts for ES/KNN.
-                    // System.out.println("Warning: MainNN fact '" + baseTagFromNN + "' using default post-processing (type 'x', tag as is).");
+                    // System.out.println("Warning: MainNN fact '" + baseTagFromNN + "' using
+                    // default post-processing (type 'x', tag as is).");
                     finalFactTuple = new AITuple(factCategory, baseTagFromNN); // Type 'x'
                     break;
             }
@@ -1221,31 +1273,32 @@ public class Prometheus {
         // Define angular sectors for relative directions (robot's nose is 0 degrees
         // relative)
         // These sectors are 45 degrees wide.
-        if (relativeAngleDeg >= -22.5 && relativeAngleDeg <= 22.5) {
+        if (relativeAngleDeg >= -15.0 && relativeAngleDeg <= 15.0) { // Narrower FORWARD sector
             relativeDirectionTag = "$TARGET_IS_FORWARD";
-        } else if (relativeAngleDeg > 22.5 && relativeAngleDeg <= 67.5) {
-            relativeDirectionTag = "$TARGET_IS_FORWARD_RIGHT";
-        } else if (relativeAngleDeg > 67.5 && relativeAngleDeg <= 112.5) {
-            relativeDirectionTag = "$TARGET_IS_RIGHT";
-        } else if (relativeAngleDeg > 112.5 && relativeAngleDeg <= 157.5) {
-            relativeDirectionTag = "$TARGET_IS_REAR_RIGHT";
-        } else if (relativeAngleDeg > 157.5 || relativeAngleDeg <= -157.5) { // Handles wrap-around for BEHIND
-            relativeDirectionTag = "$TARGET_IS_BEHIND";
-        } else if (relativeAngleDeg > -157.5 && relativeAngleDeg <= -112.5) { // e.g., -150 is REAR_LEFT
-            relativeDirectionTag = "$TARGET_IS_REAR_LEFT";
-        } else if (relativeAngleDeg > -112.5 && relativeAngleDeg <= -67.5) { // e.g., -90 is LEFT
-            relativeDirectionTag = "$TARGET_IS_LEFT";
-        } else if (relativeAngleDeg > -67.5 && relativeAngleDeg <= -22.5) { // e.g., -45 is FORWARD_LEFT
+        } else if (relativeAngleDeg > 15.0 && relativeAngleDeg <= 75.0) { // Larger FORWARD_LEFT (was FORWARD_RIGHT)
             relativeDirectionTag = "$TARGET_IS_FORWARD_LEFT";
+        } else if (relativeAngleDeg > 75.0 && relativeAngleDeg <= 105.0) { // Narrower LEFT (was RIGHT)
+            relativeDirectionTag = "$TARGET_IS_LEFT";
+        } else if (relativeAngleDeg > 105.0 && relativeAngleDeg <= 165.0) { // Larger REAR_LEFT (was REAR_RIGHT)
+            relativeDirectionTag = "$TARGET_IS_REAR_LEFT";
+        } else if (relativeAngleDeg > 165.0 || relativeAngleDeg <= -165.0) { // BEHIND (adjusting boundary)
+            relativeDirectionTag = "$TARGET_IS_BEHIND";
+        } else if (relativeAngleDeg > -165.0 && relativeAngleDeg <= -105.0) { // Larger REAR_RIGHT (was REAR_LEFT)
+            relativeDirectionTag = "$TARGET_IS_REAR_RIGHT";
+        } else if (relativeAngleDeg > -105.0 && relativeAngleDeg <= -75.0) { // Narrower RIGHT (was LEFT)
+            relativeDirectionTag = "$TARGET_IS_RIGHT";
+        } else if (relativeAngleDeg > -75.0 && relativeAngleDeg <= -15.0) { // Larger FORWARD_RIGHT (was FORWARD_LEFT)
+            relativeDirectionTag = "$TARGET_IS_FORWARD_RIGHT";
         }
 
         if (relativeDirectionTag != null) {
             facts.add(new AITuple(factCategory, relativeDirectionTag)); // Type 'x'
-            //System.out.println("DEBUG NavContext: Robot at (col=" + robotCol + ",row=" + robotRow + ") facing "
-                   // + robotOrientation +
-                 //   ", Target at (col=" + targetCol + ",row=" + targetRow + "). Relative Angle: "
-                  //  + String.format(Locale.US, "%.1f", relativeAngleDeg) +
-                  //  " deg -> " + relativeDirectionTag);
+            // System.out.println("DEBUG NavContext: Robot at (col=" + robotCol + ",row=" +
+            // robotRow + ") facing "
+            // + robotOrientation +
+            // ", Target at (col=" + targetCol + ",row=" + targetRow + "). Relative Angle: "
+            // + String.format(Locale.US, "%.1f", relativeAngleDeg) +
+            // " deg -> " + relativeDirectionTag);
         } else {
             // This should ideally not be reached if the angle ranges cover all
             // possibilities.
