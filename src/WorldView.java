@@ -276,13 +276,13 @@ public class WorldView {
                             recommendation = new AITuple("command","#FORWARD", value1);
                             break;
                         case 'a':
-                            recommendation = new AITuple("command","#TURN", 270); // Assuming -90 is left turn
+                            recommendation = new AITuple("command","#TURN", 270); // 270 is left
                             break;
                         case 's':
                             recommendation = new AITuple("command","#REVERSE", value1);
                             break;
                         case 'd':
-                            recommendation = new AITuple("command","#TURN", 90); // Assuming 90 is right turn
+                            recommendation = new AITuple("command","#TURN", 90); // 90 is right
                             break;
                         case 'q':
                             System.out.println("Quitting...");
