@@ -15,7 +15,7 @@ import java.util.Scanner;
 // TBD
 
 // /home/2023/smoser4/winter2025
-// ./COGS444/prometheus/src/simconfig.txt
+// ./COGS444/promethenous/src/simconfig.txt
 
 public class Main {
     public static void main(String[] args) {
@@ -25,8 +25,9 @@ public class Main {
         boolean done = false;
 
         System.out.println("Prometheus BasicAI.AI Simulator vr 0.1");
-        System.out.println("Simulation configuration filename: ");
+        System.out.println("Simulation configuration filename: simconfig.txt");
         // simConfigFilename = userInput.nextLine();
+
         simConfigFilename = "simconfig.txt";
 
 
